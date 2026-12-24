@@ -34,7 +34,7 @@ namespace Unstrung
         // ================================================================= body
         float GY => groundY; float Hi => arena.x + arena.w; float MidX => arena.x + arena.w / 2; float F => speedMul / 60; Moth Lumen => moths[0].shadow ? moths[1] : moths[0]; Moth Lacuna => moths[0].shadow ? moths[0] : moths[1]; static Color Tint(Moth m) => m.shadow ? Violet : Gold;
         void Mid() { x = (moths[0].x + moths[1].x) / 2 - w / 2; y = (moths[0].y + moths[1].y) / 2 - h / 2; }
-        public override IEnumerable<Box> HurtBoxes() { foreach (var m in moths) if (m != null && m.alpha > .5f) yield return new Box(m.x - 46, m.y - 42, 92, 80); }
+        public override IEnumerable<Box> HurtBoxes() { foreach (var m in moths) if (m != null && m.alpha > .5f) { yield return new Box(m.x - 46, m.y - 42, 92, 80); if (m.fold < .5f) yield return new Box(m.x - 88, m.y - 66, 176, 62); } }
         public override IEnumerable<Box> HitBoxes() { foreach (var m in moths) if (m != null && m.alpha > .5f && m.open < .5f && !stunned && mode == "fight") yield return m.fold > .5f ? new Box(m.x - 28, m.y - 36, 56, 80) : new Box(m.x - 24, m.y - 30, 48, 62); foreach (var q in hits) yield return q; }
         public override void Hurt(float dmg, int dir, string src)
         {

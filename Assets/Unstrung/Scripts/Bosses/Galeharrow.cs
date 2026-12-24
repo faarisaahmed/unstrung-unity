@@ -29,6 +29,7 @@ namespace Unstrung
         // ================================================================= body
         float L0 => arena.x; float L1 => arena.x + arena.w; float Mid => arena.x + arena.w / 2; float SideX(int s) => s < 0 ? L0 + 130 : L1 - 130; static float Ease(float k) => k * k * (3 - 2 * k); void At(float X, float Y) { x = X - w / 2; y = Y - h / 2; }
         protected override Box BodyBox() => new Box(cx - 50, cy - 40, 100, 84);
+        public override IEnumerable<Box> HurtBoxes() { yield return BodyBox(); yield return Lump("head", -.7f, .1f, 56, 54); yield return Lump("head", -2.2f, -.1f, 52, 34); }
         public override IEnumerable<Box> HitBoxes() { if (dead) yield break; if (!stunned && open < .5f) yield return BodyBox(); foreach (var q in hits) yield return q; }
         public override void Hurt(float dmg, int dir, string src) { if (hittable && mode == "fight") { fx.Bits(Clamp(bead.cx, x, x + w), Clamp(bead.cy, y, y + h), 4, Slate, 320); fx.Fluff(cx, cy, 2, Pale, 240); } base.Hurt(dmg, dir, src); }
         void Hover(float dt, float k) { if (!drift) return; x += (tx - cx) * Min(1, k * dt); y += (ty + Sin(anim * 2.2f) * 10 - cy) * Min(1, k * dt); }

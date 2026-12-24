@@ -45,6 +45,7 @@ namespace Unstrung
         // ================================================================= body
         float L0 => arena.x; float L1 => arena.x + arena.w; float F => speedMul / 60; float Clx(float X, float pad = 220) => Clamp(X, L0 + pad, L1 - pad); void SetC(float X, float Y) { x = X - w / 2; y = Y - h / 2; } static float Ease(float k) => k < .5f ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k); Arm Hand(int s, int i) => arms[(s > 0 ? 4 : 0) + i];
         protected override Box BodyBox() => new Box(cx - 58, cy - 82, 116, 160);
+        public override IEnumerable<Box> HurtBoxes() { yield return BodyBox(); yield return Lump("sac", 0, 3.6f, 190, 150); yield return Lump("skirt", 0, -1.2f, 104, 74); }
         public override IEnumerable<Box> HitBoxes() { if (!harmless && !stunned && !tangledUp) yield return new Box(cx - 50, cy - 76, 100, 146); foreach (var q in hits) yield return q; }
         Vector2 Shoulder(Arm a) => new Vector2(cx + a.s * (40 + a.i * 5), cy - 44 + a.i * 20);
 

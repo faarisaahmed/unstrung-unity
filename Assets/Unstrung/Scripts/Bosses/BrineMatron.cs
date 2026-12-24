@@ -54,6 +54,7 @@ namespace Unstrung
         void Unseal() { foreach (var s in seals) room.dyn.Remove(s); seals.Clear(); foreach (var o in sealPins) if (o) Kit.Kill(o); sealPins.Clear(); }
 
         protected override Box BodyBox() { if (inv > .5f) return new Box(cx - 80, y + h - 300, 160, 300); if (naked) return new Box(cx - 70, y + 40, 140, h - 40); return new Box(x + 12, y + 8, w - 24, h - 8); }
+        public override IEnumerable<Box> HurtBoxes() { yield return BodyBox(); if (tucked < .5f && inv <= .5f) yield return Lump("mask1", 0, .1f, 92, 104); if (inv > .5f || naked) yield break; foreach (var q in Limb("shell1", 1, 1.6f, 3, 4.4f, 46)) yield return q; foreach (var q in Limb("shell1", 3.4f, 5, 5, 6.8f, 24)) yield return q; }
         public override IEnumerable<Box> HitBoxes()
         {   // tucked in and still, her crown is safe to land on
             var q = BodyBox(); if (open > 0 || stunned) q = new Box(q.x + 26, q.y + 20, q.w - 52, q.h - 20); yield return tucked > .5f && inv <= 0 ? new Box(q.x, q.y + 30, q.w, q.h - 30) : q; if (tucked < .5f && open <= 0 && !stunned && (reach > .3f || claw < -.5f)) { var c = Hand; yield return new Box(c.x - 36, c.y - 26, 72, 52); } foreach (var z in hits) yield return z;

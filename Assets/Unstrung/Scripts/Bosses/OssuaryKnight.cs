@@ -38,6 +38,7 @@ namespace Unstrung
         /// a point on the blade: 0 the hand, 1 the tip
         Vector2 Blade(float q) { float a = p.ang * Mathf.Deg2Rad; return new Vector2(cx + (p.hx + Cos(a) * 4.1f * q) * 32 * facing, y + h - (p.hy + Sin(a) * 4.1f * q) * 32); }
         protected override Box BodyBox() => new Box(cx - 30, y - 18 + p.drop * 30, 60, h + 18 - p.drop * 30);
+        public override IEnumerable<Box> HurtBoxes() { yield return BodyBox(); yield return Lump("torso", 0, 1, 62, 62); yield return Lump("skull", -.05f, .75f, 52, 52); }
         public override IEnumerable<Box> HitBoxes() { if (dead) yield break; if (!stunned && !open) yield return new Box(x + 18, y + 14 + p.drop * 24, w - 36, h - 14 - p.drop * 24); foreach (var q in hits) yield return q; }
 
         public override void Step(float dt)

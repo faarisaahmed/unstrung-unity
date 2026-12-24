@@ -176,7 +176,7 @@ namespace Unstrung
             GameInput.Sample(); bool menu = hud.Blocking;
             if (mode == Mode.Play && !menu && !busy) scene.Update(ud); fade = Mathf.MoveTowards(fade, fadeTo, ud * fadeRate); if (busy && fade >= 1) { var a = onBlack; onBlack = null; busy = false; fadeTo = 0; acc = 0; a?.Invoke(); } hud.Fade(fade);
             if (!menu && mode == Mode.Play && !busy) { if (GameInput.Take(GameInput.B.Pause)) hud.Pause(); else if (!hud.Speaking && !hud.Holding && cutscene == null) { if (GameInput.Take(GameInput.B.Map)) hud.Map(); else if (GameInput.Take(GameInput.B.Bag)) { var s = Resting; hud.Bag(s != null ? 1 : 0, s != null); } } menu = hud.Blocking; }
-            hud.Update(ud); snd.Update(ud, menu && mode == Mode.Play || mode == Mode.Dead); if (mode == Mode.Story) { fx.Update(0); return; }
+            hud.Update(ud); snd.Update(ud, menu && mode == Mode.Play || mode == Mode.Dead); snd.Roll(Floor, mode == Mode.Play && !menu && !Hold && !bead.dead && bead.m.grounded && !bead.m.inWater ? Mathf.Clamp01(Mathf.Abs(bead.m.vx) / BeadMotor.RunSpeed) : 0, ud); if (mode == Mode.Story) { fx.Update(0); return; }
             if (stop > 0) stop -= ud; if (slowT > 0) slowT -= ud; float scale = menu && mode != Mode.Title ? 0 : stop > 0 ? .02f : slowT > 0 ? slowK : 1; Time.timeScale = scale; float dt = scale == 0 ? 0 : ud * scale;
             if (!(busy && fade > .5f)) { acc += dt; int n = 0; while (acc >= U.DT && n++ < 10) { acc -= U.DT; Step(U.DT); } if (n >= 10) acc = 0; }
             float al = Mathf.Clamp01(acc / U.DT); var c = cam.cam.transform.position; foreach (var e in ents) if (e.tr) e.Render(al, dt); bead.Render(al, dt); fx.Update(dt); fx.Motes(c, look.key, dt);
@@ -240,6 +240,8 @@ namespace Unstrung
         readonly Dictionary<string, Room> plans = new Dictionary<string, Room>(); public Room Plan(string id) => plans.TryGetValue(id, out var r) ? r : plans[id] = new Room(src[id]); public IEnumerable<string> RoomIds => src.Keys; public bool HasRoom(string id) => src.ContainsKey(id);
 
         // ================================================================= for the automated playtests
+        /// What Bead is rolling on, for the ear.
+        string Floor => look == null ? "cloth" : look.id switch { "town" or "archive" or "warrens" or "loom" => "wood", "mirror" or "kilns" => "glass", "frost" => "snow", "hollows" or "catacombs" or "bastion" or "cistern" or "bellfry" or "echoes" => "stone", _ => "cloth" };
         public void Warp(string id, char door = ' ') { Save.NoDisk = true; Scenes.Off = true; mode = Mode.Play; cutscene = null; hud.Playing(); bead.Revive(); Load(id, door); fade = fadeTo = 0; busy = false; onBlack = null; }
         /// Straight into a boss, in an echo arena.
         public void Lab(string boss) { Save.NoDisk = true; Scenes.Off = true; mode = Mode.Play; cutscene = null; hud.Playing(); bead.Revive(); echo = new EchoRun { queue = new List<string> { boss }, back = "echoes_entry", at = new Vector2(200, 200) }; EchoArena(); fade = fadeTo = 0; busy = false; onBlack = null; }

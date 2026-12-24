@@ -15,6 +15,7 @@ namespace Unstrung
         float rear, tRear, tilt, tTilt, sit = 1, tSit = 1, crouch, tCrouch, lunge, tLunge, open, tOpen, split, tSplit, glow, tGlow, nod, tNod, hide = 1, tHide = 1, rate = 12;
         float clap, clapV, walkPh, wingPh, steady, beamT, hotHorn, tHorn; bool flying, busy, scrabble, wide, wasWide; readonly List<SpriteRenderer> under = new List<SpriteRenderer>(); Vector2 beamA, beamB; float[] roof; readonly LineRenderer beam; readonly SpriteRenderer[] ding = new SpriteRenderer[3]; readonly Light2D lamp;
 
+        protected override IEnumerable<Box> Shape() { yield return BodyBox(); yield return Lump("head", -.8f, 0, 60, 46); }
         public BrassBeetle(Game g, Marker m) : base(g, m, new BossCfg { id = "brassbeetle", music = "boss", w = 150, h = 128, glints = 140, introTime = 2.4f, stagger = 62, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(1, .84f, .59f) })
         {
             if (dead) return; var tex = Art.Tex("boss/brassbeetle.hum"); if (tex) tex.wrapMode = TextureWrapMode.Repeat; beam = Art.Thread(g.actors, 1, Art.Actor + 9); beam.sharedMaterial = Art.TexMat("boss/brassbeetle.hum"); beam.widthMultiplier = 1.4f; beam.numCapVertices = 0; beam.positionCount = 24; beam.enabled = false;

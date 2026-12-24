@@ -50,7 +50,8 @@ namespace Unstrung
 
         // ================================================================= two bodies
         float F => speedMul / 60; float GY => groundY; float Lo => arena.x; float Hi => arena.x + arena.w; float Rec(float t) => t * (phase >= 3 ? .75f : phase == 2 ? .88f : 1); void Face(Twin t) => t.facing = bead.cx < t.cx ? -1 : 1;
-        public override IEnumerable<Box> HurtBoxes() { if (wheel != null) { yield return WheelBox; yield break; } foreach (var t in twins) if (!t.hidden) yield return t.Body; }
+        public override IEnumerable<Box> HurtBoxes() { if (wheel != null) { yield return WheelBox; yield break; } foreach (var t in twins) if (!t.hidden) { yield return t.Body; yield return On(t, "mask", 50, 54); yield return On(t, t.ash ? "torso" : "collar", 58, 50); } }
+        static Box On(Twin t, string n, float W, float H) { var p = Sim(t.part[n].position); return new Box(p.x - W / 2, p.y - H / 2 - (n == "torso" ? 14 : 0), W, H); }
         public override IEnumerable<Box> HitBoxes() { if (wheel != null) yield return WheelBox; else foreach (var t in twins) if (!t.hidden && t.open < .5f) yield return t.Body; foreach (var q in hits) yield return q; }
         Box WheelBox => new Box(wheel.x - WheelR * .85f, wheel.y - WheelR * .85f, WheelR * 1.7f, WheelR * 1.7f); protected override Box BodyBox() => b;
         public override void Hurt(float dmg, int dir, string src)
