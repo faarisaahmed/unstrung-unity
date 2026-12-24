@@ -1,0 +1,746 @@
+room frost_entry Thawgate
+look frost
+music frost
+door 1 frost_steps:1
+door 9 warrens_west:7
+key m item {"item":"map","id":"frost","name":"Frostlit Reliquary"}
+key w enemy {"id":"frost_wisp"}
+key i enemy {"id":"frost_icicle"}
+key d deco {"kind":"sign","text":"Leave your warmth at the gate."}
+key c deco {"kind":"candle"}
+key l deco {"kind":"lamp","hang":true}
+tiles
+##################################################
+####IIIIII####################IIIIIIII############
+####      ####################        ############
+###           IIIIII                   i      ####
+###             II                       l    ####
+###                                           ####
+###                      w                     ###
+#                                              ###
+#                                              ###
+#                                                #
+#                 O     O     O                  #
+#                                                #
+1                                          m     #
+1                                       ======   #
+1     d  c                                       9
+############                                     9
+############                                     9
+############                      IIII############
+############                      ################
+############                      ################
+############                      ################
+############                      ################
+############^^^^^^^^^^^^^^^^^^^^^^################
+##################################################
+
+room frost_steps Pilgrim Stair
+look frost
+music frost
+door 1 frost_entry:1
+door 2 frost_hearth:2
+key L lore {"id":"frost_1"}
+key c deco {"kind":"candle"}
+key p enemy {"id":"frost_pilgrim","facing":1}
+key w enemy {"id":"frost_wisp"}
+key i enemy {"id":"frost_icicle"}
+key s deco {"kind":"statue"}
+key b deco {"kind":"bones"}
+tiles
+############################################################
+########IIIIII####################IIIIIIII##################
+########      ####################        ##################
+#####                          i                      ######
+#####                                                 ######
+#####                                                 ######
+#####                                                   ####
+#####                                                   ####
+##II                                                    ####
+##II             w                                         #
+##II                          w                            #
+##II                                                       #
+##II                                                       1
+##II                                                       1
+##II                                                  L  c 1
+##II                                              ##########
+##II                O                             ##########
+##II                                  s    p      ##########
+##II                                ########################
+##II                                ########################
+##II                                ########################
+##II            O       IIIII###############################
+##II                    ####################################
+##II                    ####################################
+##II                    ####################################
+2                       ####################################
+2                       ####################################
+2      b                ####################################
+############^^^^^^^^^^^^####################################
+############################################################
+
+room frost_hearth Cold Hearth
+look frost
+music frost
+door 1 frost_nave:1
+door 2 frost_steps:2
+door 3 frost_sealed:3
+key g gate {"w":3,"h":1,"flag":"boss_rimehorn"}
+key S spindle {}
+key F ferry {"id":"frost"}
+key c deco {"kind":"candle"}
+key n deco {"kind":"sign","text":"Sealed until the Horn is still."}
+key l deco {"kind":"lamp","hang":true}
+tiles
+####################################
+##############IIIIIIII##############
+##############        ##############
+##########                ##########
+####                            ####
+####                            ####
+####        l          l        ####
+####                            ####
+#                                  #
+#                                  #
+#                                  #
+#                                  #
+#                                  #
+1                                  2
+1                        n         2
+1    c   S     F    c        c     2
+########################g  #########
+########################   #########
+########################   #########
+########################333#########
+
+room frost_nave Reliquary Nave
+look frost
+music frost
+door 1 frost_hearth:1
+door 2 frost_falls:2
+door 3 frost_niches:3
+door 4 frost_chasm:1
+key s deco {"kind":"statue"}
+key v enemy {"id":"frost_votive"}
+key p enemy {"id":"frost_pilgrim","facing":-1}
+key w enemy {"id":"frost_wisp"}
+key m enemy {"id":"frost_moth"}
+key i enemy {"id":"frost_icicle"}
+key c deco {"kind":"candle"}
+key k deco {"kind":"banner","color":"#8fd0e8"}
+tiles
+##########222#########################################################
+##########   ###############                         #################
+##########   ###############                         #################
+########## O #######                                         #########
+##########   #######                                         #########
+#II                                     i                     ########
+#II                     k                   k                 ########
+#II                                                           ########
+#II                                                           ########
+#II          O                                                ########
+#II                                                    m             #
+#II                                                      m           #
+#II                                 w                                #
+#II                                                                  #
+#II                                                                  #
+#II                 ======                                           #
+#II                                                                  #
+#II                                                                  #
+#II           O                                                      #
+#II                                                                  #
+#II                         ======                                   #
+#II                                                                  #
+#II                                                     ======       #
+#IIIIIIII                                  s                         #
+#II                                     IIIIIIII                     #
+#II                                     ########                     1
+#II                                     ########                     1
+#II           IIIIII                   c########c         v     c    1
+4                                   ##############   #################
+4                                   ##############   #################
+4                             p     ##############   #################
+##################################################   #################
+##################################################   #################
+##################################################   #################
+##################################################   #################
+##################################################333#################
+
+room frost_falls Frozen Falls
+look frost
+music frost
+door 1 frost_gardens:1
+door 2 frost_nave:2
+key j beadling {}
+key w enemy {"id":"frost_wisp"}
+key m enemy {"id":"frost_moth"}
+key n enemy {"id":"frost_snail"}
+key i enemy {"id":"frost_icicle"}
+tiles
+########111#######################
+########   #######################
+########   #######################
+######## O #######################
+#II####       IIIIII     ######II#
+#II         i IIIIII     ######II#
+#II           IIIIII           II#
+#II           IIIIII           II#
+#II   O       IIIIII           II#
+#II           IIIIII           II#
+#II            IIIII           II#
+#II            IIIII           II#
+#II            IIIII           II#
+#II      IIIIIIIIII            II#
+#II            IIII            II#
+#II            IIII            II#
+#II            IIII            II#
+#II            IIII            II#
+#II   O        IIII              #
+#II            IIII              #
+#II            IIII            j #
+#II            IIII     #######II#
+#II            IIII     IIIIIIIII#
+#II            IIII            II#
+#II       #####IIII            II#
+#II            IIII            II#
+#II            IIII            II#
+#II            IIII  O         II#
+#II            IIII            II#
+#II   O    w   IIII      m     II#
+#II            IIII            II#
+#II            IIII            II#
+#II            IIII            II#
+#II            IIII  O         II#
+#II            IIII            II#
+#II       IIIIIIIII            II#
+#II            IIII     m      II#
+#II            IIII            II#
+#II            IIII            II#
+#II            IIII       O    II#
+#II    O       IIII            II#
+#II            IIII            II#
+#II            IIII            II#
+#II            IIII            II#
+#II            IIII            II#
+#II  n         IIII  O         II#
+#II#####       IIII            II#
+#II#####                       II#
+#II                            II#
+#II                            II#
+#II                            II#
+#II      O                O    II#
+#II                            II#
+#II                            II#
+#II                            II#
+#II                            II#
+#II                            II#
+################   ###############
+################   ###############
+################222###############
+
+room frost_gardens Rimeroot Hollow
+look frost
+music frost
+door 1 frost_falls:1
+door 8 gardens_deep:7
+key f deco {"kind":"statue"}
+key h enemy {"id":"frost_hopper"}
+key w enemy {"id":"frost_wisp"}
+key d deco {"kind":"sign","text":"The garden roots drink nothing here. Turn back while you are green."}
+tiles
+##########888###########################
+##########   ###########################
+##########   ###########################
+####       O   IIII        IIIII   #####
+####            II           I     #####
+####                               #####
+####                               #####
+####                               #####
+####       O                           #
+#                         w            #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#          O                   d       #
+#                           ======     #
+#     f                                #
+#   IIII                               #
+#   ####                               #
+#   ####                 h       h     #
+####################   #################
+####################   #################
+####################   #################
+####################111#################
+
+room frost_niches Hall of Niches
+look frost
+music frost
+door 1 frost_sanctum:2
+door 3 frost_nave:3
+key g gate {"h":3,"flag":"frost_niche_gate"}
+key v lever {"flag":"frost_niche_gate"}
+key L lore {"id":"frost_2"}
+key c deco {"kind":"candle"}
+key k item {"item":"ring"}
+key p enemy {"id":"frost_pilgrim","facing":-1}
+key n enemy {"id":"frost_snail"}
+key m enemy {"id":"frost_moth"}
+tiles
+####################333#################
+####################   #################
+####################   #################
+######                                ##
+######               O                ##
+######                             c  ##
+######                            ######
+##                                ######
+##            m                   ######
+## c            m    O                ##
+######                                ##
+######                              c ##
+######  =====                     ######
+######                            ######
+##                                ######
+##                   O    ======  ######
+## L                              ######
+######                            ######
+1   g                             *   ##
+1                                 * k ##
+1 v       n                 p  c  *   ##
+########################################
+########################################
+########################################
+
+room frost_chasm Rimed Chasm
+look frost
+music frost
+door 0 frost_gauntlet:0
+door 1 frost_nave:4
+door 2 frost_icicles:1
+door 3 frost_gauntlet:3
+door 4 frost_pilgrim:4
+key h enemy {"id":"frost_spitter","facing":-1}
+key w enemy {"id":"frost_wisp"}
+key m enemy {"id":"frost_moth"}
+key i enemy {"id":"frost_icicle"}
+key d deco {"kind":"sign","text":"Above: the Long Cold. Pilgrims went up to prove their faith. None came down the same way."}
+key c deco {"kind":"candle"}
+tiles
+############00##############################################333#################
+#II########I  I#############################################   #################
+#II########I  I#############################################   #################
+#II########I  I##########                ###            ####   #################
+#II                              i                                             #
+#II                                                          O                 #
+#II                                                                            #
+#II                                                                            #
+#II                                                                            #
+#II                                                                            #
+#II                                w                                           #
+#II                                                          O                 #
+#II                   m                              w                         #
+#II                     m                                                      #
+#II                                                                            #
+#II                                                                            #
+#II                                                                            #
+#II                O     O     O     O     O     O     O     O                 #
+#II                                                                            #
+#II                                                                            #
+#II                                           h                                1
+#II                                           II                               1
+#II                                           II                      d   c    1
+#II                         II                II                  ##############
+2                           II                II                  ##############
+2                           II                II                  ##############
+2     c                     II                II                  ##############
+#########   ######          II                II                  ##############
+#########   ######^^^^^^^^^^II^^^^^^^^^^^^^^^^II^^^^^^^^^^^^^^^^^^##############
+#########444####################################################################
+
+room frost_gauntlet The Long Cold
+look frost
+music frost
+door 0 frost_chasm:0
+door 3 frost_chasm:3
+key k item {"item":"knot","id":"brittleknot"}
+key i enemy {"id":"frost_icicle"}
+key w enemy {"id":"frost_wisp"}
+key m enemy {"id":"frost_moth"}
+key d deco {"kind":"sign","text":"Only the cold goes all the way."}
+tiles
+##############################################################
+##############################################################
+#                                                            #
+#           O    O    O    O    O    O    O    O             #
+#                                                            #
+#                   m         m                              #
+#     k      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^           #
+#   ####################################################     #
+#   #I##################################################     #
+#   #I                       i           i                   #
+#   #I                                                       #
+#   #I                                                   O   #
+#   #I              O     O     O     O     O     O          #
+#   #I                                                       #
+#   #I                              w                        #
+#   #I                 I           I           I             #
+#   #I     O                                                 #
+#   #I                                                       #
+#   #I        II^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^########
+#   #I        II##############################################
+#   #I        II##############################################
+#   #I        II##############################################
+#   #I  O     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^           #
+#   #I                                                       #
+#   #I                                                       #
+#   #I                                                       #
+#   #I                                                       #
+#   #I             O     O     Ow    O     O     O           #
+#   #I    O                                                  #
+#   #I                                                       #
+#   #I                                                       #
+#   #I                                                       #
+#   #I                                                  d    #
+#   #IIIIIII^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^   #########
+#   ##############################################   #########
+#   ##############################################   #########
+#   ##############################################   #########
+##00##############################################333#########
+
+room frost_pilgrim Pilgrim's Rest
+look frost
+music frost
+door 4 frost_chasm:4
+key N npc {"id":"frozenpilgrim","facing":-1}
+key c deco {"kind":"candle"}
+key o pot {"value":30}
+key b deco {"kind":"bones"}
+key l deco {"kind":"lamp","hang":true}
+tiles
+##########444#################
+##########   #################
+##########   #################
+#####      O            ######
+#####                   ######
+#####                   ######
+#####                        #
+#                     l      #
+#          O                 #
+#                            #
+#                            #
+#                            #
+#                            #
+#          O                 #
+#                            #
+#                            #
+#  b o           c  N   c    #
+##############################
+##############################
+##############################
+
+room frost_icicles Icicle Gallery
+look frost
+music frost
+door 1 frost_chasm:2
+door 2 frost_drifts:1
+key i enemy {"id":"frost_icicle"}
+key x enemy {"id":"frost_crab","facing":1}
+key h enemy {"id":"frost_spitter","facing":1}
+key w enemy {"id":"frost_wisp"}
+key s deco {"kind":"statue"}
+key l deco {"kind":"lamp","hang":true}
+tiles
+######################################################################
+######################################################################
+######################################################################
+##########           ###################        i    #################
+##########           ###################             #################
+#                     ############                                   #
+#    l                ############                              l    #
+#                     ############                                   #
+#                     ############       w                           #
+#                     ############                                   #
+#                     ############                                   #
+#                       i   i   i     O     O                        #
+#                                                                    #
+#                                                                    #
+2                                                                    1
+2                                                                    1
+2           h     s                                       x          1
+######IIIIIIIIIII###################            ######IIIIIIIII#######
+####################################^^^^^^^^^^^^######################
+######################################################################
+
+room frost_drifts Snowdrift Hollow
+look frost
+music frost
+door 1 frost_icicles:2
+door 2 frost_vigil:2
+key j beadling {}
+key h enemy {"id":"frost_hopper"}
+key w enemy {"id":"frost_wisp"}
+key n enemy {"id":"frost_snail"}
+key c deco {"kind":"bones"}
+tiles
+########################################
+########################################
+#########                         ######
+#########                         ######
+#########                         ######
+#########                              #
+#########                              1
+####                                   1
+####                                   1
+####                          ##########
+####          w               ##########
+####                          ##########
+####                                   #
+####              #######              #
+####              #######              #
+####                                   #
+####                                   #
+####IIIIIIIII                          #
+####                                   #
+####                                   #
+####                                   #
+####                      h            #
+####                  #########        #
+####                  #########        #
+####                                   #
+####                                   #
+####      n                            #
+####    IIIIIIIII                      #
+####                                   #
+####                                   #
+####                                   #
+####                      ##########   #
+####                      ##########   #
+#### c                                 #
+#  B                                   #
+#  B                                   #
+#j B      h                   h        #
+####################   #################
+####################   #################
+####################222#################
+
+room frost_vigil Vigil of Candles
+look frost
+music frost
+door 1 frost_antechamber:2
+door 2 frost_drifts:2
+key S spindle {}
+key c deco {"kind":"candle"}
+key s deco {"kind":"statue"}
+key l deco {"kind":"lamp","hang":true}
+tiles
+##########222###########################
+##########   ###########################
+########## O ###########################
+##########   ###########################
+####                              ######
+####                              ######
+####                              ######
+####       O          l                #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#          O                           #
+#                                      #
+#                                      1
+#                                      1
+#    s          c  c  S  c  c  c       1
+########################################
+########################################
+########################################
+
+room frost_antechamber Antler Gate
+look frost
+music frost
+door 1 frost_boss:2
+door 2 frost_vigil:1
+key L lore {"id":"frost_3"}
+key s deco {"kind":"statue"}
+key c deco {"kind":"candle"}
+key y enemy {"id":"frost_yeti","facing":-1}
+key p enemy {"id":"frost_pilgrim","facing":-1}
+key l deco {"kind":"lamp","hang":true}
+tiles
+########################################
+########################################
+########################################
+#####                            #######
+#####                            #######
+#####                            #######
+#####                                  #
+#                                      #
+#                         l            #
+#                                      #
+#                                      #
+#                                      #
+2                                      #
+2                                      #
+2                                      #
+##########                             #
+##########                             #
+##########    p                        #
+##########IIIIIIII                     1
+##################                     1
+##################  y    s  c  L  c    1
+########################################
+########################################
+########################################
+
+room frost_boss The Antlered Altar
+look frost
+music frost
+door 1 frost_sanctum:1
+door 2 frost_antechamber:1
+key a gate {"arena":true,"h":3}
+key K boss {"id":"rimehorn"}
+key l deco {"kind":"lamp","hang":true}
+tiles
+########################################################
+########################################################
+########################################################
+#####                                              #####
+#####         l                          l         #####
+#####                                              #####
+#                                                      #
+#                                                      #
+#                                                      #
+#                        ======                        #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#        ======                          ======        #
+#                                                      #
+#                                                      #
+2 a                                                  a 1
+2                                                      1
+2                           K                          1
+####################IIIIIIIIIIIIIIII####################
+########################################################
+
+room frost_sanctum Sanctum of the Kept
+look frost
+music frost
+door 1 frost_boss:1
+door 2 frost_niches:1
+key j beadling {}
+key L lore {"id":"frost_4"}
+key s deco {"kind":"statue"}
+key c deco {"kind":"candle"}
+key v enemy {"id":"frost_votive"}
+key p enemy {"id":"frost_pilgrim","facing":-1}
+key w enemy {"id":"frost_wisp"}
+key m enemy {"id":"frost_moth"}
+key k deco {"kind":"banner","color":"#8fd0e8"}
+tiles
+##########################################################################
+##########################################################################
+#######             #################################                    #
+#######             #################################                    #
+#######             #################################                    2
+#######                           #####                                  2
+#######                           #####                         c        2
+#######                           #####                   ################
+#######                           #####                   ################
+####                              #####                   ################
+####                    w         #####                O  ################
+####                              #####                                  #
+####      k                       #####                   k              #
+####                              #####                                  #
+####                        IIIIIIIIIIIIIIIII                            #
+#                           IIIIIIIIIIIIIIIII                            #
+#                           IIIIIIIIIIIIIIIII            O               #
+#                           IIIIIIIIIIIIIIIII                            #
+#                           IIIIIIIIIIII                                 #
+#                           IIIIIIIIIIII                                 #
+#              m            IIIIIIIIIIII j                               #
+#                m          IIIIIIIIIIIIIIIII                            #
+#                           IIIIIIIIIIIIIIIII                 O          #
+#                           IIIIIIIIIIIIIIIII                            #
+#                           IIIIIIIIIIIIIIIII  O                         #
+#                           IIIIIIIIIIIIIIIII                            #
+#                           IIIIIIIIIIIIIIIII                            #
+#                           IIIIIIIIIIIIIIIII                            #
+#                                                                 IIIIII #
+#                                                                        #
+#                                                 O         w            #
+#                                                                        #
+#                                                                        #
+#                                                                        #
+#                                                               O        #
+#                                                                        #
+1                                                                        #
+1                                                                        #
+1        c  L  c    v               s               p                    #
+##########################################################################
+##########################################################################
+
+room frost_sealed Thawed Seal
+look frost
+music frost
+door 1 frost_boss2:1
+door 3 frost_hearth:3
+key v enemy {"id":"frost_votive"}
+key h enemy {"id":"frost_spitter","facing":-1}
+key w enemy {"id":"frost_wisp"}
+key d deco {"kind":"sign","text":"Here the last warmth is kept. Here it is guarded."}
+key c deco {"kind":"candle"}
+tiles
+##############333#######################
+##############   #######################
+############## O #######################
+#####                            #######
+#####                            #######
+#####                            #######
+#####          O                 #######
+#                                      #
+#                           w          #
+#                                      #
+#                                      #
+#              O                       #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#     v             d c     c      h   #
+########################   #############
+########################   #############
+########################111#############
+
+room frost_boss2 Hearth of the Sentinel
+look frost
+music frost
+door 1 frost_sealed:1
+key a gate {"arena":true,"w":3,"h":1}
+key K boss {"id":"sentinel","needs":["unravel"],"trigger":{"x":64,"y":320,"w":1664,"h":320}}
+key c deco {"kind":"candle"}
+tiles
+############################111#########################
+############################   #########################
+############################a  #########################
+######                                            ######
+######                                            ######
+######                                            ######
+#                            O                         #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                       O                              #
+#                                                      #
+#       ======                            ======       #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#         c                 K                c         #
+########################################################
+########################################################
+

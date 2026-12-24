@@ -1,0 +1,897 @@
+room bellfry_base Cloudfoot Stair
+look bellfry
+music bellfry
+door 1 bellfry_cloister:1
+door 2 bellfry_eaves:1
+door 9 hushwood_canopy:9
+key k item {"item":"map","id":"bellfry","name":"Bellfry Heights"}
+key p pot {"value":6}
+key a enemy {"id":"bellfry_clapper"}
+key c enemy {"id":"bellfry_shingleback"}
+key w enemy {"id":"bellfry_swift"}
+key g enemy {"id":"bellfry_gustling"}
+key L deco {"kind":"lamp","hang":true}
+tiles
+###############111################
+#             #   #              #
+#             #   #              #
+#             #   #              #
+#                                #
+#              /#\               #
+#             /###\              #
+#            /#####\             #
+#           /#######\            #
+###\        #########            #
+####\       #########            #
+#####\      #########            #
+######      #########======      #
+######      ####L####   w        #
+######      ##     ##            #
+######      ##                   #
+######      ##  pp               #
+######      #########            #
+######      #########      ======#
+######      #########            #
+######      #########            #
+######      #########            #
+######======#########            #
+######      #########            #
+######      #########=====       #
+######      #########            #
+######c     #########            #
+######      #########            #
+######      #########    g       #
+######                           #
+######                           2
+######                           2
+######                           2
+######                    ########
+######======              ########
+######                  ##########
+######                  ##########
+######                  ##########
+######            ===== ##########
+######                  ##########
+######    k             ##########
+######  a               ##########
+###############   ################
+###############   ################
+###############   ################
+###############999################
+
+room bellfry_cloister Ringers' Cloister
+look bellfry
+music bellfry
+door 1 bellfry_base:1
+door 2 bellfry_gatehouse:2
+door 3 bellfry_spire:1
+door 4 bellfry_ropes:1
+key s spindle {}
+key f ferry {"id":"bellfry"}
+key n npc {"id":"ringer","facing":-1}
+key l lore {"id":"bellfry_1"}
+key L deco {"kind":"lamp","hang":true}
+key b deco {"kind":"banner","color":"#ffe7b0"}
+tiles
+##############################333###########
+##############################   ###########
+##############################   ###########
+##############################   ###########
+##############################   ###########
+#       L    b    L       b           L    #
+#                                          #
+#                                          #
+#                                          #
+#                           =======        #
+#                                          #
+#                                          #
+#                                          #
+#                       ====               #
+2                                          4
+2                                          4
+2    f    s    l                     n     4
+####################   #####################
+####################   #####################
+####################111#####################
+
+room bellfry_gatehouse Gatehouse Roofs
+look bellfry
+music bellfry
+door 1 bellfry_town:1
+door 2 bellfry_cloister:2
+key q enemy {"id":"bellfry_gutterguard","facing":1}
+key u enemy {"id":"bellfry_spout"}
+key g enemy {"id":"bellfry_gustling"}
+key P pot {"cache":true,"value":40}
+tiles
+##################################################
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                               g                #
+#                                                #
+1                                                #
+1   P                                            #
+1 #  #  #  q                                     #
+###############                                  #
+###############                                  #
+############### ====                             #
+###############         u           /#\          #
+###############        /#\         /###\         #
+###############       /###\       /#####\        2
+###############      /#####\     /#######\       2
+###############^^^^^/#######\^^^/#########\      2
+##################################################
+##################################################
+##################################################
+
+room bellfry_town Spire Landing
+look bellfry
+music bellfry
+door 1 bellfry_gatehouse:1
+door 8 town_spire:8
+key P pot {"cache":true,"value":35}
+key S deco {"kind":"sign","text":"Bellfry Heights. Mind the wind."}
+key g enemy {"id":"bellfry_gustling"}
+key x enemy {"id":"bellfry_knellwisp"}
+tiles
+########################################
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#   P    WWW                           #
+######## WWW                           #
+#        WWW                           #
+#        WWW                           #
+#        WWW                           #
+#        WWW                           #
+#        WWW                           #
+#        WWW                  g        #
+#        WWW                           #
+#        WWW              x            #
+#        WWW                           #
+#        WWW                           #
+#        WWW                  ======   #
+#        WWW                           #
+#        WWW                           #
+#        WWW                           #
+#        WWW                           #
+#        WWW              /#\          1
+#        WWW             /###\         1
+#        WWW  S         /#####\        1
+##################   ###################
+##################   ###################
+##################   ###################
+##################   ###################
+##################888###################
+
+room bellfry_eaves Lower Eaves
+look bellfry
+music bellfry
+door 1 bellfry_base:2
+door 2 bellfry_rookery:1
+key j beadling {}
+key L deco {"kind":"lamp","hang":true}
+key c enemy {"id":"bellfry_shingleback"}
+key a enemy {"id":"bellfry_clapper"}
+key w enemy {"id":"bellfry_swift"}
+key g enemy {"id":"bellfry_gustling"}
+tiles
+################################################################
+#                                           ##########         #
+#                                           ##########         #
+#                                           ##########         #
+#                                           ##########         #
+#                                           ##########         #
+#                           g                ########          #
+#                                                              #
+#                                               w              #
+#                                                              #
+#                                  /##\                        #
+#                                 /####\                       #
+#                  /##\          /######\                      #
+#                 /####\        /########\                     #
+#                /######\       ##########                     #
+#               /########\      ##    L  B                     2
+1              /##########\    c##       B                     2
+1              ############     ##  j    B    a                2
+1              ############     ##################    ##########
+###########    ############     ##################    ##########
+###########^^^^############^^^^^##################^^^^##########
+################################################################
+
+room bellfry_rookery Rookery Gap
+look bellfry
+music bellfry
+door 1 bellfry_eaves:2
+door 2 bellfry_cyclone:1
+key g enemy {"id":"bellfry_gustling"}
+key v enemy {"id":"bellfry_plumewitch"}
+key w enemy {"id":"bellfry_swift"}
+key x enemy {"id":"bellfry_knellwisp"}
+tiles
+##########################################################################################
+#                                   #########                                            #
+#                                   #########                                            #
+#                                   #########                WWW                         #
+#                       WWW             w                    WWW                         #
+#                       WWW                                  WWW                         #
+#                       WWW                                  WWW                         #
+#                       WWW                     v            WWW                         #
+#          WWW          WWW                                  WWW       x                 2
+#          WWW          WWW                WWW           g   WWW                         2
+#          WWW          WWW                WWW               WWW    /##\                 2
+#          WWW          WWW                WWW               WWW   /####\   ##############
+#          WWW          WWW    /#\         WWW               WWW  /######\  ##############
+#          WWW     g    WWW   /###\        WWW               WWW  ########  ##############
+#          WWW          WWW  /#####\       WWW               WWW  ########  ##############
+#          WWW          WWW  #######       WWW               WWW  ########  ##############
+#          WWW          WWW  #######       WWW               WWW  ########  ##############
+#          WWW          WWW  #######       WWW        /##\   WWW  ########  ##############
+#          WWW   /##\   WWW  #######       WWW       /####\  WWW  ########  ##############
+#          WWW  /####\  WWW  #######       WWW       ######  WWW  ########  ##############
+#          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+#          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+#          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+#          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+#          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+#          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+1          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+1          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+1          WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+########## WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+########## WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+########## WWW  ######  WWW  #######       WWW       ######  WWW  ########  ##############
+##########^^^^^^######^^^^^^^#######^^^^^^^^^^^^^^^^^######^^^^^^^########^^##############
+##########################################################################################
+
+room bellfry_cyclone Cyclone Loft
+look bellfry
+music bellfry
+door 1 bellfry_rookery:2
+key n npc {"id":"rollmaster_cyclone","facing":-1}
+key l lore {"id":"bellfry_2"}
+key L deco {"kind":"lamp","hang":true}
+key p pot {"value":8}
+key b deco {"kind":"banner","color":"#a9b4d0"}
+tiles
+########################################
+########################################
+########################################
+########################################
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#       L                     L        #
+#                  b                   #
+#                                      #
+#                                      #
+#                                      #
+#                                   /###
+1                                  /####
+1                                 /#####
+1   p       l             n      /######
+########################################
+########################################
+########################################
+
+room bellfry_ropes Toll Bridges
+look bellfry
+music bellfry
+door 1 bellfry_cloister:4
+door 2 bellfry_chimes:1
+key r enemy {"id":"bellfry_ropewarden","facing":-1}
+key g enemy {"id":"bellfry_gustling"}
+key w enemy {"id":"bellfry_swift"}
+key a enemy {"id":"bellfry_clapper"}
+key P pot {"cache":true,"value":45}
+key p pot {"value":8}
+key L deco {"kind":"lamp"}
+tiles
+################################################################################
+#                     ##            ##                                         #
+#                     ##            ##                                         #
+#                     ##            ##                                         #
+#                     ##      P p   ##                                         #
+#                     ##============##                                         #
+#                           w                   g                              #
+#                                                                              #
+#                                                         L                    2
+#                                                        ##                    2
+#                                     L                  ##                    2
+#                                    ##======      ======##     a        #######
+#                     L       r      ##                  ##==============#######
+#                    ##==============##                  ##              #######
+1                    ##              ##                  ##              #######
+1       =============##              ##                  ##              #######
+1                    ##              ##                  ##              #######
+########             ##              ##                  ##              #######
+########^^^^^^^^^^^^^##^^^^^^^^^^^^^^##^^^^^^^^^^^^^^^^^^##^^^^^^^^^^^^^ #######
+################################################################################
+
+room bellfry_chimes Chime Gallery
+look bellfry
+music bellfry
+door 1 bellfry_ropes:2
+door 2 bellfry_bellstore:1
+door 3 bellfry_galestair:1
+key k item {"item":"knot","id":"bouncyknot"}
+key t enemy {"id":"bellfry_tollhusk"}
+key x enemy {"id":"bellfry_knellwisp"}
+key v enemy {"id":"bellfry_plumewitch"}
+key a enemy {"id":"bellfry_clapper"}
+key S deco {"kind":"statue"}
+key L deco {"kind":"lamp","hang":true}
+tiles
+####################222#################
+####################***#################
+####################***#################
+####################***#################
+####################***#################
+####################***#################
+####################***#################
+#         L                   L        #
+#                                      #
+#                    S                 #
+#  k          ============             #
+#                                      #
+#                                      #
+#^^^^^^             x                  #
+#########                      #########
+#                                      #
+#                                      #
+#                                      #
+#     v     ================           #
+#                                      #
+#                                      #
+#                                 t    #
+###########                  ###########
+#                                      #
+#                                      #
+#                   t                  #
+#              ==========              #
+#                                      #
+#                                      #
+#                                      #
+#########                      #########
+#                                      #
+#                                      #
+#         =====          =====         #
+1                                      3
+1                                      3
+1                             a        3
+########################################
+########################################
+########################################
+
+room bellfry_bellstore Cracked Bell Store
+look bellfry
+music bellfry
+door 1 bellfry_chimes:2
+key j beadling {}
+key P pot {"cache":true,"value":60}
+key p pot {"value":10}
+key S deco {"kind":"statue"}
+key L deco {"kind":"lamp","hang":true}
+tiles
+##############################
+##############################
+##############################
+#         L         L        #
+#                            #
+#                            #
+#                            #
+#                            #
+#                            #
+#                            #
+#                            #
+#                            #
+#   j   S            p  P    #
+##############   #############
+##############   #############
+##############   #############
+##############111#############
+
+room bellfry_galestair The Gale Stair
+look bellfry
+music bellfry
+door 1 bellfry_chimes:3
+door 2 bellfry_orenook:1
+key g enemy {"id":"bellfry_gustling"}
+key x enemy {"id":"bellfry_knellwisp","params":{"radius":64,"speed":1.4}}
+key S deco {"kind":"sign","text":"No bell has rung up there in an age. Turn back."}
+key T deco {"kind":"bones"}
+tiles
+####################################
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#
+#                                  #
+#                        x         #
+#                                  #
+#                                  2
+#                                  2
+#                                  2
+#       T                  #########
+#######################^WW #########
+####################### WW #########
+####################### WW #########
+####################### WW #########
+#######################^WW^#########
+#######################^WW #########
+#######################^WW #########
+#######################^WW #########
+#######################^WW^#########
+####################### WW^#########
+####################### WW^#########
+####################### WW^#########
+#######################^WW^#########
+####################^  ^  ^#########
+####################^  ^  ^       ^#
+####################^             ^#
+####################^    ##       ^#
+####################^             ^#
+####################^             ^#
+####################^         ##  ^#
+####################^      WWW    ^#
+####################^      WWW    ^#
+####################^    ##WWg    ^#
+####################^      WWW    ^#
+####################^      WWW    ^#
+####################^      WWW##  ^#
+####################^      WWW    ^#
+####################^      WWW    ^#
+#^                       ##WWW    ^#
+#^                         WWW    ^#
+#^                                ^#
+#^              ######            ^#
+#^        ##^  ^##                ^#
+#^        ##^  ^##                ^#
+#^        ##^   ##                ^#
+#^        ##^   ##                ^#
+#^        ##^  ^##                ^#
+#^        ##^  ^##                ^#
+#^        ##   ^##                ^#
+#^        ##   ^##                ^#
+#^        ##^  ^##                ^#
+#^        ##^  ^##                ^#
+#^        ##^   ##                ^#
+#^        ##^   ##                ^#
+#^        ##^  ^##                ^#
+#^        ##^  ^##                ^#
+#^        ##   ^##                ^#
+#^        ##   ^##                ^#
+#^        ##^  ^##                ^#
+1         ##^  ^##                ^#
+1           ^  ^##                ^#
+1  S            ##                ^#
+##############  ##                ^#
+##############^^^^^^^^^^^^^^^^^^^^^#
+####################################
+
+room bellfry_orenook The Windless Room
+look bellfry
+music bellfry
+door 1 bellfry_galestair:2
+key o item {"item":"ore"}
+key l lore {"id":"bellfry_3"}
+key L deco {"kind":"lamp","hang":true}
+key c deco {"kind":"candle"}
+tiles
+##############################
+##############################
+##############################
+##############################
+#      L           L         #
+#                            #
+#                            #
+#                            #
+#                            #
+#                            #
+#                            #
+#                            #
+1                            #
+1                     o      #
+1            l           c   #
+##############################
+##############################
+
+room bellfry_spire The Great Spire
+look bellfry
+music bellfry
+door 1 bellfry_cloister:3
+door 2 bellfry_crown:1
+door 3 bellfry_westwind:1
+door 4 bellfry_skygap:1
+key q enemy {"id":"bellfry_gutterguard"}
+key p pot {"value":8}
+key a enemy {"id":"bellfry_clapper"}
+key x enemy {"id":"bellfry_knellwisp"}
+key v enemy {"id":"bellfry_plumewitch"}
+key w enemy {"id":"bellfry_swift"}
+key L deco {"kind":"lamp"}
+tiles
+##############222#################
+#            #   #               #
+#            #   #               #
+#            #   #               #
+#            #   #               #
+#                     v          #
+#                                #
+#                                #
+#                                #
+#          =========             #
+#                          CC    4
+#                          CC    4
+#                          CC    4
+#     ======            ##########
+#                 MM             #
+#                 MM             #
+#                 MM             #
+#              x  MM             #
+#  ======         MM             #
+#                 MM             #
+#                 MM             #
+#                 MM             #
+#                 MM        WWW  #
+########################### WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#           ####            WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#                   w       WWW  #
+#                           WWW  #
+#                           WWW  #
+3                           WWW  #
+3                           WWW  #
+3            a              WWW  #
+########################### WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#                   L       WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#  pp   q                   WWW  #
+#######################     WWW  #
+#######################     WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#                           WWW  #
+#                    ====== WWW  #
+#         ======            WWW  #
+#                           WWW  #
+#       L                        #
+#                                #
+####   ###########################
+####   ###########################
+####111###########################
+
+room bellfry_skygap The Long Ring
+look bellfry
+music bellfry
+door 1 bellfry_spire:4
+door 2 bellfry_belfry:1
+key v enemy {"id":"bellfry_plumewitch"}
+key g enemy {"id":"bellfry_gustling"}
+key x enemy {"id":"bellfry_knellwisp"}
+tiles
+################################################################################################
+#                                                                                              #
+#                                                                                              #
+#                                                                                              #
+#                                                                                              #
+#                                                                                              #
+#            WWW                                                                x              #
+#            WWW                                                               /#\             #
+#            WWW                                                              /###\            2
+#            WWW                                                             /#####\           2
+#            WWW                WWW                                         /#######\          2
+#            WWW                WWW                                     ########################
+#            WWW                WWW                 g                   ########################
+#            WWW       v        WWW                                     ########################
+#            WWW    #######     WWW                                     ########################
+#            WWW    #######     WWW                                     ########################
+#            WWW                WWW                                     ########################
+#            WWW                WWW                                     ########################
+#            WWW                WWW  #####                              ########################
+#            WWW                WWW  #####                              ########################
+#            WWW                WWW                                     ########################
+#            WWW                WWW                                     ########################
+#            WWW                WWW                           g         ########################
+#            WWW                WWW                                     ########################
+1            WWW                WWW                                     ########################
+1            WWW                WWW                                     ########################
+1            WWW                WWW                                     ########################
+#########    WWW                WWW                                     ########################
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#
+################################################################################################
+
+room bellfry_belfry Hanging Belfry
+look bellfry
+music bellfry
+door 1 bellfry_skygap:2
+key f item {"item":"ring"}
+key x enemy {"id":"bellfry_knellwisp"}
+key q enemy {"id":"bellfry_gutterguard","facing":-1}
+tiles
+########################################
+#           MMMMMMMMMMMMMMM            #
+#           M      #      M            #
+#           M   ##/#\##   M            #
+#           M   #/###\#   M            #
+#           M   /#####\   M            #
+#           M  /#######\  M            #
+#           M             M            #
+#           M             M            #
+#           M      f      M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M      x      M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+#           M             M            #
+1                                      #
+1                                      #
+1             ^^^^^^^^^^^        q     #
+########################################
+########################################
+########################################
+########################################
+########################################
+
+room bellfry_crown Crown Spindle
+look bellfry
+music bellfry
+door 1 bellfry_spire:2
+door 2 bellfry_boss:1
+key s spindle {}
+key l lore {"id":"bellfry_4"}
+key L deco {"kind":"lamp","hang":true}
+tiles
+########################################
+########################################
+########################################
+########################################
+########################################
+#             L           L            #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+2                                      #
+2                                      #
+2         l         s                  #
+##############################   #######
+##############################   #######
+##############################111#######
+
+room bellfry_boss The Great Belfry
+look bellfry
+music bellfry
+door 1 bellfry_crown:2
+door 2 bellfry_summit:1
+key K boss {"id":"carillon"}
+key z gate {"arena":true,"h":3}
+tiles
+############222#########################################
+#          #   #                                       #
+#          #   #                                       #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#        =======                                       #
+#                                                      #
+#                                                      #
+#                =====                                 #
+#                                                      #
+#                       ========                       #
+#                                                      #
+#                                                      #
+#                                                      #
+#       ======                            ======       #
+#                                                     z1
+#                                                      1
+#                           K                          1
+########################################################
+########################################################
+########################################################
+
+room bellfry_summit Weathervane Summit
+look bellfry
+music bellfry
+door 1 bellfry_boss:2
+door 2 bellfry_galenest:1
+door 3 bellfry_highroost:1
+key s spindle {}
+key V deco {"kind":"statue"}
+key S deco {"kind":"sign","text":"West: the nest of the restless wind."}
+tiles
+########################################
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                                      #
+#                               V      #
+#                               #      #
+#                               #      #
+#                               #      #
+#                               #      #
+#                               #      #
+#                               #      #
+#                               #      #
+#                               #      #
+#                                      #
+#                              /#\     #
+2                             /###\    3
+2                            /#####\   3
+2    S    s                 /#######\  3
+####################   #################
+####################   #################
+####################111#################
+
+room bellfry_galenest Harrow's Crawl
+look bellfry
+music bellfry
+door 1 bellfry_summit:2
+door 2 bellfry_boss2:1
+key v enemy {"id":"bellfry_spout","facing":-1}
+key g enemy {"id":"bellfry_gustling"}
+key X deco {"kind":"bones"}
+tiles
+##################################################
+##############################                   #
+##############################                   #
+##############################                   #
+##############################                   #
+##############################                   #
+##############################        g          #
+##############################                   #
+##############################                   #
+##############################                   #
+##############################                   #
+##############################                   #
+##############################      ========     #
+#    #########################                   #
+2    #########################                   1
+2    #########################                   1
+2    HHHHHHHHHHHHHHHHHHHHHHHHH   X        v      1
+##################################################
+##################################################
+##################################################
+
+room bellfry_boss2 Galeharrow's Perch
+look bellfry
+music bellfry
+door 1 bellfry_galenest:2
+key K boss {"id":"galeharrow"}
+key z gate {"arena":true,"h":3}
+tiles
+##################################################
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                   ==========                   #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#       =======                    =======       #
+#                                                #
+#                                               z1
+#                                                1
+#                       K                        1
+##################################################
+##################################################
+##################################################
+
+room bellfry_highroost Weathercock Roost
+look bellfry
+music bellfry
+door 1 bellfry_summit:3
+key P pot {"cache":true,"value":120}
+key p pot {"value":15}
+key q enemy {"id":"bellfry_gutterguard","facing":-1}
+key v enemy {"id":"bellfry_plumewitch"}
+key g enemy {"id":"bellfry_gustling"}
+tiles
+########################################
+#^                                    ^#
+#^                                    ^#
+#^                                    ^#
+#^                                    ^#
+#^                          g         ^#
+#^                 P p                ^#
+#^              ========              ^#
+#^                                    ^#
+#^                                    ^#
+#^            v                       ^#
+#^                                    ^#
+#^                                    ^#
+#^                        ======      ^#
+#                                     ^#
+#        ======                       ^#
+#                                     ^#
+#                                     ^#
+1                     ======          ^#
+1                                      #
+1                             q        #
+########################################
+########################################
+########################################
+
+room bellfry_westwind Windward Gallery
+look bellfry
+music bellfry
+door 1 bellfry_spire:3
+key j beadling {"needs":["dbljump"]}
+key g enemy {"id":"bellfry_gustling"}
+key x enemy {"id":"bellfry_knellwisp"}
+tiles
+########################################
+#^                                    ^#
+#^                                    ^#
+#^                                    ^#
+#^                                    ^#
+#^                                    ^#
+#^             x                      ^#
+#^      j                             ^#
+#^    ======                          ^#
+#^                          g         ^#
+#^                                    ^#
+#^                                    ^#
+#^                                    ^#
+#^                                    ^#
+#^          =======                   ^#
+#^                                    ^#
+#                                      #
+#                   ======             #
+#                                      1
+#                                      1
+#                                      1
+########################################
+########################################
+########################################
+

@@ -1,0 +1,19 @@
+{"id":"fray","name":"The Fray","sub":"Where the strand snapped","music":"fray"}
+{"id":"hollows","name":"Mossbell Hollows","sub":"Caverns of the old bells","music":"hollows"}
+{"id":"town","name":"Spindletown","sub":"Last lamps above the dark","music":"town"}
+{"id":"gardens","name":"Glasswing Gardens","sub":"The greenhouse of the moths","music":"gardens"}
+{"id":"catacombs","name":"Tallow Catacombs","sub":"Where the wax remembers","music":"catacombs"}
+{"id":"hushwood","name":"Hushwood","sub":"Speak softly","music":"hushwood"}
+{"id":"bastion","name":"The Pinworks","sub":"Where every needle was forged","music":"bastion"}
+{"id":"cistern","name":"Brine Cistern","sub":"The drowned reservoir","music":"cistern"}
+{"id":"kilns","name":"Ashen Kilns","sub":"The glassmakers' furnace","music":"kilns"}
+{"id":"mirror","name":"Mirrored Deep","sub":"Every bead, twice","music":"mirror"}
+{"id":"bellfry","name":"Bellfry Heights","sub":"Above the clouds, the bells","music":"bellfry"}
+{"id":"archive","name":"Silken Archive","sub":"All that was woven is kept","music":"archive"}
+{"id":"warrens","name":"Rotgut Warrens","sub":"The hive beneath","music":"warrens"}
+{"id":"frost","name":"Frostlit Reliquary","sub":"The cold shrine","music":"frost"}
+{"id":"loom","name":"The Loom Below","sub":"Where the world was woven","music":"loom"}
+{"id":"cradle","name":"Moon's Cradle","sub":"The way up","music":"cradle"}
+{"id":"unwoven","name":"The Unwoven","sub":"","music":"unwoven"}
+{"id":"dunes","name":"Dustmote Dunes","sub":"The kingdom of fluff","music":"dunes"}
+{"id":"echoes","name":"Hall of Echoes","sub":"They answer","music":"echoes"}

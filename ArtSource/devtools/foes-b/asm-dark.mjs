@@ -1,0 +1,19 @@
+// node asm.mjs out.png prefix... : each foe rig composited at rest (large), in mid-action (medium), and at game size
+import fs from 'node:fs'; import path from 'node:path';
+const { default: puppeteer } = await import('/Users/faaris/WORKSPACE/games/metroidvania/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js');
+const A = '/Users/faaris/WORKSPACE/games/unstrung-unity/Assets/Unstrung/Resources/Art/', [out, ...pre] = process.argv.slice(2);
+const rigs = {}, art = {}; for (const l of fs.readFileSync(A + 'rigs.txt', 'utf8').split('\n')) if (l) { const i = l.indexOf(' '); rigs[l.slice(0, i)] = JSON.parse(l.slice(i + 1)); }
+for (const l of fs.readFileSync(A + 'art.txt', 'utf8').split('\n')) if (l) { const q = l.split(' '); art[q[0]] = q.slice(1).map(Number); }
+const E = {}, dir = '/Users/faaris/WORKSPACE/games/metroidvania/src/data/enemies/'; for (const f of fs.readdirSync(dir)) if (f !== 'index.js') for (const e of (await import(dir + f)).default) E[e.id] = e;
+const ids = Object.keys(rigs).filter(i => pre.some(p => i.startsWith('foe/' + p))), imgs = {}; for (const i of ids) for (const p of rigs[i]) imgs[p.art] ??= fs.existsSync(A + p.art + '.png') ? fs.readFileSync(A + p.art + '.png').toString('base64') : null;
+const FLY = ['flyer', 'swarm', 'swooper', 'flyshooter', 'orbiter', 'phaser', 'dasher', 'bomber', 'swimmer', 'hazard'];
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' }); const pg = await b.newPage(); await pg.goto('about:blank');
+const d = await pg.evaluate(async (ids, rigs, art, imgs, E, FLY) => {
+  const I = {}; for (const k in imgs) if (imgs[k]) I[k] = await createImageBitmap(await (await fetch('data:image/png;base64,' + imgs[k])).blob());
+  const cols = 4, CW = 425, CH = 400, cv = new OffscreenCanvas(cols * CW, Math.ceil(ids.length / cols) * CH), c = cv.getContext('2d'); c.fillStyle = '#241d3c'; c.fillRect(0, 0, cv.width, cv.height);
+  const put = (id, X, Y, S, act) => { for (const p of rigs[id]) { const m = I[p.art], q = art[p.art]; if (!m || !q) { console.log('missing', p.art); continue; } let x = p.x || 0, y = p.y || 0, r = p.r || 0, a = p.a || 0, sx = 1, sy = 1; const s = Math.sin((p.ph || 0) + 1.2); if (act) { if (p.m === 'leg' || p.m === 'flap') r += a * s; if (p.m === 'arm') r -= a; if (p.m === 'jaw') r += a; if (p.m === 'sway') r += a * s; if (p.m === 'bob') y += a * s; if (p.m === 'wind') { sy = 1 - a; sx = 1 + a; } if (p.m === 'look') x -= a; } const k = (p.k || 1) * S / q[0]; c.save(); c.translate(X + x * S, Y - y * S); c.rotate(-r * Math.PI / 180); c.scale(k * sx * (p.f ? -1 : 1), k * sy); c.imageSmoothingQuality = 'high'; c.drawImage(m, -q[1] * m.width, -(1 - q[2]) * m.height); c.restore(); } };
+  ids.forEach((id, i) => { const x = i % cols * CW, y = Math.floor(i / cols) * CH, e = E[id.slice(4)] || { size: [32, 32], behavior: '?' }, w = e.size[0] / 32, h = e.size[1] / 32, fl = FLY.includes(e.behavior), S = Math.min(185, 275 / Math.max(h, w * 1.05)); const oy = u => fl ? 0 : h / 2 * u; c.strokeStyle = 'rgba(255,255,255,.22)'; c.strokeRect(x + 165 - w * S / 2, y + 205 - h * S / 2, w * S, h * S); put(id, x + 165, y + 205 + oy(S), S); put(id, x + 370, y + 110 + oy(78), 78); put(id, x + 370, y + 290 + oy(78), 78, 1); c.fillStyle = '#fff'; c.font = '15px sans-serif'; c.fillText(`${id.slice(4)}  ·  ${e.behavior}  ${e.size}`, x + 8, y + CH - 10); });
+  const u = new Uint8Array(await (await cv.convertToBlob()).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s);
+}, ids, rigs, art, imgs, E, FLY); fs.writeFileSync(out, Buffer.from(d, 'base64')); await b.close();
+// report rigs that name a missing sprite
+for (const i of ids) for (const p of rigs[i]) if (!imgs[p.art]) console.log('missing', i, p.art);

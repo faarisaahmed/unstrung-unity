@@ -1,0 +1,848 @@
+room catacombs_entry Tallow Stair
+look catacombs
+music catacombs
+door 1 catacombs_waxhall:1
+door 2 catacombs_vestibule:1
+door 9 hollows_southpit:9
+key L deco {"kind":"lamp","hang":true}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key d enemy {"id":"catacombs_dripling"}
+key m enemy {"id":"catacombs_snuffwing"}
+key w enemy {"id":"catacombs_wickling"}
+tiles
+################999#################
+###############     ################
+###############     ################
+###############     ################
+###############     ################
+###############     ################
+###############     ################
+###############     ################
+###############     ################
+##########    #     #    ###########
+#####  d      #     #      d  ######
+###           #     #           ####
+##            c     c            ###
+##          ===========          ###
+##    L                       L  ###
+##                               ###
+##                    c   c      ###
+###                  ######      ###
+###                              ###
+##                               ###
+##       c   c                   ###
+##      ######                  ####
+##                              ####
+##                               ###
+##                      c   c    ###
+##                     #######   ###
+##                               ###
+##                               ###
+##      c  c                     ###
+##     #####                     ###
+1                                  2
+1                                  2
+1    b         b    w        b     2
+####################################
+####################################
+####################################
+room catacombs_vestibule Chandler's Vestibule
+look catacombs
+music catacombs
+door 1 catacombs_entry:2
+door 2 catacombs_niches:1
+door 3 catacombs_descent:1
+key F ferry {"id":"catacombs"}
+key L deco {"kind":"lamp","hang":true}
+key Q item {"item":"map","id":"catacombs","name":"Tallow Catacombs"}
+key c deco {"kind":"candle"}
+key n npc {"id":"chandler","facing":-1}
+key s spindle {}
+key z deco {"kind":"sign","text":"Unlit below. Carry a wick."}
+tiles
+##################################################
+###################            ###################
+####       ########            ########       ####
+####       ########            ########       ####
+#      L      #         L          #      L      #
+#             #                    #             #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+#                                                #
+1    Q                                           2
+1                 c c  s   c c                   2
+1 c      F  c    ##############  n  c z     c  c 2
+########################################   #######
+########################################   #######
+########################################333#######
+room catacombs_waxhall Hall of Drips
+look catacombs
+music catacombs
+door 1 catacombs_entry:1
+door 2 catacombs_ossuary:1
+door 3 catacombs_westtop:1
+key L deco {"kind":"lamp","hang":true}
+key T lore {"id":"catacombs_1"}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key d enemy {"id":"catacombs_dripling"}
+key h enemy {"id":"catacombs_tallowhulk","facing":1}
+key m enemy {"id":"catacombs_snuffwing"}
+key p pot {"value":6}
+key w enemy {"id":"catacombs_wickling"}
+tiles
+##########333#########################################################
+#########     ########################################################
+#########     ########################################################
+#########     ########################################################
+#########     ########################################################
+#                   ##           #    L       ##     L    #          #
+#                   d#                        d#          d          #
+#                                                                    #
+#                                                                    #
+#       =======                                                      #
+#                                                                    #
+#                                                                    #
+#     c       c                                                      #
+#    ===========                                                     #
+2                                        cc                          1
+2                          c  c         ####                         1
+2  p        b   c    c T  ######  c h   #### c  p       bc   w   c   1
+##################################################^^^^^###############
+######################################################################
+######################################################################
+room catacombs_westtop Lychgate Shaft
+look catacombs
+music catacombs
+door 1 catacombs_waxhall:3
+door 6 gardens_catapass:8
+key $ item {"item":"glints","value":60}
+key P pot {"value":40,"cache":true}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key k enemy {"id":"catacombs_rattleskull"}
+key m enemy {"id":"catacombs_snuffwing"}
+key v enemy {"id":"catacombs_widowling"}
+key y enemy {"id":"catacombs_pyrewick","facing":-1}
+tiles
+####################666#############
+###################     ############
+###################     ############
+###################     ############
+###################     ############
+###                              ###
+###                              ###
+###                              ###
+###                        $     ###
+###           c     c            ###
+###          #########           ###
+###                              ###
+###                              ###
+### c    c                       ###
+###########                      ###
+###                              ###
+###                              ###
+###          c     c             ###
+###         #########            ###
+###                              * #
+###                              * #
+###                      c  y   c*P#
+###                    #############
+###                              ###
+###                              ###
+###            c  v c            ###
+###           ########           ###
+###                              ###
+###                              ###
+###   c    c                     ###
+###  ########                    ###
+###                              ###
+###                              ###
+###             c    c           ###
+###            ########          ###
+###                              ###
+###                              ###
+###     k             b    b     ###
+############   #####################
+############111#####################
+room catacombs_ossuary Ossuary of Lesser Wicks
+look catacombs
+music catacombs
+door 1 catacombs_waxhall:2
+door 2 catacombs_chapel:1
+door 3 catacombs_secret:1
+key L deco {"kind":"lamp","hang":true}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key k enemy {"id":"catacombs_rattleskull"}
+key w item {"item":"key","id":"wishbone"}
+key r enemy {"id":"catacombs_bonecarter","facing":1}
+tiles
+########################################
+########################################
+##############     ###     ####     ####
+##############     ###     ####     ####
+#####               L             L    #
+#####                                  #
+3  **                                  #
+3  **                                  #
+3  ** c b bk                           #
+#############                          #
+#############                          #
+#############                          #
+############# c                        #
+################                       #
+################                       1
+################                       1
+################bw b c  ck b      c b  1
+#############################   ########
+#############################   ########
+#############################222########
+room catacombs_secret Forgotten Niche
+look catacombs
+music catacombs
+door 1 catacombs_ossuary:3
+key L deco {"kind":"lamp","hang":true}
+key P pot {"value":40,"cache":true}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key j beadling {}
+key p pot {"value":6}
+key u deco {"kind":"statue"}
+tiles
+##############################
+##############################
+##############################
+##############################
+##############################
+##############################
+########     ###     #########
+########     ###     #########
+##            L              #
+##                           #
+##                           #
+##                           #
+##                           1
+##                           1
+##c j  c P  p  c b  c u c    1
+##############################
+##############################
+room catacombs_chapel Chapel of Guttered Wicks
+look catacombs
+music catacombs
+door 1 catacombs_ossuary:2
+door 2 catacombs_vigil:3
+key L deco {"kind":"lamp","hang":true}
+key T lore {"id":"catacombs_2"}
+key Z gate {"w":3,"h":1,"flag":"catacombs_vigil_gate"}
+key c deco {"kind":"candle"}
+key g enemy {"id":"catacombs_waxguard","facing":-1}
+key k enemy {"id":"catacombs_rattleskull"}
+key q deco {"kind":"banner","color":"#6e4318"}
+key u deco {"kind":"statue"}
+key w enemy {"id":"catacombs_wickling"}
+key x enemy {"id":"catacombs_gravewisp"}
+tiles
+#############################111######################################
+#############################   ######################################
+#############################   ######################################
+#############################   ######################################
+#############################   ######################################
+#############################   ######################################
+#           q       q      =======  L   q                 q          #
+#                                                                    #
+#                                                                    #
+#                                                                    #
+#                       =========                                    #
+#                                                                    #
+#                                                                    #
+#                                                                    #
+#                                =======     c T c                   #
+#        c     c     c                      #######                  #
+#   ck  ###   ###   ###   w              u  #######   u  g  c   c    #
+#################################################################Z  ##
+#################################################################   ##
+#################################################################222##
+room catacombs_vigil The Last Vigil
+look catacombs
+music catacombs
+door 1 catacombs_gallery:2
+door 2 catacombs_widowsweb:1
+door 3 catacombs_chapel:2
+key L deco {"kind":"lamp","hang":true}
+key Y lever {"flag":"catacombs_vigil_gate"}
+key c deco {"kind":"candle"}
+key s spindle {}
+key u deco {"kind":"statue"}
+tiles
+#####333####################################
+#####   ####################################
+#####   ####################################
+#####   ####################################
+#####   ####################################
+#               L               L          #
+#                                          #
+#                                          #
+#  c     c                                 #
+# =========                                #
+#                                          #
+#                                          #
+#  c     c                                 #
+# =========                                #
+2                                          1
+2                                          1
+2        Y         c c  s  c c    u c   c  1
+############################################
+############################################
+############################################
+room catacombs_widowsweb Widow's Descent
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_vigil:2
+door 2 catacombs_boss:1
+key P pot {"value":45,"cache":true}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key v enemy {"id":"catacombs_widowling"}
+key x enemy {"id":"catacombs_gravewisp"}
+tiles
+########################################
+########################################
+########################################
+##                                    ##
+##                                    ##
+##    P                               ##
+##  =======         x                 ##
+##                                    ##
+##                  c                 ##
+##              =========             ##
+##                                    ##
+##                                    ##
+##      c                             ##
+##    =========                       ##
+##                                     1
+##                                     1
+##                             c    c  1
+##                            ##########
+##                   c   c    ##########
+##                  #######   ##########
+##                            ##########
+##                            ##########
+##           cv  c            ##########
+##          #######           ##########
+##                            ##########
+##                            ##########
+##                    c   c   ##########
+##                   ######   ##########
+2                             ##########
+2                             ##########
+2  c          c   v   b  b c  ##########
+######^^^^^^############################
+########################################
+########################################
+room catacombs_boss Wickwidow's Bower
+look catacombs
+music catacombs
+door 1 catacombs_widowsweb:2
+door 2 catacombs_larder:1
+key A gate {"arena":true,"h":3}
+key L deco {"kind":"lamp","hang":true}
+key X boss {"id":"wickwidow"}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+tiles
+########################################################
+########################################################
+#     ##          ##                ##          ##     #
+#      #      L    #       L        #    L      #      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                                                      #
+#                      ==========                      #
+#                                                      #
+#                                                      #
+#        c   c                            c   c        #
+#       =======                          =======       #
+#                                                      #
+2A                                                    A1
+2                                                      1
+2   c     c     b   c   b  X       c   b     c     c   1
+########################################################
+########################################################
+########################################################
+room catacombs_larder Widow's Larder
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_boss:2
+key K item {"item":"knot","id":"shardsong"}
+key T lore {"id":"catacombs_4"}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key v enemy {"id":"catacombs_widowling"}
+tiles
+####################################
+####################################
+####################################
+####################################
+#                                  #
+#                                  #
+#                                  #
+#                                  #
+#    c   c               c   c     #
+#   =======             =======    #
+#                                  #
+#                K                 #
+#              c    c              #
+#              ######              #
+#              ######              1
+#              ######              1
+#  c  T b v b  ######  b  v  b  c  1
+####################################
+####################################
+####################################
+room catacombs_gallery The Long Dark
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_descent:2
+door 2 catacombs_vigil:1
+door 3 catacombs_candlewell:1
+key T lore {"id":"catacombs_3"}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key m enemy {"id":"catacombs_snuffwing"}
+key w enemy {"id":"catacombs_wickling"}
+key x enemy {"id":"catacombs_gravewisp"}
+key y enemy {"id":"catacombs_pyrewick","facing":-1}
+tiles
+######################################################################
+######################################################################
+######################################################################
+######################################################################
+#        ###       ###                   ###       ###       ###     #
+#        ###       ###                   ###       ###       ###     #
+#         #         #                     #         #         #      #
+#                                                                    #
+#                                   m                                #
+#                       x                                            #
+#                                                                    #
+#                                                                    #
+2                                                                    1
+2                                                                    1
+2    c    w           b      c   c   cT    b          y c         c  1
+###############^^^^###########   #############^^^^####################
+##############################   #####################################
+##############################333#####################################
+room catacombs_candlewell Candlewell
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_gallery:3
+key J beadling {"under":"~"}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key f enemy {"id":"catacombs_taperfish","under":"~"}
+key v enemy {"id":"catacombs_widowling"}
+tiles
+##############111###############
+#############     ##############
+#############     ##############
+#############     ##############
+#############     ##############
+#############     ##############
+#############     ##############
+#############     ##############
+#############     ##############
+#############     ##############
+#############     ##############
+###                          ###
+###                          ###
+###     c   c      c   c     ###
+###   ===================    ###
+###                          ###
+###                          ###
+### c                    c vb###
+######~~~~~~~~~~~~~~~~~~~#######
+######~~~~~~~~~~~~~~~~~~~#######
+#~~~~~~~~~~~~~~f~~~~~~~~~#######
+#J~~~~~~~~~~~~~~~~~~~~~~~#######
+################################
+################################
+room catacombs_descent Wickstair
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_vestibule:3
+door 2 catacombs_gallery:1
+door 3 catacombs_lowcrypt:1
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key m enemy {"id":"catacombs_snuffwing"}
+key v enemy {"id":"catacombs_widowling"}
+key w enemy {"id":"catacombs_wickling"}
+key x enemy {"id":"catacombs_gravewisp"}
+key y enemy {"id":"catacombs_pyrewick","facing":1}
+tiles
+############111###############
+###########     ##############
+###########     ##############
+###########     ##############
+##                          ##
+##         c   c            ##
+##        =======           ##
+##                          ##
+##   c y                    ##
+##  #######                 ##
+##                          ##
+##                          ##
+##            c   c         ##
+##           #######        ##
+##                          ##
+##                          ##
+##    c   c           x     ##
+##   #######                ##
+##                          ##
+##                          ##
+##              c   c       ##
+##             #######      ##
+##                          ##
+##                          ##
+##      c   c               ##
+##     #######              ##
+##                          ##
+##                          ##
+##                c   c     ##
+##               #######    ##
+##                          ##
+##                          ##
+##        c   c             ##
+##       #######            ##
+2                           ##
+2                           ##
+2   c  c                    ##
+########      m             ##
+########                    ##
+######## c                  ##
+##############              ##
+########                    ##
+########        c  c        ##
+########       ######       ##
+########                     3
+########                     3
+########              w  b   3
+##############################
+##############################
+##############################
+room catacombs_niches Hall of Niches
+look catacombs
+music catacombs
+door 1 catacombs_vestibule:2
+door 2 catacombs_flooded:1
+door 3 catacombs_reliquary:1
+key K item {"item":"knot","id":"quickmend"}
+key L deco {"kind":"lamp","hang":true}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key k enemy {"id":"catacombs_rattleskull"}
+key m enemy {"id":"catacombs_snuffwing"}
+key v enemy {"id":"catacombs_widowling"}
+key y enemy {"id":"catacombs_pyrewick","facing":1}
+tiles
+##################################
+##################################
+##        L           L     ######
+##                          ######
+3                           **   #
+3             m             **   #
+3   c   c            c   b c** K #
+##########          ##############
+##                          ######
+##                              ##
+##        ===========           ##
+##                              ##
+##                    c   c     ##
+##                   #######    ##
+##c                             ##
+###                             ##
+##            c   c             ##
+##           #######            ##
+##                             c##
+##                             ###
+##   c    c                     ##
+##  ########                    ##
+##                              ##
+##c                             ##
+###            c y c            ##
+##            #######           ##
+##                              ##
+##                              ##
+##     c   c                    ##
+##    #######                   ##
+1                                2
+1                                2
+1       c           k    c       2
+##################################
+##################################
+##################################
+room catacombs_reliquary Reliquary of Spent Flames
+look catacombs
+music catacombs
+door 1 catacombs_niches:3
+key L deco {"kind":"lamp","hang":true}
+key S item {"item":"marble"}
+key c deco {"kind":"candle"}
+key d enemy {"id":"catacombs_dripling"}
+key m enemy {"id":"catacombs_snuffwing"}
+key u deco {"kind":"statue"}
+tiles
+########################################
+########################################
+#          ####   d L  ####    L       #
+#          ####        ####            #
+#          ####        ####            #
+#          ^^^^        ####            #
+#                      ^^^^   m        #
+#                                      #
+#        c                             #
+#        ##          c                 #
+#  S     ##          ##                1
+#c u c   ##          ##     c          1
+######   ##    ##    ##    ##     c    1
+######   ##    ##    ##    ##    #######
+######   ##    ##    ##    ##    #######
+######   ##    ##    ##    ##    #######
+######^^^^^^^^^^^^^^^^^^^^^^^^^^^#######
+########################################
+########################################
+########################################
+room catacombs_flooded Drowned Crypt
+look catacombs
+music catacombs
+door 1 catacombs_niches:2
+door 3 catacombs_charnel:1
+door 8 cistern_westpipe:8
+key L deco {"kind":"lamp","hang":true}
+key U pot {"value":50,"cache":true,"under":"~"}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key d enemy {"id":"catacombs_dripling"}
+key e enemy {"id":"catacombs_taperfish","under":"~"}
+key f enemy {"id":"catacombs_taperfish","under":"~"}
+key m enemy {"id":"catacombs_snuffwing"}
+tiles
+############################################################
+############################################################
+############################################################
+#    L      ####################################      L    #
+#           ####################################           #
+#           ####################################           #
+#           ####################################           #
+#               ##           #          d#                 #
+#                #                                         #
+#                                                          #
+#                                                          #
+#                                                          #
+#                             m                            #
+#                                                          #
+#                                                          #
+#                                                          #
+1                    c c                                   8
+1                   #####          c c                     8
+1 c b     c         #####         #####           c  b   c 8
+######===##~~~~~~~~~#####~~~~~~~~~#####~~~~~~~~~~###########
+######   ##~~~~~~~~~#####~~~~~~~~~#####~~~~~~~~~~###########
+######   ##~~~~~~~~~#####~~~~~~~~~#####~~~~~~~~~~###########
+######   ##~~~~~~~~~#####~~~~~~~~~#####~~~~~~~~~~###########
+######   ##~~~~~~~~~#####~~~~~~~~~#####~~~~e~~~~~###########
+######   ##~~~~~f~~~#####~~~~~~~~~#####~~~~~~~~~~###########
+######   ##~~~~~~~~~#####~~~~~~~~~#####~~~~~~~~~~~~~~#######
+######   ##~~~~~~~~~#####~~~~~~~~~#####~~~~~~~~~~~~~~#######
+######   ##~~~~~~~~~#####~~~~~~~~~#####~~~~~~~~~~~~U~#######
+######   ##~~~~~~~~~#####~~~~~~~~~#####~~~~~~~~~~###########
+######333###################################################
+room catacombs_charnel Charnel Chute
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_flooded:3
+door 2 catacombs_lowcrypt:4
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key j beadling {}
+key k enemy {"id":"catacombs_rattleskull"}
+key r enemy {"id":"catacombs_bonecarter","facing":-1}
+key x enemy {"id":"catacombs_gravewisp"}
+tiles
+##########################111###########
+##########################   ###########
+##########################   ###########
+##########################   ###########
+#########                             ##
+#########                             ##
+#########                             ##
+##   ****                =======      ##
+##   ****                             ##
+##jb ****  b c                        ##
+###############      c   c            ##
+##                  #######           ##
+##                                    ##
+##   c                                ##
+##  ######                   c   c    ##
+##                 r        #######   ##
+##               /##\                 ##
+##              /####\                ##
+##    k     c  /######\  c    kb   b  ##
+########   #############################
+########   #############################
+########222#############################
+room catacombs_lowcrypt Sunken Crypts
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_descent:3
+door 2 catacombs_sealed:1
+door 3 catacombs_crawl:1
+door 4 catacombs_charnel:2
+key P pot {"value":60,"cache":true}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key g enemy {"id":"catacombs_waxguard","facing":-1}
+key h enemy {"id":"catacombs_tallowhulk","facing":1}
+key r enemy {"id":"catacombs_bonecarter","facing":-1}
+key x enemy {"id":"catacombs_gravewisp"}
+tiles
+##############444###########################################
+##############   ###########################################
+##############   ###########################################
+##############   ###########################################
+##############   ###########################################
+#       #              #             #            #        #
+#                      #                          #        #
+#                                                          #
+#                                                          #
+#           =======                                        #
+#                                                          #
+#                                                          #
+#            c   c         c  r  c                         #
+#         ===========     ########                         #
+1                         B     ##                         2
+1                         B     ##                         2
+1   c b c             h c B  P  ## c  c     c b   g    c   2
+########################################   #################
+########################################   #################
+########################################333#################
+room catacombs_crawl Pinhole Crypt
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_lowcrypt:3
+door 7 warrens_entry:9
+key $ item {"item":"glints","value":80,"needs":["shrink"]}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key d enemy {"id":"catacombs_dripling"}
+key v enemy {"id":"catacombs_widowling"}
+key z deco {"kind":"sign","text":"Only the smallest pass."}
+tiles
+########################111#############
+########################   #############
+########################   #############
+########################   #############
+########################   #############
+#####################             d   ##
+#####################                 ##
+##################### c               ##
+#####################=======          ##
+#####################                 ##
+###        ##########         c  c    ##
+###        ##########       =======   ##
+###        ##########                 ##
+###  $     ##########                 ##
+### c b    HHHHHHHHHH cz    b  v    c ##
+########   #############################
+########   #############################
+########   #############################
+########   #############################
+########   #############################
+########   #############################
+########   #############################
+########   #############################
+########777#############################
+room catacombs_sealed The Sealed Ossuary
+look catacombs
+music catacombs
+dark 1
+door 1 catacombs_lowcrypt:2
+door 2 catacombs_boss2:1
+key L deco {"kind":"lamp","hang":true}
+key Z gate {"item":"cryptKey","h":3}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key s spindle {}
+key u deco {"kind":"statue"}
+key z deco {"kind":"sign","text":"Sealed in wax. Let them rest."}
+tiles
+####################################
+####################################
+####################################
+####################################
+#           L         L      #######
+#                            #######
+#                            #######
+#                            #######
+#                            #######
+#                            #######
+#                            #######
+#                            #######
+#                            #######
+#                            #######
+1                              Z   2
+1                                  2
+1  c b  c   s   c u  c  z cuc    b 2
+####################################
+####################################
+####################################
+room catacombs_boss2 Ossuary Knight's Rest
+look catacombs
+music catacombs
+door 1 catacombs_sealed:2
+key A gate {"arena":true,"h":3}
+key L deco {"kind":"lamp","hang":true}
+key X boss {"id":"ossuaryknight"}
+key b deco {"kind":"bones"}
+key c deco {"kind":"candle"}
+key u deco {"kind":"statue"}
+tiles
+################################################
+################################################
+################################################
+#         ##     L     ##      L     ##        #
+#          #            #            #         #
+#                                              #
+#                                              #
+#                                              #
+#                                              #
+#                                              #
+#                                              #
+#                                              #
+#                                              #
+#        c  c                      c  c        #
+#       ======                    ======       #
+#                                              #
+1A                                             #
+1                                              #
+1   u c   b     c   b   c  b  X   b   c   b cu #
+################################################
+################################################
+################################################

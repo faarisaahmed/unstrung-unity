@@ -1,0 +1,5 @@
+#!/bin/bash
+# cc.sh : check the code privately, then have the Editor compile it. Prints OK or the compile errors.
+export UNITY_PROJECT_PATH=/Users/faaris/WORKSPACE/games/unstrung-unity UNITY_NO_AGENT_HINTS=1; T=$(dirname "$0"); "$T/check.sh" >$T/../work/cc.txt || { cat $T/../work/cc.txt; exit 1; }
+P=$UNITY_PROJECT_PATH; fresh() { [ -z "$(find $P/Assets/Unstrung/Scripts -name '*.cs' -newer $P/Library/ScriptAssemblies/Assembly-CSharp.dll | head -1)" ]; }
+r=$(unity recompile --timeout 60 --format json 2>/dev/null); for i in 1 2 3 4 5 6 7 8; do unity status --until-ready --timeout 20 --format json 2>/dev/null | grep -q '"state": "ready"' && { echo "$r" | grep -q '"success": *true' || fresh; } && { [ -n "$(find $P/Assets/Unstrung/Editor -name '*.cs' -newer $P/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll | head -1)" ] && { echo "editor tools did not compile:"; tail -300 ~/Library/Logs/Unity/Editor.log | grep "error CS" | sort -u | head -8 | cut -c1-260; exit 1; }; echo OK; exit 0; }; sleep 3; done; echo "not ready"; echo "$r" | head -c 1500; exit 2

@@ -1,0 +1,21 @@
+// node mock.mjs <area> [variant]  -> mock-<area>.png, a 1600x900 screen laid out like Scenery.cs
+import fs from 'node:fs'; const a = process.argv[2], v = +(process.argv[3] || 0); const { default: P } = await import('/Users/faaris/WORKSPACE/games/metroidvania/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js');
+const R = '/Users/faaris/WORKSPACE/games/unstrung-unity/Assets/Unstrung/Resources/Art/'; const im = {}; for (const n of ['sky', 'moon', 'far', 'mid', 'near', 'top', 'side', 'under', 'corner', 'fill', 'tuft1', 'tuft2', 'tuft3', 'prop1', 'prop2', 'prop3', 'prop4', 'hang1', 'hang2', 'lamp'].map(n => a + '/' + n).concat(['bead/wound', 'bead/shade', 'bead/eye', 'bead/pupil'])) if (fs.existsSync(R + n + '.png')) im[n] = 'data:image/png;base64,' + fs.readFileSync(R + n + '.png').toString('base64');
+const b = await P.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' }), pg = await b.newPage(); pg.on('pageerror', e => console.log('ERR', e.message));
+const o = await pg.evaluate(async (im, a, v) => {
+  const I = {}; for (const k in im) { const i = new Image(); i.src = im[k]; await i.decode(); I[k] = i; } const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900; const c = cv.getContext('2d'), U = 78, X = x => 800 + x * U, Y = y => 450 - y * U;
+  const S = (n, x, y, px, py, ppu, s = 1, f = 0, r = 0) => { const i = I[n.includes('/') ? n : a + '/' + n]; if (!i) return; const k = U / ppu * s; c.save(); c.translate(X(x), Y(y)); c.rotate(r); if (f) c.scale(-1, 1); c.drawImage(i, -px * i.width * k, -(1 - py) * i.height * k, i.width * k, i.height * k); c.restore(); };
+  const off = v * 9; S('sky', 0, 0, .5, .5, 100, 1.5); S('moon', 4.3, 1.7, .5, .5, 100, .86); for (const [n, s, y, w, o] of [['far', .92, -4, 2560 / 96, 3], ['mid', .88, -5, 32, 11], ['near', .92, -5.4, 32, 6]]) for (let i = -2; i < 3; i++) S(n, i * w * s - 20 + 12 - o - off * (n === 'far' ? .4 : n === 'mid' ? .8 : 1.3), y, 0, 0, 96, s);
+  const pr = v % 2 ? [3, 4] : [1, 2]; const G = -2.8, F = -.2;   // floor, ledge height
+  S('hang1', -5.2, 5.8, .5, 1, 128, 1); S('hang2', 1.9, 5.8, .5, 1, 128, .9); S('prop' + pr[0], -5.6, G, .5, 14 / (I[a + '/prop' + pr[0]]?.height || 600), 128); S('prop' + pr[1], 5.4, F, .5, 14 / (I[a + '/prop' + pr[1]]?.height || 600), 128); S('lamp', -2, 2.3, .5, 1 - 24 / 330, 128);
+  const fill = (x0, x1, y0, y1) => { c.save(); c.beginPath(); c.rect(X(x0), Y(y0), (x1 - x0) * U, (y0 - y1) * U); c.clip(); for (let x = -12; x < 12; x += 8) for (let y = 8; y > -12; y -= 8) S('fill', x, y, 0, 1, 128); c.restore(); }; const lx = .6;
+  fill(-11, 11, G, -6); fill(lx, 11, F, -6);
+  c.save(); c.translate(X(lx), Y(F)); c.rotate(-Math.PI / 2); const sd = I[a + '/side'], k = U / 128; c.beginPath(); c.rect(-(F - G) * U, -200, (F - G) * U, 600); c.clip(); c.drawImage(sd, -(F - G) * U - 300, -44 * k, 2048 * k, 330 * k); c.restore();
+  const strip = (n, x0, x1, y, sy) => { const i = I[a + '/' + n]; c.save(); c.beginPath(); c.rect(X(x0), 0, (x1 - x0) * U, 900); c.clip(); for (let q = -3; q < 3; q++) c.drawImage(i, X(q * 16 + 3.3), Y(y) - sy * k, 2048 * k, i.height * k); c.restore(); };
+  const g = c; strip('top', -11, lx + .4, G, 130); strip('top', lx, 11, F, 130); S('corner', lx, F, 96 / 420, 1 - 130 / 460, 128); 
+  const r = (s => () => (s = Math.sin(s * 91.7 + 4.1) * 24634.63, s -= Math.floor(s)))(7 + v); for (const [x0, x1, y] of [[-10, lx - .5, G], [lx + .5, 10, F]]) { let x = x0; while (x < x1) { S('tuft' + (r() < .2 ? 3 : r() < .5 ? 1 : 2), x, y - .02, .5, 12 / 230, 128, .42 + r() * .4, r() < .5); x += .6 + r() * 2; } }
+  // a floating slab to show the underside
+  { const x0 = -9.5, x1 = -7.2, y = 1.6; fill(x0, x1, y, y - 1); strip('under', x0, x1, y - 1, 170); strip('top', x0, x1, y, 130); S('corner', x1, y, 96 / 420, 1 - 130 / 460, 128, .7, 1); }
+  const bx = -.9, by = G + .43; S('bead/wound', bx, by, .5, .5, 300); S('bead/shade', bx, by, .5, .5, 300); for (const s of [-1, 1]) { S('bead/eye', bx + .08 + s * .14, by + .06, .5, .5, 300, .8); S('bead/pupil', bx + .1 + s * .14, by + .06, .5, .5, 300, .8); }
+  return cv.toDataURL().split(',')[1];
+}, im, a, v); fs.writeFileSync(new URL(`./mock-${a}${v || ''}.png`, import.meta.url), Buffer.from(o, 'base64')); await b.close();

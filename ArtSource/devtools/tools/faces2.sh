@@ -1,0 +1,2 @@
+#!/bin/bash
+cd "$(dirname "$0")/.."; tools/art.sh devtools/work/st8.png boss/gnarlknot face/gnarlknot boss/lintking face/lintking boss/brinematron.br boss/mossmother.bl foe/unwoven_absence foe/hushwood_d foe/gardens_panesnail foe/kilns_slagcrawler foe/cistern_drip foe/cistern_bellmoon npc/tinsmith npc/bellkeeper npc/mosssnail ui/story3 ui/story1.; tools/rigs.sh work/b3.png boss/gnarlknot boss/lintking foe/lk_ foe/matron foe/mm_ foe/unwoven_absence foe/kilns_slag npc/tinsmith npc/bellkeeper foe/hushwood_do; date

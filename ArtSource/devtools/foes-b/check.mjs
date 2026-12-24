@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const A='/Users/faaris/WORKSPACE/games/unstrung-unity/Assets/Unstrung/Resources/Art/',D='/Users/faaris/WORKSPACE/games/metroidvania/src/data/enemies/';
+const areas=['mirror','bellfry','archive','warrens','frost','loom','cradle','unwoven','town'];const E=[];for(const a of areas)E.push(...(await import(D+a+'.js')).default);
+const rigs={};for(const l of fs.readFileSync(A+'rigs.txt','utf8').split('\n'))if(l){const i=l.indexOf(' ');rigs[l.slice(0,i)]=JSON.parse(l.slice(i+1));}
+const need={guard:['arm'],lancer:['arm'],roller:['roll'],shooter:['jaw','arm'],thrower:['jaw','arm'],lasher:['jaw','arm'],mimic:['jaw'],crawler:['leg'],charger:['leg'],stalker:['leg'],hopper:['leg'],dropper:['leg']};
+let bytes=0,big=0,used=new Set();for(const e of E){const r=rigs['foe/'+e.id];if(!r){console.log('NO RIG',e.id);continue;}const ms=r.map(p=>p.m);if(need[e.behavior]&&!need[e.behavior].some(m=>ms.includes(m)))console.log('lacks',need[e.behavior],e.id,e.behavior);for(const p of r){used.add(p.art);const f=A+p.art+'.png';if(!fs.existsSync(f)){console.log('missing',p.art);continue;}const b=fs.readFileSync(f),w=b.readUInt32BE(16),h=b.readUInt32BE(20);big=Math.max(big,w,h);if(w<14||h<14)console.log('tiny',p.art,w,h);}}
+for(const u of used)bytes+=fs.statSync(A+u+'.png').size;
+const mine=fs.readdirSync(A+'foe').filter(f=>f.endsWith('.png')&&areas.some(a=>f.startsWith(a+'_'))).map(f=>'foe/'+f.slice(0,-4));const orphan=mine.filter(f=>!used.has(f));
+console.log(E.length,'enemies',used.size,'sprites',(bytes/1e6).toFixed(1)+'MB','largest',big,'orphans',orphan.join(' '));
+if(process.argv[2]==='clean'){const L=A+'.lock';for(;;){try{fs.mkdirSync(L);break;}catch{await new Promise(r=>setTimeout(r,50));}}try{const f=A+'art.txt',s=new Set(orphan);fs.writeFileSync(f,fs.readFileSync(f,'utf8').split('\n').filter(l=>!s.has(l.split(' ')[0])).join('\n'));}finally{fs.rmdirSync(L);}for(const o of orphan)for(const x of['.png','.png.meta'])fs.rmSync(A+o+x,{force:true});console.log('cleaned');}
