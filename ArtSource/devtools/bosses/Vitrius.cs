@@ -5,18 +5,18 @@ using UnityEngine;
 
 namespace Unstrung
 {
-    /// The Glassblower. A hooded furnace-giant who works the room like a gather of glass: every breath through his pipe shapes a bell,
-    /// a blade or a storm of shards, and his own body is the last vessel, with the real bead kept molten inside it.
+    /// The Glassblower. A tall hooded wedge of a man who works the room like a gather of glass: every breath through his pipe shapes a bell,
+    /// a blade or a storm of shards, and his own chest is the last vessel, with the real bead kept molten inside it. Between works he leans on the pipe like a pike.
     [BossId("vitrius")]
     public class Vitrius : Boss
     {
-        const float Rest = -.12f, Short = 122, Long = 215; static readonly Color Hot = Palette.Css("#ffb347"), Glass = Palette.Css("#cfeee4"), White = Palette.Css("#fff1c8");
+        const float Rest = -.12f, Short = 150, Long = 215; static readonly Color Hot = Palette.Css("#ffb347"), Glass = Palette.Css("#cfeee4"), White = Palette.Css("#fff1c8");
         // pose: what it is, easing toward what is asked. Pipe angle 0 is straight ahead, + down; lengths in sim px, lean in degrees (+ forward)
-        float pipe = Rest, pipeC = Rest, len = Short, lenC = Short, gob, gobC, raise, raiseC, crouch, crouchC, kneel, kneelC, lean, leanC, open, openC, glow, glowC, flare, flareC, blow, puff, stepPh, nod, nodC, elbow = 1; bool walking, snap, broken;
+        float pipe = Rest, pipeC = Rest, len = Short, lenC = Short, gob, gobC, raise, raiseC, crouch, crouchC, kneel, kneelC, lean, leanC, open, openC, glow, glowC, flare, flareC, blow, puff, carry, carryC, stepPh, nod, nodC, elbow = 1; bool walking, snap, broken;
         class Beam { public float ang; public bool on, core; public Vector2 o, e; } Beam beam;
         class Orbit { public float cx, cy, R, vR, ang, vr; public readonly List<KeyValuePair<Shot, float>> items = new List<KeyValuePair<Shot, float>>(); } Orbit orbit;
         class Decal { public SpriteRenderer r; public float t, max; public Action<Decal, float> tick; } readonly List<Decal> decals = new List<Decal>();
-        readonly LineRenderer stream, arc; readonly SpriteRenderer splat, muzzle; readonly UnityEngine.Rendering.Universal.Light2D lamp; readonly List<Vector3> trail = new List<Vector3>(); readonly Material hotMat;
+        readonly LineRenderer stream, arc; readonly SpriteRenderer splat, muzzle; readonly UnityEngine.Rendering.Universal.Light2D lamp; readonly List<Vector3> trail = new List<Vector3>(); readonly Material hotMat; readonly Vector2[] joints = new Vector2[6];
 
         public Vitrius(Game g, Marker m) : base(g, m, new BossCfg { id = "vitrius", music = "boss_keeper", w = 150, h = 220, stagger = 75, staggerWindow = 2.6f, staggerTime = 1.6f, glints = 260, introTime = 2.6f, warn = Css("#ffce96") })
         {
@@ -31,17 +31,24 @@ namespace Unstrung
 
         // ================================================================= body. "Art" space: tiles, feet at 0,0, y up, facing left.
         float F => speedMul / 60; float GY => groundY; float Drop => crouchC * .75f + kneelC * 1.44f; float Lo => arena.x; float Hi => arena.x + arena.w; float Rec(float t) => t * (phase >= 3 ? .78f : phase == 2 ? .9f : 1); float Front(float off, float W) => facing > 0 ? cx + off : cx - off - W;
-        static readonly Vector2 Hip = new Vector2(0, 2.3f), Neck = new Vector2(-.1f, 5.7f), Mouth = new Vector2(-.883f, 6.39f), Fists = new Vector2(-1.95f, 5.05f), Core = new Vector2(-.08f, 3.9f);
+        static readonly Vector2 Hip = new Vector2(0, 3.1f), Neck = new Vector2(-.1f, 5.7f), Mouth = new Vector2(-.79f, 6.28f), Fists = new Vector2(-1.95f, 5.05f), Core = new Vector2(-.05f, 4.58f), Butt = new Vector2(-2.25f, .22f); const float Skull = .9f, Pike = -1.28f;
         static Vector2 Rot(Vector2 v, float deg) { float a = deg * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a); return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c); }
         Vector2 Torso(Vector2 p) => Rot(p - Hip, leanC) + Hip + Vector2.down * Drop; Vector2 Head(Vector2 p) => Torso(Rot(p - Neck, nodC) + Neck); Vector2 Sim(Vector2 p) => new Vector2(cx - facing * p.x * 32, GY - p.y * 32);
-        Vector2 PivotArt => Vector2.Lerp(Head(Mouth), Torso(Fists), gobC); static Vector2 Dir(float a) => new Vector2(-Cos(a), -Sin(a)); Vector2 Pivot => Sim(PivotArt); Vector2 Tip => Sim(PivotArt + Dir(pipeC) * Len / 32); float Len { get { float s = Sin(pipeC); return s > .05f ? Min(lenC, Max(40, (PivotArt.y * 32 - 34) / s)) : lenC; } } Vector2 CorePos => Sim(Torso(Core));
+        // the pipe: at his lips to blow, in both fists to swing, and otherwise stood on its butt beside him
+        float Ang => Lerp(pipeC, Pike, carryC); Vector2 PivotArt => Vector2.Lerp(Vector2.Lerp(Head(Mouth), Torso(Fists), gobC), Butt, carryC); static Vector2 Dir(float a) => new Vector2(-Cos(a), -Sin(a)); Vector2 Pivot => Sim(PivotArt); Vector2 Tip => Sim(PivotArt + Dir(Ang) * Len / 32); float Len { get { float s = Sin(Ang), L = Lerp(lenC, 232, carryC); return s > .05f ? Min(L, Max(40, (PivotArt.y * 32 - 34) / s)) : L; } } Vector2 CorePos => Sim(Torso(Core));
         float GobR => 8 + glowC * 4 + blow * 7 + gobC * 19 + Sin(age * 6) * .8f; float WorldAng(float a) => facing > 0 ? a : PI - a;
-        public override IEnumerable<Box> HurtBoxes() { yield return BodyBox(); } protected override Box BodyBox() { float L = Drop * 32; return new Box(cx - 54, GY - 250 + L, 108, 250 - L); }
-        public override IEnumerable<Box> HitBoxes() { if (!stunned && openC < .4f) { var q = BodyBox(); yield return new Box(q.x + 8, q.y + 14, q.w - 16, q.h - 14); } foreach (var q in hits) yield return q; }
+        protected override Box BodyBox() { float L = Drop * 32; return new Box(cx - 48, GY - 236 + L, 96, 236 - L); }
+        protected override bool Solid => !stunned && openC < .4f && !(beam != null && beam.core);   // the only shelter from the heart is between his feet, so they are safe then
+        protected override IEnumerable<Box> Shape()
+        {
+            Box At(Vector2 p, float W, float H) { var q = Sim(p); return new Box(q.x - W / 2, q.y - H / 2, W, H); }
+            yield return At(Head(new Vector2(-.42f, 6.72f)), 48, 58); yield return At(Torso(new Vector2(0, 5.25f)), 92, 42); yield return At(Torso(new Vector2(0, 4.25f)), 60, 40); yield return At(Torso(new Vector2(0, 3.2f)), 44, 36);
+            for (int i = 0; i < 6; i += 3) for (int k = 0; k < 2; k++) { yield return At(Vector2.Lerp(joints[i + k], joints[i + k + 1], .3f), 24, 28); yield return At(Vector2.Lerp(joints[i + k], joints[i + k + 1], .8f), 22, 28); }
+        }
 
         void Animate(float dt)
         {
-            void E(ref float v, float to, float r) => v += (to - v) * U.Damp(r, dt); if (snap) pipeC = pipe; else E(ref pipeC, stunned ? .8f : pipe, 7); E(ref lenC, len, 8); E(ref gobC, gob, 7); E(ref raiseC, raise, 9); E(ref crouchC, crouch, 10); E(ref glowC, glow, 6); E(ref openC, open, 8); E(ref kneelC, stunned ? 1 : kneel, 9); E(ref leanC, stunned ? 9 : lean, 9); E(ref flareC, flare, 7); E(ref nodC, stunned ? 12 : nod, 8);
+            void E(ref float v, float to, float r) => v += (to - v) * U.Damp(r, dt); if (snap) pipeC = pipe; else E(ref pipeC, pipe, 7); carry = stunned || gob < .1f && pipe == Rest && beam == null && raise < .1f && !snap && mode != "dying" ? 1 : 0; E(ref carryC, carry, carry > 0 ? 6 : 13); E(ref lenC, len, 8); E(ref gobC, gob, 7); E(ref raiseC, raise, 9); E(ref crouchC, crouch, 10); E(ref glowC, glow, 6); E(ref openC, open, 8); E(ref kneelC, stunned ? 1 : kneel, 9); E(ref leanC, stunned ? 9 : lean, 9); E(ref flareC, flare, 7); E(ref nodC, stunned ? 12 : nod, 8);
             blow = Max(0, blow - dt * 3); puff = Max(0, puff - dt * 2); if (walking) { int was = Mathf.FloorToInt(stepPh / PI); stepPh += dt * 7 * speedMul; if (Mathf.FloorToInt(stepPh / PI) != was) { Shake(2.5f, .12f); Sfx("land", .8f, .7f); fx.Dust(cx + Rand(-40, 40), GY, 5, look.dust, 120); } } else stepPh *= .9f;
             for (int i = decals.Count - 1; i >= 0; i--) { var d = decals[i]; d.t += dt * speedMul; if (d.t >= d.max || !d.r) { if (d.r) Kit.Kill(d.r.gameObject); decals.RemoveAt(i); } else d.tick(d, d.t / d.max); }
         }
@@ -49,7 +56,7 @@ namespace Unstrung
         Shot Shard(float X, float Y, float VX, float VY, Opt o) { o.art = "boss/vitrius.shard"; o.color = "#ff9040"; var s = Fire(X, Y, VX, VY, o); foreach (var q in s.tr.GetComponentsInChildren<SpriteRenderer>()) if (q.name == o.art) q.color = Color.white; s.tr.localScale = Vector3.one * 1.7f; return s; }
         void Pose0() { walking = false; raise = crouch = kneel = lean = open = gob = flare = nod = 0; pipe = Rest; len = Short; }
 
-        protected override void Idle(float dt) { kneel = .62f; lean = 7; nod = 10; pipe = .62f; glow = .5f + .3f * Sin(anim * 1.7f); if (Sin(anim * 1.3f) > .97f) blow = .6f; }
+        protected override void Idle(float dt) { kneel = .95f; lean = 9; nod = 18; pipe = Rest; glow = .5f + .3f * Sin(anim * 1.7f); if (Sin(anim * 1.3f) > .97f) blow = .6f; }
         protected override void OnStart() { glow = 1; }
         protected override void IntroUpdate(float dt, float t)
         {
@@ -184,31 +191,36 @@ namespace Unstrung
         protected override void OnDeath() { OnInterrupt(); if (orbit != null) { foreach (var it in orbit.items) it.Key.dead = true; orbit = null; } broken = true; raise = 1; pipe = -1.3f; flare = 1; lean = -8; nod = -18; g.cam.focus = new Vector2(cx, GY - 140); g.cam.focusZoom = .8f; }
         protected override void OnFinish()
         {
-            g.cam.focus = null; var c = CorePos; fx.Bits(c.x, c.y, 60, Glass, 900, -1.57f, TAU, .4f, 1.6f); fx.Spark(c.x, c.y, 50, Hot, 900, 0, TAU, .2f, .8f); fx.Ring(c.x, c.y, 30, 520, 1.2f, Hot); Shake(14, 1.2f); Sfx("glassHit", 1.5f); Sfx("explode"); g.hud.Banner("The kiln goes quiet", "He made a thousand copies. The one that shone was never his.");
+            g.cam.focus = null; var c = CorePos; fx.Bits(c.x, c.y, 60, Glass, 900, -1.57f, TAU, .4f, 1.6f); fx.Spark(c.x, c.y, 50, Hot, 900, 0, TAU, .2f, .8f); fx.Ring(c.x, c.y, 30, 520, 1.2f, Hot); Shake(14, 1.2f); Sfx("glassHit", 1.5f); Sfx("explode"); g.hud.Banner("The kiln goes quiet", "Shelves and shelves of copies, and not one of them lit.");
         }
 
         // ================================================================= the puppet
         static readonly string[] OnTorso = { "vessel", "melt.flame", "heart.glow", "heart.flame", "glass", "broken", "apron", "spines", "embers", "stumps", "mantle" }, OnHead = { "hood", "mask", "crack1", "crack2", "eyes.glow", "eye1.flame", "eye2.flame", "brim" };
+        /// A leg: hip to ankle, the knee always forward.
+        void Leg(string a, int at, Vector2 H, Vector2 foot, float tilt)
+        {
+            const float A = 1.61f, B = 1.53f; var ank = foot + new Vector2(.02f, .2f); var v = ank - H; float d = Mathf.Clamp(v.magnitude, .5f, A + B - .02f), t = Atan2(v.y, v.x) - Mathf.Acos(Mathf.Clamp((A * A + d * d - B * B) / (2 * A * d), -1, 1)); var K = H + new Vector2(Cos(t), Sin(t)) * A; var f = ank - K; var th = P(a + "thigh"); var sh = P(a + "shin"); var ft = P(a + "foot"); th.localPosition = H; th.localRotation = Quaternion.Euler(0, 0, t * Mathf.Rad2Deg + 90); sh.localPosition = K; sh.localRotation = Quaternion.Euler(0, 0, Atan2(f.y, f.x) * Mathf.Rad2Deg + 90); ft.localPosition = foot; ft.localRotation = Quaternion.Euler(0, 0, tilt); joints[at] = H; joints[at + 1] = K; joints[at + 2] = ank;
+        }
         void Limb(string a, Vector2 S, Vector2 H, float side, float grip)
         {   // shoulder to fist, elbow to the given side
             const float A = 2.15f, B = 2.45f; var v = H - S; float d = Max(.4f, v.magnitude), k = Max(1, d / (A + B - .05f)), l1 = A * k, l2 = B * k, c = Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), t = Atan2(v.y, v.x) + side * Mathf.Acos(c); var E = S + new Vector2(Cos(t), Sin(t)) * l1; var f = H - E; var u = P(a + "upper"); var o = P(a + "fore"); var m = P(a + "mitt");
-            u.localPosition = S; u.localRotation = Quaternion.Euler(0, 0, t * Mathf.Rad2Deg + 90); u.localScale = new Vector3(1, k, 1); o.localPosition = E; float fa = Atan2(f.y, f.x) * Mathf.Rad2Deg; o.localRotation = Quaternion.Euler(0, 0, fa + 90); o.localScale = new Vector3(1, k, 1); m.localPosition = H; m.localRotation = Quaternion.Euler(0, 0, float.IsNaN(grip) ? fa + 90 : grip);
+            u.localPosition = S; u.localRotation = Quaternion.Euler(0, 0, t * Mathf.Rad2Deg + 90); u.localScale = new Vector3(1, k, 1); o.localPosition = E; float fa = Atan2(f.y, f.x) * Mathf.Rad2Deg; o.localRotation = Quaternion.Euler(0, 0, fa + 90); o.localScale = new Vector3(1, k, 1); m.localPosition = H; m.localRotation = Quaternion.Euler(0, 0, float.IsNaN(grip) ? fa + 90 : grip); m.localScale = Vector3.one * .84f;
         }
         protected override void Draw(float dt)
         {
             if (rig == null) return; bool asleep = mode == "dormant", dying = mode == "dying"; float br = Sin(age * 2.1f), sag = Drop;
-            foreach (var n in OnTorso) { var t = P(n); t.localPosition = Torso(t.localPosition); t.localRotation *= Quaternion.Euler(0, 0, leanC); } foreach (var n in OnHead) { var t = P(n); t.localPosition = Head((Vector2)t.localPosition + new Vector2(0, br * .03f)); t.localRotation *= Quaternion.Euler(0, 0, leanC + nodC); }
+            foreach (var n in OnTorso) { var t = P(n); t.localPosition = Torso(t.localPosition); t.localRotation *= Quaternion.Euler(0, 0, leanC); } foreach (var n in OnHead) { var t = P(n); t.localPosition = Head(Neck + ((Vector2)t.localPosition - Neck) * Skull + new Vector2(0, br * .03f)); t.localRotation *= Quaternion.Euler(0, 0, leanC + nodC); t.localScale *= Skull; }
             void S(string n, float X, float Y) { var t = P(n); t.localScale = new Vector3(t.localScale.x * X, t.localScale.y * Y, 1); } void On(string n, bool v) => parts[n].enabled = v; void A(string n, float a) => parts[n].color = Color.white.A(Mathf.Clamp01(a));
-            var cape = P("cape"); cape.localPosition = Torso(cape.localPosition); cape.localRotation = Quaternion.Euler(0, 0, leanC * .35f + Sin(age * 1.7f) * 1.2f); cape.localScale = new Vector3(1 + sag * .06f, Mathf.Clamp((cape.localPosition.y - .2f) / 6.6f, .5f, 1.15f), 1); var ap = P("apron"); ap.localScale = new Vector3(1, Mathf.Clamp((ap.localPosition.y - .12f) / 1.7f, .4f, 1), 1);
-            float sw = Sin(stepPh); for (int i = 1; i < 3; i++) { var t = P("leg" + i); float s = i == 1 ? sw : -sw; t.localPosition += new Vector3(-Cos(stepPh) * (i == 1 ? .22f : -.22f) * (walking ? 1 : 0), Max(0, s) * .26f - kneelC * .1f, 0); t.localRotation = Quaternion.Euler(0, 0, s * 5); }
+            var cape = P("cape"); cape.localPosition = Torso(cape.localPosition); cape.localRotation = Quaternion.Euler(0, 0, leanC * .7f + Sin(age * 1.7f) * 1.4f + (walking ? 7 + Sin(stepPh * 2) * 2 : 0) + crouchC * 5 - raiseC * 5); cape.localScale = new Vector3(1 + sag * .06f, Mathf.Clamp((cape.localPosition.y - .1f) / 5.6f, .62f, 1.12f), 1); var ap = P("apron"); ap.localScale = new Vector3(1, Mathf.Clamp((ap.localPosition.y - .4f) / 2.6f, .4f, 1), 1);
+            float sw = walking ? 1 : 0; void Step_(string a, int at, float X, float hx, float ph) { float q = stepPh + ph; Leg(a, at, Hip + new Vector2(hx, -.04f - sag), new Vector2(X - Cos(q) * .6f * sw, .13f + Max(0, Sin(q)) * .34f * sw), Max(0, Sin(q)) * 16 * sw); } Step_("b", 0, -1.32f - .4f * crouchC, -.36f, 0); Step_("", 3, 1.3f + .5f * kneelC + .15f * crouchC, .36f, PI);
             float heat = flareC + blow * .5f + (phase > 1 ? .4f : 0); S("melt.flame", 1, 1 + Sin(age * 2.6f) * .03f + heat * .22f); P("melt.flame").localRotation *= Quaternion.Euler(0, 0, Sin(age * 1.9f) * 1.4f); float hk = 1 + heat * .4f + (broken ? .25f : 0) - (asleep ? .15f : 0); S("heart.flame", hk, hk); S("heart.glow", hk, hk); A("heart.glow", asleep ? .5f : .75f + heat * .3f); if (beam != null && beam.core) S("heart.flame", 1.15f + Sin(age * 50) * .08f, 1.15f + Sin(age * 50) * .08f);
             On("glass", !broken); On("broken", broken); On("spines", !broken && phase < 2); On("embers", !broken && phase > 1); On("stumps", broken); On("crack1", phase > 1 || dying); On("crack2", phase > 2 || dying); foreach (var n in new[] { "spines", "embers", "stumps" }) P(n).localRotation *= Quaternion.Euler(0, 0, tele > 0 ? Sin(age * 46) * .9f : br * .5f); float pf = Mathf.Clamp01(Max(puff, blow)); S("mask", 1 + pf * .09f, 1 - pf * .02f);
             A("eyes.glow", asleep || stunned || dying ? 0 : openC > .5f ? .25f : tele > 0 ? 1 : .55f); if (asleep || openC > .5f && mode == "fight") foreach (var n in new[] { "eye1.flame", "eye2.flame" }) S(n, 1, asleep ? .12f : .45f);
             // the pipe and what is on the end of it
-            var pv = PivotArt; var dir = Dir(pipeC); float L = Len / 32, deg = pipeC * Mathf.Rad2Deg, r = GobR / 32; var pt = P("pipe"); pt.localPosition = pv; pt.localRotation = Quaternion.Euler(0, 0, deg); pt.localScale = new Vector3(L / 3.8f, 1, 1); var tip = pv + dir * L; var tf = P("tip.flame"); tf.localPosition = tip - dir * .8f; tf.localRotation = pt.localRotation; A("tip.flame", .35f + glowC * .65f);
+            var pv = PivotArt; var dir = Dir(Ang); float L = Len / 32, deg = Ang * Mathf.Rad2Deg, r = GobR / 32; var pt = P("pipe"); pt.localPosition = pv; pt.localRotation = Quaternion.Euler(0, 0, deg); pt.localScale = new Vector3(L / 7.4f, 1, 1); var bt = P("butt"); On("butt", gobC > .05f); bt.localPosition = pv; bt.localRotation = pt.localRotation; bt.localScale = new Vector3(gobC, 1, 1); var tip = pv + dir * L; var tf = P("tip.flame"); tf.localPosition = tip - dir * .8f; tf.localRotation = pt.localRotation; A("tip.flame", .35f + glowC * .65f);
             var gb = P("gob.flame"); gb.localPosition = tip + dir * r * .62f; gb.localRotation = Quaternion.Euler(0, 0, deg + Sin(age * 3) * 4); gb.localScale = new Vector3(r * (1 + Sin(age * 7) * .05f), r * (1 - Sin(age * 7) * .05f), 1) * 1.05f; var gg = P("gob.glow"); gg.localPosition = gb.localPosition; gg.localScale = Vector3.one * (r * .8f + .25f); A("gob.glow", .35f + glowC * .5f);
             // far hand carries the pipe; near hand joins it for the mace, goes up for the big works, otherwise hangs
-            float g1 = Lerp(1.95f, 1.35f + .45f * Cos(pipeC), gobC); var far = pv + dir * g1; elbow += ((far.x > -2 && far.y > 5.4f ? -1 : 1) - elbow) * U.Damp(14, dt); Limb("b", Torso(new Vector2(-1.75f, 5)), far, elbow, deg - 78); var hang = Torso(new Vector2(2.05f + br * .05f, 1.75f)) + Vector2.up * sag * .55f; var up = Torso(new Vector2(1.5f + Sin(age * 5) * .08f, 9.1f)); var near = Vector2.Lerp(Vector2.Lerp(hang, up, raiseC), pv + dir * .45f, gobC); Limb("", Torso(new Vector2(1.6f, 5.2f)), near, Lerp(Lerp(1, -1, raiseC), 1, gobC), gobC > .5f ? deg - 82 : float.NaN);
+            float g1 = Lerp(Lerp(2.1f, 1.35f + .45f * Cos(pipeC), gobC), stunned ? 4.3f : 3.8f, carryC); var far = pv + dir * g1; elbow += ((far.x > -2 && far.y > 5.4f ? -1 : 1) - elbow) * U.Damp(14, dt); Limb("b", Torso(new Vector2(-1.38f, 5.3f)), far, elbow, deg - 78); var hang = Torso(new Vector2(2.15f + br * .05f, 2.1f)) + Vector2.up * sag * .55f; var up = Torso(new Vector2(2.0f + Sin(age * 5) * .08f, 9.2f)); var near = Vector2.Lerp(Vector2.Lerp(hang, up, raiseC), pv + dir * .45f, gobC); Limb("", Torso(new Vector2(1.42f, 5.4f)), near, Lerp(Lerp(1, -1, raiseC), 1, gobC), gobC > .5f ? deg - 82 : float.NaN);
             if (flashT > 0) foreach (var n in new[] { "heart.glow", "gob.glow", "eyes.glow" }) parts[n].sharedMaterial = Art.Unlit; lamp.intensity = (asleep ? .45f : .8f) + heat * .6f + (broken ? .3f : 0) + Sin(age * 11) * .05f; lamp.transform.localPosition = Torso(Core);
             // the arc a swing leaves, and the molten stream
             Vector2 gs = Sim(gb.localPosition); if (snap && gobC > .4f && dt > 0) { trail.Insert(0, U.W(gs.x, gs.y)); if (trail.Count > 9) trail.RemoveAt(9); } else if (trail.Count > 0 && dt > 0) trail.RemoveAt(trail.Count - 1); arc.enabled = trail.Count > 1; if (arc.enabled) { arc.widthMultiplier = 1.7f; arc.startColor = Color.white.A(.75f); arc.endColor = Color.white.A(0); arc.positionCount = trail.Count; arc.SetPositions(trail.ToArray()); }

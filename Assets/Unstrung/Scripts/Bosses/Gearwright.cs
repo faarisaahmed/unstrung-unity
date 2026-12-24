@@ -6,24 +6,25 @@ using UnityEngine.Rendering;
 
 namespace Unstrung
 {
-    /// The Treadle Colossus: a sewing machine grown into a giant, sunk to the waist in its pit. It never leaves the spot; everything
-    /// it does is sewing. Its feet stitch and clamp and pinch, its wire snaps taut, its bobbin spins out pins, its floor feeds you to the needle.
+    /// The Treadle Colossus: a gaunt tinkerer grown into his sewing machine. He never leaves the spot; everything he does is sewing. His long
+    /// hands stitch and clamp and pinch, his wire snaps taut, the bobbin in his ribs spins out pins, his floor feeds you to the needle.
     [BossId("gearwright")]
     public class Gearwright : Boss
     {
         class Foot
         {
             public int side; public float x, y, ang, squash = 1, shadow, glint, punch, punchTo; public bool home = true, rest = true, harm; public Vector2 elbow, at; public float shownAng;
-            public SpriteRenderer pic, glow, pin, sleeve, bar1, bar2, fore, elb, cap, chute, dark; public IEnumerable<SpriteRenderer> All { get { yield return pic; yield return pin; yield return sleeve; yield return bar1; yield return bar2; yield return fore; yield return elb; yield return cap; yield return chute; } }
+            public SpriteRenderer pic, glow, pin, sleeve, sleeve2, bar1, bar2, fore, elb, cap, chute, dark; public IEnumerable<SpriteRenderer> All { get { yield return pic; yield return pin; yield return sleeve; yield return sleeve2; yield return bar1; yield return bar2; yield return fore; yield return elb; yield return cap; yield return chute; } }
         }
         class Snare { public float x1, y1, x2, y2, k, live; }
         const float FW = 108, FH = 94, Reach = 330; static readonly Color Hot = new Color(1, .66f, .34f), Pale = new Color(1, .81f, .58f), Ember = new Color(1, .5f, .3f);
         readonly float mx, G, L0, L1, baseSpeed; readonly Foot[] feet = new Foot[2]; Snare snare; int count, hatchSide = 1; float dt60 = 1 / 60f;
         // pose, and what it eases toward
         float slump = 1, slumpTo = 1, core, coreTo, flare, hatch, hatchTo, lit, look, vent, sink, lever, leverTo, needle, needleTo, feed, feedTo, feedPh, jaw, jawTo, tilt, tiltTo, wheel, spin, kick; bool needleHarm, needleScript, coreHit, awake; Vector2? gaze;
-        int torn;
+        int torn, faceS = -1; float headAng, turnS = 1; Vector2 hp;
         readonly Dictionary<string, SpriteRenderer> p = new Dictionary<string, SpriteRenderer>(); readonly Transform torsoN, headN, front; readonly SortingGroup frontG; readonly LineRenderer[] wires = new LineRenderer[3]; readonly LineRenderer taut, halo; readonly List<(SpriteRenderer slot, SpriteRenderer teeth, float x)> slots = new List<(SpriteRenderer, SpriteRenderer, float)>(); readonly UnityEngine.Rendering.Universal.Light2D eyeLamp, coreLamp; readonly Vector3[] wp = new Vector3[10];
-        static readonly string[] Head = { "horns", "lever", "crown", "maw", "jaw", "face", "vents.glow", "wound", "lensoff", "lens", "lens3", "iris", "shatter", "eye.glow", "browL", "browR" }, Body_ = { "torso", "hole", "gA", "gB", "gC", "gD", "plate", "cracks", "cracks.glow", "heart.glow", "bobbin", "doorL", "doorR", "bezel" };
+        static readonly string[] Head = { "pins", "cushion", "lever", "maw", "jaw", "face", "wound", "lensoff", "lens", "lens3", "shatter", "eye.glow", "brow", "loupe" }, Body_ = { "coat", "spine", "gA", "gB", "gC", "heart.glow", "bobbin", "ribL", "ribR", "stubs", "hunch", "apron2", "apron" };
+        readonly SpriteRenderer[] neck = new SpriteRenderer[8]; readonly LineRenderer cable; readonly SpriteRenderer pitman;
 
         public Gearwright(Game g, Marker m) : base(g, m, new BossCfg { id = "gearwright", music = "boss_mid", w = 240, h = 330, air = true, noPhysics = true, glints = 150, introTime = 2.8f, stagger = 70, staggerWindow = 2.6f, staggerTime = 1.9f, warn = new Color(1, .81f, .59f) })
         {
@@ -31,13 +32,13 @@ namespace Unstrung
             for (int i = 0; i < 2; i++)
             {
                 int s = i * 2 - 1; var f = feet[i] = new Foot { side = s, x = mx + s * Reach, y = G - FH / 2 }; f.elbow = new Vector2(f.x, f.y - 150); f.at = new Vector2(f.x, f.y); SpriteRenderer Q(string n, int o, bool lamp = true) { var q = Art.Put(g.actors, "boss/gearwright." + n, o, default, 1, 0, lamp); if (s > 0 && n is "cap" or "foot" or "chute") q.flipX = s > 0; return q; }
-                f.bar2 = Q("bar", -7); f.bar1 = Q("bar", -6); f.fore = Q("bar", -5); f.chute = Q("chute", -9); f.sleeve = Q("sleeve", -5); f.cap = Q("cap", -3); f.elb = Q("elbow", -4); f.pic = Q("foot", 3); f.pin = Q("pinbar", 4); f.glow = Q("foot.glow", 5, false); f.dark = Art.Put(g.actors, "fx/soft", 1, default, 1, 0, false); f.dark.color = Color.clear;
+                f.bar2 = Q("bar", -7); f.bar1 = Q("bar", -6); f.fore = Q("bar", -5); f.chute = Q("chute", -9); f.sleeve = Q("sleeve", -5); f.sleeve2 = Q("sleeve", -4); f.cap = Q("cap", -3); f.elb = Q("elbow", -3); f.pic = Q("foot", 3); f.pin = Q("pinbar", 4); f.glow = Q("foot.glow", 5, false); f.dark = Art.Put(g.actors, "fx/soft", 1, default, 1, 0, false); f.dark.color = Color.clear;
             }
             var wm = Art.TexMat("boss/gearwright.wire"); wm.mainTexture.wrapMode = TextureWrapMode.Repeat; for (int i = 0; i < 3; i++) { wires[i] = Art.Thread(g.actors, .05f, -11); wires[i].sharedMaterial = wm; wires[i].positionCount = 10; } taut = Art.Thread(g.actors, .1f, 2); taut.sharedMaterial = wm; taut.positionCount = 10; taut.enabled = false; halo = Art.Thread(g.actors, .3f, 1); halo.sharedMaterial = new Material(Art.Unlit) { mainTexture = Art.Tex("boss/gearwright.band") }; halo.textureMode = LineTextureMode.Stretch; halo.positionCount = 10; halo.enabled = false;
             int n = Mathf.Max(5, Mathf.RoundToInt((L1 - L0) / 230)); for (int i = 0; i < n; i++) { float sx = L0 + (i + .5f) * (L1 - L0) / n; slots.Add((Art.Put(g.actors, "boss/gearwright.slot", -12, U.W(sx, G)), Art.Put(g.actors, "boss/gearwright.teeth", -13, U.W(sx, G)), sx)); }
-            if (rig == null) return; rig.root.GetComponent<SortingGroup>().sortingOrder = -25; torsoN = Kit.Node("torsoN", rig.root); // the head and its needle hang out over the walkway; the rest stands behind the floor
-            front = Kit.Node("front", body); frontG = front.gameObject.AddComponent<SortingGroup>(); frontG.sortingOrder = -8; headN = Kit.Node("headN", front); foreach (var a in Body_) { p[a] = rig.Sprite(a); p[a].transform.SetParent(torsoN, false); } foreach (var a in Head) { p[a] = rig.Sprite(a); p[a].transform.SetParent(headN, false); } foreach (var a in new[] { "wheel", "wshade", "spool", "back", "nbar", "ntip", "collar" }) { p[a] = rig.Sprite(a); if (a[0] == 'n') p[a].transform.SetParent(front, false); } SortingGroup.UpdateAllSortingGroups();
-            eyeLamp = Art.Lamp(headN, new Color(1, .72f, .38f), 0, 9, new Vector2(0, 10.9f)); coreLamp = Art.Lamp(torsoN, new Color(1, .5f, .22f), 0, 8, new Vector2(0, 5.75f));
+            hp = Rest(); if (rig == null) return; rig.root.GetComponent<SortingGroup>().sortingOrder = -25; torsoN = Kit.Node("torsoN", rig.root); // the head and its needle hang out over the walkway; the rest stands behind the floor
+            front = Kit.Node("front", body); frontG = front.gameObject.AddComponent<SortingGroup>(); frontG.sortingOrder = 2; cable = Art.Thread(front, .34f, 0, Palette.Ink); cable.positionCount = 12; for (int i = 0; i < neck.Length; i++) neck[i] = Art.Put(front, "boss/gearwright.vert", 1 + i, default, 1 - i * .045f); headN = Kit.Node("headN", front); pitman = Art.Put(rig.root, "boss/gearwright.bar", 2); foreach (var a in Body_) { p[a] = rig.Sprite(a); p[a].transform.SetParent(torsoN, false); } foreach (var a in Head) { p[a] = rig.Sprite(a); p[a].transform.SetParent(headN, false); } foreach (var a in new[] { "wheel", "wshade", "spool", "treadle", "frame", "nbar", "ntip" }) { p[a] = rig.Sprite(a); if (a[0] == 'n') p[a].transform.SetParent(front, false); } SortingGroup.UpdateAllSortingGroups();
+            eyeLamp = Art.Lamp(headN, new Color(1, .72f, .38f), 0, 9, new Vector2(-.65f, .27f)); coreLamp = Art.Lamp(torsoN, new Color(1, .5f, .22f), 0, 8, new Vector2(0, 6.94f));
         }
         public override void Gone()
         {
@@ -46,14 +47,22 @@ namespace Unstrung
 
         // ================================================================= where everything is
         static float Ease(float k) { k = Mathf.Clamp01(k); return k < .5f ? 2 * k * k : 1 - (2 - 2 * k) * (2 - 2 * k) / 2; } static float To(float v, float to, float rate, float dt) => v + (to - v) * Mathf.Min(1, rate * dt);
-        float Drop => Ease(slump) * 112 + Min(0, slump) * 90 + sink; Vector2 HeadPos => new Vector2(mx + look * 14, G - 335 + Drop + Mathf.Max(0, slump) * 14 + Sin(anim * 1.6f) * 3); Vector2 CorePos => new Vector2(mx, G - 184 + Drop); Vector2 Joint(int s) => new Vector2(mx + s * 188, G - 262 + Drop); Vector2 Hatch(int s) => new Vector2(mx + s * 206, G - 398 + Drop);
-        float NTop => HeadPos.y + 64; float NTip => Lerp(NTop + 40, G + 6, Ease(needle)); Box FootBox(Foot f, float inset) { bool r = Abs(Sin(f.ang)) > .7f; float W = (r ? FH : FW) - inset * 2, H = (r ? FW : FH * f.squash) - inset * 2; return new Box(f.x - W / 2, f.y - H / 2, W, H); } Box CoreBox => new Box(CorePos.x - 44, CorePos.y - 44, 88, 88);
-
-        public override IEnumerable<Box> HurtBoxes()
+        float Drop => Ease(slump) * 112 + Min(0, slump) * 90 + sink; Vector2 HeadPos => hp; Vector2 Nape => new Vector2(mx + tilt * -5, G - 306 + Drop); Vector2 CoreAt(float sl) => new Vector2(mx, G - 222 + Ease(sl) * 112 + sink); Vector2 CorePos => new Vector2(mx, G - 222 + Drop); Vector2 Hatch(int s) => new Vector2(mx + s * 88, G - 362 + Drop);
+        /// Where the head wants to be: out in front on its long neck, reared back before a blow, thrown forward with it, hung low when it is spent, or over the needle.
+        Vector2 Rest()
         {
-            if (mode != "fight") yield break; foreach (var f in feet) yield return FootBox(f, 2); var h = HeadPos; yield return new Box(h.x - 68, h.y - 72, 136, 146); if (core > .6f) yield return CoreBox;
+            var n = Nape; if (needleScript || needleTo > .1f || needle > .15f) return new Vector2(mx, n.y - 22); if (slump > .6f) return n + new Vector2(faceS * 128, 64 + Sin(anim * 1.3f) * 4); if (mode == "fight" && tele > 0) return n + new Vector2(faceS * 74, -64); if (jaw > .45f) return n + new Vector2(faceS * 158, 16); float far = gaze != null ? 146 : 126; return n + new Vector2(faceS * far, -14 + Sin(anim * 1.6f) * 4);
         }
-        public override IEnumerable<Box> HitBoxes() { if (dead || mode != "fight") yield break; foreach (var f in feet) if (f.harm) yield return FootBox(f, 10); if (needleHarm) yield return new Box(HeadPos.x - 13, NTop, 26, NTip - NTop); foreach (var q in hits) yield return q; }
+        float NTop => HeadPos.y + 42; float NTip => Lerp(NTop + 40, G + 6, Ease(needle)); Box FootBox(Foot f, float inset) { bool r = Abs(Sin(f.ang)) > .7f; float W = (r ? FH : FW) - inset * 2, H = (r ? FW : FH * f.squash) - inset * 2; return new Box(f.x - W / 2, f.y - H / 2, W, H); } Box CoreBox => new Box(CorePos.x - 44, CorePos.y - 44, 88, 88);
+
+        protected override bool Solid => false;   // only a moving foot, the needle and the wire hurt; he himself can be climbed about on
+        protected override IEnumerable<Box> Shape()
+        {
+            if (mode != "fight") yield break; foreach (var f in feet) { yield return FootBox(f, 2); var d = new Vector2(-Sin(f.ang), Cos(f.ang)); var w0 = new Vector2(f.x, f.y) - d * 56; for (int i = 0; i < 6; i++) { var q = Vector2.Lerp(f.elbow, w0, i / 5f); yield return new Box(q.x - 10, q.y - 10, 20, 20); } }
+            yield return new Box(hp.x - 34, hp.y - 38, 68, 80); var n = Nape; for (int i = 1; i < 4; i++) { var q = NeckAt(i / 4f); yield return new Box(q.x - 13, q.y - 13, 26, 26); } var c = CorePos; yield return new Box(c.x - 52, c.y - 46, 104, 92); yield return new Box(mx - 82, n.y - 6, 164, 30);
+        }
+        protected override void Think(float dt) { foreach (var f in feet) if (f.harm) hits.Add(FootBox(f, 10)); if (needleHarm) hits.Add(new Box(HeadPos.x - 13, NTop, 26, NTip - NTop)); }
+        Vector2 Skull => hp + new Vector2(-faceS * 24, -4); Vector2 NeckAt(float t) { Vector2 a = Nape, d = Skull, b_ = a + new Vector2(-faceS * 26, -92), c = d + new Vector2(-faceS * 52, -46); float u = 1 - t; return a * (u * u * u) + b_ * (3 * u * u * t) + c * (3 * u * t * t) + d * (t * t * t); }
         public override bool OnBonk(float dmg, int dir)
         {
             if (!hittable) return false; var ab = bead.AttackBox(); coreHit = ab != null && core > .6f && CoreBox.Hits(ab.Value); if (ab != null && !coreHit) foreach (var f in feet) if (FootBox(f, 2).Hits(ab.Value)) { fx.Spark(bead.cx + bead.m.facing * 28, bead.cy, 6, Palette.Candle, 300); break; }
@@ -81,7 +90,7 @@ namespace Unstrung
         IEnumerator Tear()
         {   // the chest plate tears off: gears and embers underneath
             noStagger = true; hittable = false; slumpTo = -.35f; coreTo = jawTo = 1; Sfx("bossRoar", 1.5f, .7f); Shake(12, 1.2f); g.cam.Punch(1); g.SlowMo(.3f, .5f); Steam(2.5f); tele = 1; yield return .6f;
-            torn = 2; Sfx("explode", 1.5f); Sfx("phase"); var c = CorePos; if (rig != null) { fx.Scrap(p["plate"], -2); foreach (var f in feet) fx.Spark(c.x + f.side * 90, c.y, 14, Hot, 700); } fx.Bits(c.x, c.y, 34, Palette.Ink.To(Palette.Steel, .35f), 620, -1.57f, TAU, .4f, 1.3f); fx.Ring(c.x, c.y, 30, 360, .7f, Hot); Shake(12, .8f); g.HitStop(.12f); yield return .6f;
+            torn = 2; Sfx("explode", 1.5f); Sfx("phase"); var c = CorePos; if (rig != null) { fx.Scrap(p["ribR"], 2); foreach (var f in feet) fx.Spark(c.x + f.side * 90, c.y, 14, Hot, 700); } fx.Bits(c.x, c.y, 34, Palette.Ink.To(Palette.Steel, .35f), 620, -1.57f, TAU, .4f, 1.3f); fx.Ring(c.x, c.y, 30, 360, .7f, Hot); Shake(12, .8f); g.HitStop(.12f); yield return .6f;
             slumpTo = coreTo = jawTo = 0; noStagger = false; hittable = true; yield return .2f;
         }
         protected override IEnumerator Staggered()
@@ -96,7 +105,7 @@ namespace Unstrung
         void Animate(float dt)
         {
             bool fight = mode == "fight"; slump = To(slump, slumpTo, mode == "dying" ? 1.2f : 3.6f, dt); core = To(core, coreTo, 6, dt); hatch = To(hatch, hatchTo, 7, dt); lever = To(lever, leverTo, 14, dt); jaw = To(jaw, jawTo, 10, dt); tilt = To(tilt, tiltTo, 5, dt); feed = To(feed, feedTo, 2.5f, dt); feedPh += dt * feed * 3; flare = Max(0, flare - dt); vent = Max(0, vent - dt); kick = To(kick, 0, 9, dt); if (!needleScript) needle = To(needle, needleTo, 6, dt);
-            wheel += dt * (mode == "dormant" ? 0 : mode == "dying" ? 12 : 34 + feed * 130 + (tele > 0 ? 60 : 0)); spin += dt * (60 + core * 340); look = To(look, mode == "dormant" ? 0 : Clamp((bead.cx - mx) / 500, -1, 1), 2, dt); if (mode == "dying") { sink += dt * 70 * Min(1, dieT); lit = Max(0, lit - dt * .5f); if (Rnd() < .3f) fx.Spark(CorePos.x + Rand(-120, 120), CorePos.y + Rand(-160, 60), 3, Hot, 300); } else if (stunned) lit = Rnd() < .25f ? .25f : .6f; else if (fight) lit = To(lit, 1, 4, dt);
+            wheel += dt * (mode == "dormant" ? 0 : mode == "dying" ? 12 : 34 + feed * 130 + (tele > 0 ? 60 : 0)); spin += dt * (60 + core * 340); { float dx = (gaze?.x ?? bead.cx) - mx; if (Abs(dx) > 34) faceS = dx < 0 ? -1 : 1; hp = Vector2.Lerp(hp, Rest(), Min(1, (slump > .6f ? 4 : tele > 0 ? 6 : 9) * dt)); } look = To(look, mode == "dormant" ? 0 : Clamp((bead.cx - mx) / 500, -1, 1), 2, dt); if (mode == "dying") { sink += dt * 70 * Min(1, dieT); lit = Max(0, lit - dt * .5f); if (Rnd() < .3f) fx.Spark(CorePos.x + Rand(-120, 120), CorePos.y + Rand(-160, 60), 3, Hot, 300); } else if (stunned) lit = Rnd() < .25f ? .25f : .6f; else if (fight) lit = To(lit, 1, 4, dt);
             foreach (var f in feet)
             {
                 f.glint = Max(0, f.glint - dt); f.squash = To(f.squash, 1, 6, dt); f.punch = To(f.punch, f.punchTo, 26, dt); if (!f.home) continue; float hx = mx + f.side * Reach, hy = f.rest ? G - FH / 2 : G - 236 + Sin(anim * 1.8f + f.side) * 7; float oy = f.y; f.x = To(f.x, hx, 3.5f, dt); f.y = To(f.y, hy, f.rest ? 7 : 3.5f, dt); f.ang = To(f.ang, 0, 6, dt); f.shadow = To(f.shadow, 0, 6, dt);
@@ -105,7 +114,7 @@ namespace Unstrung
             // the feed dogs carry Bead along the floor toward the needle
             if (fight && feed > .5f && bead.m.grounded && bead.m.b.y + 24 >= G - 3 && Abs(bead.cx - mx) > 24 && !bead.dead) room.MoveX(ref bead.m.b, Sign(mx - bead.cx) * 118 * feed * dt);
             if (vent > 0) foreach (var f in feet) if (Rnd() < .35f) { var q = Hatch(f.side); fx.Dust(q.x, q.y, 1, Palette.Bone, 190, -1.57f + f.side * .3f, .5f, .8f, .9f); }
-            if (fight && phase > 1 && Rnd() < .08f) { int s = Pick(-1, 1); fx.Dust(mx + s * 150, G - 220 + Drop, 1, Palette.Bone, 90, -1.57f + s, .6f, .6f, .8f); } if (torn > 1 && fight && Rnd() < .25f) fx.Spark(CorePos.x + Rand(-80, 80), CorePos.y + Rand(-60, 40), 1, Hot, 200, -1.57f, 1.2f, .1f, .6f);
+            if (fight && phase > 1 && Rnd() < .08f) { int s = Pick(-1, 1); fx.Dust(mx + s * 60, G - 200 + Drop, 1, Palette.Bone, 90, -1.57f + s, .6f, .6f, .8f); } if (torn > 1 && fight && Rnd() < .25f) fx.Spark(CorePos.x + Rand(-80, 80), CorePos.y + Rand(-60, 40), 1, Hot, 200, -1.57f, 1.2f, .1f, .6f);
         }
 
         // ================================================================= choosing
@@ -194,7 +203,7 @@ namespace Unstrung
         // ================================================================= 5. Bobbin (phase 2): the heart opens and spins out pins in turning arms. Walk with the gap
         IEnumerator Bobbin()
         {
-            int ph = phase; slumpTo = .35f; coreTo = 1; Sfx("charge", 1.3f, .7f); tele = .8f; WarnCircle(mx, G - 184 + Ease(.35f) * 112, 70, .8f, Hot); foreach (var f in feet) f.rest = true; yield return .8f; int arms = ph > 2 ? 4 : 3, n = Mathf.RoundToInt(2.6f / .11f); var c = CorePos; float a0 = Atan2(bead.cy - c.y, bead.cx - c.x) + PI / arms, turn = Pick(-1, 1) * 1.15f; jawTo = .4f;
+            int ph = phase; slumpTo = .35f; coreTo = 1; Sfx("charge", 1.3f, .7f); tele = .8f; WarnCircle(mx, CoreAt(.35f).y, 70, .8f, Hot); foreach (var f in feet) f.rest = true; yield return .8f; int arms = ph > 2 ? 4 : 3, n = Mathf.RoundToInt(2.6f / .11f); var c = CorePos; float a0 = Atan2(bead.cy - c.y, bead.cx - c.x) + PI / arms, turn = Pick(-1, 1) * 1.15f; jawTo = .4f;
             for (int i = 0; i < n; i++)
             {
                 if (ph > 2 && i == n / 2) { flare = .45f; Sfx("warn"); tele = .5f; WarnCircle(c.x, c.y, 70, .5f, Ember); yield return .5f; turn = -turn; } c = CorePos; for (int k = 0; k < arms; k++) { float a = a0 + k * TAU / arms; if (Sin(a) > -.3f) Pin(c.x + Cos(a) * 40, c.y + Sin(a) * 40, Cos(a) * 280, Sin(a) * 280, 0, 9, 3.2f); } if (i % 3 == 0) Sfx("laser", .6f, 1.2f); flare = .08f; a0 += turn * .11f; yield return .11f;
@@ -224,7 +233,7 @@ namespace Unstrung
         // ================================================================= 7. Feed dogs (phase 3): the floor itself drags Bead to a hammering needle. Run out, jump the buttons. It jams
         IEnumerator FeedDogs()
         {
-            noStagger = true; slumpTo = .2f; jawTo = 1; Sfx("bossRoar", 1.3f, .75f); Shake(8, .8f); Steam(1.2f); feedTo = 1; tele = .9f; foreach (var f in feet) f.home = f.rest = true; const float dur = 5.2f; Warn(mx - 40, G - 235, 80, 235, .9f + dur * speedMul, Ember); yield return .9f;
+            noStagger = true; slumpTo = .2f; jawTo = 1; Sfx("bossRoar", 1.3f, .75f); Shake(8, .8f); Steam(1.2f); feedTo = 1; tele = .9f; foreach (var f in feet) f.home = f.rest = true; const float dur = 5.2f; Warn(mx - 40, G - 262, 80, 262, .9f + dur * speedMul, Ember); yield return .9f;
             needleScript = true; float t = 0, ham = 0, btn = .6f; int bd = Pick(-1, 1); const float per = .36f;
             while (t < dur)
             {
@@ -243,36 +252,39 @@ namespace Unstrung
         void Around(Transform t, Vector2 pivot, float deg, Vector2 shift) { var q = Quaternion.Euler(0, 0, deg); t.localRotation = q; t.localPosition = (Vector3)shift + (Vector3)pivot - q * (Vector3)pivot; }
         protected override void Draw(float dt)
         {
-            if (rig == null) return; float br = Sin(anim * 1.7f), shake = tele > 0 && mode == "fight" ? Sin(anim * 75) * .012f : 0; if (mode == "dormant") br *= .25f;
-            // body and head
-            Around(torsoN, new Vector2(0, 1), tilt * .5f, new Vector2(shake + tilt * -.03f, -Drop / 32 + br * .04f)); float nod = Max(0, slump); var h = HeadPos; Around(headN, new Vector2(0, 8.8f), tilt * 1.5f + look * -2.5f + nod * 4 + Sin(anim * 1.1f) * .8f, new Vector2(look * .44f + tilt * -.1f, -Drop / 32 - nod * .44f + br * .09f)); if (mode == "dying" && frontG.sortingOrder != -24) frontG.sortingOrder = -24;
-            p["back"].transform.localPosition = new Vector3(tilt * -.02f, -Drop / 32 * .82f + br * .02f); p["spool"].transform.localPosition += new Vector3(shake * 2, -Drop / 32 * .82f + br * .02f); p["spool"].transform.localRotation = Quaternion.Euler(0, 0, lever * -2 + Sin(anim * 2) * .8f); foreach (var n in new[] { "wheel", "wshade" }) p[n].transform.localPosition += new Vector3(0, -Drop / 32 * .7f); p["wheel"].transform.localRotation = Quaternion.Euler(0, 0, -wheel);
-            On("plate", torn < 2); On("cracks", torn == 1); On("cracks.glow", torn == 1); foreach (var n in new[] { "hole", "gA", "gB", "gC", "gD" }) On(n, torn > 1); On("shatter", torn > 0); On("wound", torn > 1);
-            // the lamp: lids of iron, an iris that follows
-            float flick = lit * (.9f + .1f * Sin(anim * 23)); On("lens3", torn > 1 && lit > .01f); if (torn > 1) p["lens3"].color = Color.white.A(flick); Alpha("lens", torn > 1 ? 0 : flick); Alpha("eye.glow", flick * (tele > 0 ? .85f : .42f)); p["eye.glow"].color = (torn > 1 ? new Color(1, .5f, .35f) : Color.white).A(p["eye.glow"].color.a); Alpha("iris", lit > .15f ? 1 : 0); Vector2 to = gaze ?? new Vector2(bead.cx, bead.cy), dv = to - h; dv = new Vector2(dv.x, -dv.y) / Max(1, dv.magnitude); irisAt = Vector2.Lerp(irisAt, stunned ? new Vector2(Sin(anim * 9) * .2f, Cos(anim * 9) * .2f) : new Vector2(dv.x * .34f, dv.y * .26f), U.Damp(9, dt)); var ir = p["iris"].transform; ir.localPosition += (Vector3)irisAt; ir.localScale = new Vector3(tele > 0 ? .7f : 1, 1, 1);
-            float bt = mode == "dormant" ? -7 : stunned || mode == "dying" ? 17 : nod > .6f ? -4 : tele > 0 ? 0 : 9; brow = Lerp(brow, bt, U.Damp(12, dt)); p["browL"].transform.localRotation = Quaternion.Euler(0, 0, brow); p["browR"].transform.localRotation = Quaternion.Euler(0, 0, -brow); float ly = brow < 0 ? brow * .025f : 0; p["browL"].transform.localPosition += Vector3.up * ly; p["browR"].transform.localPosition += Vector3.up * ly;
-            var j = p["jaw"].transform; j.localPosition += new Vector3(0, -jaw * .62f + (needleScript ? Sin(anim * 40) * .03f : 0)); j.localRotation = Quaternion.Euler(0, 0, jaw * Sin(anim * 13) * 1.5f); p["maw"].transform.localPosition += new Vector3(0, -jaw * .3f); Alpha("vents.glow", torn > 0 ? .55f + .35f * Sin(anim * 6) : jaw * .6f); p["lever"].transform.localRotation = Quaternion.Euler(0, 0, -lever * 16); p["lever"].transform.localPosition += new Vector3(0, -lever * .3f + Sin(anim * 3.2f) * .04f);
-            // the heart behind its doors
-            float o = core * 1.32f; p["doorL"].transform.localPosition += new Vector3(-o, 0); p["doorR"].transform.localPosition += new Vector3(o, 0); p["bobbin"].transform.localRotation = Quaternion.Euler(0, 0, -spin); p["bobbin"].transform.localScale = Vector3.one * (.94f + .06f * core + flare * .3f); Alpha("heart.glow", Mathf.Clamp01(.1f + (torn > 1 ? .15f : 0) + core * (.42f + .1f * Sin(anim * 12)) + flare * 1.5f)); eyeLamp.intensity = lit * (.8f + (tele > 0 ? .4f : 0)); coreLamp.intensity = core * 1.1f + flare * 2 + (torn > 1 ? .5f : 0);
+            if (rig == null) return; float br = Sin(anim * 1.7f), shake = tele > 0 && mode == "fight" ? Sin(anim * 75) * .012f : 0, nod = Max(0, slump); if (mode == "dormant") br *= .25f; bool spent = stunned || mode == "dying", asleep = mode == "dormant";
+            // the body rides up and down on its spine through the brass collar of the stand, and leans into what it does
+            Around(torsoN, new Vector2(0, 4.2f), tilt * 1.3f - faceS * nod * 3, new Vector2(shake, -Drop / 32 + br * .05f)); if (mode == "dying" && frontG.sortingOrder != -24) frontG.sortingOrder = -24;
+            float wa = -wheel * Mathf.Deg2Rad, tr_ = Mathf.Sin(wa) * 6; p["wheel"].transform.localRotation = Quaternion.Euler(0, 0, -wheel); p["treadle"].transform.localRotation = Quaternion.Euler(0, 0, tr_); var hub = new Vector2(mx + 59, G - 160); var pin = hub + new Vector2(Mathf.Cos(wa), -Mathf.Sin(wa)) * 48; Span(pitman, pin, new Vector2(mx + 40, G - 14 - tr_ * .7f), 128, .28f); 
+            On("ribR", torn < 2); foreach (var n in new[] { "gA", "gB", "gC", "stubs" }) On(n, torn > 1); On("shatter", torn > 0); On("wound", torn > 1); p["gA"].transform.localRotation = Quaternion.Euler(0, 0, spin); p["gB"].transform.localRotation = Quaternion.Euler(0, 0, -spin * 1.2f); p["gC"].transform.localRotation = Quaternion.Euler(0, 0, spin * 1.5f);
+            // the ribs swing back from the breastbone and bare the bobbin
+            foreach (var n in new[] { "ribL", "ribR" }) { var t = p[n].transform; t.localScale = new Vector3(Lerp(1, .34f, core), 1 + core * .05f, 1); t.localRotation = Quaternion.Euler(0, 0, (n == "ribL" ? -1 : 1) * core * 9); }
+            p["bobbin"].transform.localRotation = Quaternion.Euler(0, 0, -spin); p["bobbin"].transform.localScale = Vector3.one * (.94f + .1f * core + flare * .3f); p["bobbin"].color = Color.Lerp(new Color(.62f, .5f, .6f), Color.white, asleep ? 0 : .35f + core); Alpha("heart.glow", asleep ? 0 : Mathf.Clamp01(.2f + (torn > 1 ? .2f : 0) + core * (.5f + .1f * Sin(anim * 12)) + flare * 1.5f)); eyeLamp.intensity = lit * (.8f + (tele > 0 ? .4f : 0)); coreLamp.intensity = core * 1.1f + flare * 2 + (torn > 1 ? .5f : 0);
+            // neck and head
+            for (int i = 0; i < 12; i++) { var q = NeckAt(i / 11f); cable.SetPosition(i, U.W(q.x, q.y)); } for (int i = 0; i < neck.Length; i++) { float t = (i + .35f) / neck.Length; Vector2 q = NeckAt(t), v = NeckAt(t + .03f) - q; var t_ = neck[i].transform; t_.position = U.W(q.x, q.y); t_.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(-v.y, v.x) * Mathf.Rad2Deg - 90); }
+            bool sewing = needleScript || needle > .15f || needleTo > .1f; var to = gaze ?? new Vector2(bead.cx, bead.cy); float down = Mathf.Atan2(to.y - hp.y, Mathf.Abs(to.x - hp.x) + 60) * Mathf.Rad2Deg, ha = sewing ? -4 : nod > .6f ? 34 : tele > 0 && mode == "fight" ? -16 : Mathf.Clamp(down - 26, -14, 30); if (spent) ha = 40 + Sin(anim * 5) * 3; headAng = Lerp(headAng, ha + jaw * -8, U.Damp(8, dt)); turnS = Mathf.MoveTowards(turnS, -faceS, dt * 9); float flat = Mathf.Abs(turnS) < .25f ? .25f * (turnS < 0 ? -1 : 1) : turnS;
+            var sk = Skull; headN.position = U.W(sk.x, sk.y) + new Vector3(shake, br * .03f); headN.localRotation = Quaternion.Euler(0, 0, headAng * Mathf.Sign(flat)); headN.localScale = new Vector3(flat, 1, 1) * 1.14f;
+            float flick = lit * (.9f + .1f * Sin(anim * 23)); On("lens3", torn > 1 && lit > .01f); if (torn > 1) p["lens3"].color = Color.white.A(flick); Alpha("lens", torn > 1 ? 0 : flick); Alpha("eye.glow", flick * (tele > 0 ? .95f : .5f)); p["eye.glow"].color = (torn > 1 ? new Color(1, .5f, .35f) : Color.white).A(p["eye.glow"].color.a); float sz = tele > 0 ? 1.12f : 1; p["eye.glow"].transform.localScale = Vector3.one * sz;
+            brow = Lerp(brow, asleep ? 30 : spent ? 20 : nod > .6f ? 14 : tele > 0 ? 10 : 0, U.Damp(12, dt)); Around(p["brow"].transform, new Vector2(.16f, .81f), brow, Vector2.zero); Around(p["jaw"].transform, new Vector2(.2f, -.52f), jaw * 36 - 11 + (needleScript ? 14 + Sin(anim * 40) * 3 : 0), Vector2.zero); Around(p["lever"].transform, new Vector2(-.31f, 1.02f), -lever * 26 + Sin(anim * 3.2f) * 2, Vector2.zero); Around(p["loupe"].transform, new Vector2(.03f, .86f), tele > 0 ? 26 : Sin(anim * .8f) * 3, Vector2.zero); Around(p["pins"].transform, new Vector2(.4f, .3f), Sin(anim * 1.9f) * 1.6f + (tele > 0 ? -7 : 0), Vector2.zero);
             // the needle in its mouth
-            float tip = NTip, top = NTop - 40, X = (h.x - mx) / 32; bool harm = needleHarm || needle > .9f; p["ntip"].transform.localPosition = new Vector3(X, (G - tip) / 32); p["ntip"].transform.localRotation = Quaternion.identity; float L = Max(0, tip - 78 - top); On("nbar", L > 1); p["nbar"].transform.localPosition = new Vector3(X, (G - tip + 78) / 32); p["nbar"].transform.localScale = new Vector3(1, L / 100, 1); p["ntip"].color = p["nbar"].color = harm ? new Color(1, .86f, .7f) : Color.white;
+            float tip = NTip, top = NTop - 30, X = (hp.x - mx) / 32; bool harm = needleHarm || needle > .9f; On("ntip", needle > .02f); p["ntip"].transform.localPosition = new Vector3(X, (G - tip) / 32); p["ntip"].transform.localRotation = Quaternion.identity; float L = Max(0, tip - 78 - top); On("nbar", L > 1 && needle > .02f); p["nbar"].transform.localPosition = new Vector3(X, (G - tip + 78) / 32); p["nbar"].transform.localScale = new Vector3(1, L / 100, 1); p["ntip"].color = p["nbar"].color = harm ? new Color(1, .86f, .7f) : Color.white;
             if (regroup) { regroup = false; SortingGroup.UpdateAllSortingGroups(); }
             foreach (var f in feet) DrawFoot(f, dt);
-            // wire: spool to lever to elbows, until it snaps
-            var eye = headN.TransformPoint(new Vector3(1.02f, 14.42f - lever * .3f)); var le = new Vector2(eye.x * 32, -eye.y * 32); float dy = Drop * .82f; var sp = new Vector2(mx - 105, G - 398 + dy); if (torn == 0) Wire(wires[0], sp, le, 26 - Abs(lever) * 18); else Wire(wires[0], sp, new Vector2(sp.x - 52, sp.y + 84), 18, 16); if (torn == 0) for (int i = 0; i < 2; i++) Wire(wires[i + 1], le, feet[i].elbow, 26 - lever * 14); else { Wire(wires[1], le, new Vector2(le.x + 34, le.y + 78), 14, 18); Wire(wires[2], feet[1].elbow, new Vector2(feet[1].elbow.x - 24, feet[1].elbow.y + 74), 10, 14); }
+            // wire: spool to the eye of the lever to the elbows, until it snaps
+            var eye = p["lever"].transform.TransformPoint(new Vector3(-.22f, 2.7f)); var le = Sim(eye); var sp = new Vector2(mx - 66, G - 112); if (torn == 0) Wire(wires[0], sp, le, 26 - Abs(lever) * 18); else Wire(wires[0], sp, new Vector2(sp.x - 42, sp.y + 84), 18, 16); if (torn == 0) for (int i = 0; i < 2; i++) Wire(wires[i + 1], le, feet[i].elbow, 26 - lever * 14); else { Wire(wires[1], le, new Vector2(le.x + 34, le.y + 78), 14, 18); Wire(wires[2], feet[1].elbow, new Vector2(feet[1].elbow.x - 24, feet[1].elbow.y + 74), 10, 14); }
             var sn = snare; taut.enabled = halo.enabled = sn != null; if (sn != null) { bool live = sn.live > 0; Wire(taut, new Vector2(sn.x1, sn.y1), new Vector2(sn.x2, sn.y2), (1 - sn.k) * 60 + (live ? Sin(age * 160) * 4 : 0)); taut.widthMultiplier = live ? .3f : .2f; taut.startColor = taut.endColor = live ? Color.white : Color.Lerp(Color.white, new Color(1, .72f, .5f), sn.k); halo.SetPositions(wp); halo.widthMultiplier = live ? 1.5f : .7f; halo.startColor = halo.endColor = (live ? new Color(1, .8f, .5f) : Hot).A(live ? 1 : sn.k * sn.k * .5f); }
             foreach (var s in slots) { int d = mx > s.x ? 1 : -1; if (Abs(mx - s.x) < 5) d = 1; s.teeth.enabled = feed > .03f; s.teeth.transform.position = U.W(s.x + (feedPh * 30 * d % 12.5f), G + 1); s.teeth.transform.localScale = new Vector3(-d * .96f, feed * 1.1f, 1); }
             if (mode == "dying") foreach (var r in p.Values) if (!r.enabled) r.sprite = null;
         }
-        Vector2 irisAt; float brow;
+        float brow;
         void DrawFoot(Foot f, float dt)
         {
             float k = dt > 0 ? U.Damp(70, dt) : 1; f.at = Vector2.Lerp(f.at, new Vector2(f.x, f.y), k); f.shownAng = Lerp(f.shownAng, f.ang, k); var jit = mode == "dying" ? new Vector2(Rand(-3, 3), Rand(-3, 3)) : Vector2.zero; float a = f.shownAng, sq = f.squash; var d = new Vector2(-Sin(a), Cos(a)); var at = f.at + d * (1 - sq) * 40 + jit; at.y = Min(at.y, G + 2 - 72 * Abs(Sin(a)));   // on its side its toes still stand on the floor
-            var J = Joint(f.side) + jit; var wrist = at - d * 50 * sq;
-            // the elbow hangs over the foot, and lags a little
-            float up = a * .35f; var want = wrist + new Vector2(Sin(up) * -1, -Cos(up)) * (f.rest && f.home ? 104 : 122); want.x = Clamp(want.x, L0 + 26, L1 - 26); f.elbow = Vector2.Lerp(f.elbow, want, dt > 0 ? U.Damp(20, dt) : 1); var E = f.elbow; var s = E - J; float L = Max(1, s.magnitude); var mid = J + s * .66f;
-            Span(f.bar2, J + s * .4f, E, 128, .74f); Span(f.bar1, J, mid, 128, 1); Span(f.sleeve, J, J + s * Min(1, 112 / L), 112, 1.05f); Span(f.fore, E, wrist, 128, .85f); f.elb.transform.position = U.W(E.x, E.y); f.elb.transform.rotation = Quaternion.Euler(0, 0, -Mathf.Atan2(s.y, s.x) * Mathf.Rad2Deg);
-            f.cap.transform.position = U.W(J.x, J.y); f.cap.transform.rotation = Quaternion.Euler(0, 0, tilt * .5f + Clamp(-s.y * f.side * .04f, -9, 9)); bool mine = f.side == hatchSide; float hk = mine ? hatch : 0, kk = mine ? kick : 0; var c = new Vector2(mx + f.side * 206, G - 322 + Drop); f.chute.transform.position = U.W(c.x, c.y + (1 - hk) * 16 + kk * 12); f.chute.transform.rotation = Quaternion.Euler(0, 0, -f.side * (10 - hk * 4) + tilt * .5f + (hk > .5f && tele > 0 ? Sin(anim * 60) * 1.5f : 0)); f.chute.transform.localScale = new Vector3(1 + kk * .22f, 1 + hk * .12f - kk * .26f, 1);
+            var J = Sim(torsoN.TransformPoint(new Vector3(f.side * 2.95f, 8.58f))) + jit; var wrist = at - d * 57 * sq;
+            // the elbow stands up above shoulder and hand like a spider's knee, and lags a little
+            float ey = f.rest && f.home ? Min(wrist.y - 96, J.y + 40) : Min(J.y - 34, wrist.y - 74) - Abs(wrist.x - J.x) * .04f; var want = new Vector2(Lerp(J.x, wrist.x, .66f) + f.side * 26, ey); want.x = Clamp(want.x, L0 + 26, L1 - 26); f.elbow = Vector2.Lerp(f.elbow, want, dt > 0 ? U.Damp(18, dt) : 1); var E = f.elbow; var s = E - J; float L = Max(1, s.magnitude); var nrm = new Vector2(-s.y, s.x) / L * 7; var s2 = wrist - E; float L2 = Max(1, s2.magnitude);
+            Span(f.bar2, J + nrm, E + nrm, 128, .24f); Span(f.bar1, J, E, 128, .46f); Span(f.sleeve, J, J + s * Min(.8f, 104 / L), 112, .82f); Span(f.fore, E, wrist, 128, .42f); Span(f.sleeve2, E, E + s2 * Min(.6f, 78 / L2), 112, .7f); f.elb.transform.position = U.W(E.x, E.y); f.elb.transform.localScale = Vector3.one * .82f; f.elb.transform.rotation = Quaternion.Euler(0, 0, -Mathf.Atan2(s.y, s.x) * Mathf.Rad2Deg);
+            f.cap.transform.position = U.W(J.x, J.y); f.cap.transform.localScale = Vector3.one * .86f; f.cap.transform.rotation = Quaternion.Euler(0, 0, -Mathf.Atan2(s.y, s.x) * Mathf.Rad2Deg); bool mine = f.side == hatchSide; float hk = mine ? hatch : 0, kk = mine ? kick : 0; var c = Sim(torsoN.TransformPoint(new Vector3(f.side * 1.95f, 9.15f))); f.chute.transform.position = U.W(c.x, c.y + kk * 12); f.chute.transform.rotation = Quaternion.Euler(0, 0, -f.side * (30 - hk * 10) + tilt * .5f + (hk > .5f && tele > 0 ? Sin(anim * 60) * 1.5f : 0)); f.chute.enabled = hk > .06f; f.chute.transform.localScale = new Vector3(1 + kk * .22f, 1.1f - kk * .26f, 1) * Mathf.Max(.05f, hk);
             var rot = Quaternion.Euler(0, 0, -a * Mathf.Rad2Deg); f.pic.transform.position = f.glow.transform.position = U.W(at.x, at.y); f.pic.transform.rotation = f.glow.transform.rotation = f.pin.transform.rotation = rot; f.pic.transform.localScale = new Vector3(1 + (1 - sq) * .4f, sq, 1); float q = 12 + f.punch * 16; f.pin.transform.position = U.W(at.x + d.x * (q + 22), at.y + d.y * (q + 22)); f.glow.enabled = f.glint > 0 || lit > .3f; f.glow.color = Color.white.A(f.glint > 0 ? .85f : .12f); f.dark.enabled = f.shadow > .02f; f.dark.transform.position = U.W(f.x, G - 2); f.dark.transform.localScale = new Vector3(1.6f + f.shadow * 1.8f, .4f, 1); f.dark.color = new Color(0, 0, .03f, .75f * f.shadow);
             var m = flashT > 0 ? Art.Flash : Art.Lit; foreach (var r in f.All) if (r.sharedMaterial != m) r.sharedMaterial = m;
         }

@@ -1,94 +1,131 @@
-// Carillon, the Great Bell: beaten out of a giant's thimble, hung on a hawser, given a face by whoever cast him.
-// The bell's rim is his lip, a caged glass bead his tongue. All parts share one space: 150 px per unit, the bell's middle at 0,0.
+// Carillon, the Great Bell: a ringer cast in bronze, hung by the neck-yoke he was made to swing in. His skirt is the bell, his tongue a caged
+// glass bead, and he strikes himself with his own hammer. All parts share one space: 150 px per unit, the middle of the hanging mass at 0,0.
 {
+  // ---- a hand for long figures, used by several bosses: tapering limbs lit as round things, big painted planes
+  const KB = window.KB = {
+    // a limb through pts with half-widths rs: { sh: outline, tone(x, y) lit from the upper left }
+    limb: (pts, rs, o = {}) => {
+      const m = spline(pts, false, 6), n = m.length, L = [], R = [], W = []; for (let i = 0; i < n; i++) { const t = i / (n - 1) * (rs.length - 1), k = Math.min(rs.length - 2, Math.floor(t)), f = t - k, u = f * f * (3 - 2 * f); W.push(lerp(rs[k], rs[k + 1], u)); }
+      for (let i = 0; i < n; i++) { const a = m[Math.max(0, i - 1)], b = m[Math.min(n - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d; L.push([m[i][0] + nx * W[i], m[i][1] + ny * W[i]]); R.push([m[i][0] - nx * W[i], m[i][1] - ny * W[i]]); }
+      const cap = (p, q, k) => { const o_ = [], cx = (p[0] + q[0]) / 2, cy = (p[1] + q[1]) / 2, r = Math.hypot(p[0] - q[0], p[1] - q[1]) / 2, a0 = Math.atan2(p[1] - cy, p[0] - cx); for (let i = 1; i < 7; i++) { const a = a0 - Math.PI * i / 7; o_.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * k]); } return o_; };
+      const round = o.cap ?? .8, sh = [...L, ...(round ? cap(L[n - 1], R[n - 1], 1) : []), ...R.slice().reverse(), ...(round ? cap(R[0], L[0], 1) : [])];
+      const near = (x, y) => { let b = 1e9, k = 0; for (let i = 0; i < n; i += 2) { const d = (m[i][0] - x) ** 2 + (m[i][1] - y) ** 2; if (d < b) { b = d; k = i; } } return k; };
+      const tone = (x, y) => { const k = near(x, y), dx = (x - m[k][0]) / W[k], dy = (y - m[k][1]) / W[k], l = -(dx * .8 + dy * .6); return .42 + l * .46 + Math.max(0, -l - .72) * .7; };   // light side, core shadow, a little bounce at the far edge
+      const flow = (x, y) => { const k = near(x, y), a = m[Math.max(0, k - 1)], b = m[Math.min(n - 1, k + 1)]; return Math.atan2(b[1] - a[1], b[0] - a[0]); }; return { sh, tone, flow, m, L, R, W };
+    },
+    tube: (c, pts, rs, cols, o = {}) => { const q = KB.limb(pts, rs, o), K = window.K20; K.G(c, q.sh, cols, { size: Math.max(8, Math.max(...rs) * .8), sh: .25, w: 9, n: .12, ...o, tone: (x, y) => q.tone(x, y) + (o.lift || 0), flow: q.flow }); return q; },
+    // a hard-edged plane of shadow or light laid over a form
+    plane: (c, sh, inside, col, a) => clipTo(c, sh, () => fill(c, inside, col, a)),
+  };
   const K = window.K20, { G, S, ell } = K, B = 'boss/carillon', P = 150;
   const BRZ = ['#0d101d', '#1f2c36', '#4b4536', '#977138', '#deb457', '#fff2ba'], DK = ['#0b0d18', '#17212b', '#363431', '#695233', '#b08847', '#ecd08a'], IRON = ['#0d0b16', '#211d2e', '#3e3a4c', '#6a6676', '#a8a4a8', '#e4ddd0'];
-  const VERD = '#5fa796', VDK = '#27575a', GOLD = '#e9c25a', CREAM = '#f3e3bc', EMBER = ['#6e1a16', '#c8461c', '#ff9330', '#ffd46c', '#fff7d2'];
+  const VERD = '#5fa796', VDK = '#27575a', GOLD = '#e9c25a', CREAM = '#f3e3bc', TIMBER = ['#0f0a18', '#241728', '#43292f', '#6d4436', '#a47449', '#dcb476'], MASK = ['#3a2a3a', '#7b6256', '#bda27a', '#ead7a4', '#fff7db'];
   const parts = [], add = q => parts.push(q);
-  // half-width of the bell at height y, and a hoop round it seen from below
-  const PR = [[-592, 40], [-560, 170], [-500, 255], [-420, 294], [-250, 304], [-60, 306], [110, 318], [270, 346], [400, 392], [480, 462], [528, 488], [560, 455]];
-  const half = y => { for (let i = 1; i < PR.length; i++) if (y <= PR[i][0]) { const [a, u] = PR[i - 1], [b, v] = PR[i]; return lerp(u, v, clamp((y - a) / (b - a))); } return 455; };
-  const bow = y => lerp(78, 46, clamp((y + 560) / 1100));
-  const hoop = (y, k = 1) => { const w = half(y) * k, b = bow(y), q = []; for (let i = 0; i <= 24; i++) { const t = i / 12 - 1; q.push([t * w, y - b * Math.sqrt(Math.max(0, 1 - t * t))]); } return q; };
-  const side = PR.slice(1).map(([y, w]) => [-w, y]), LIP = spline([[-455, 560], [-330, 532], [-160, 508], [0, 500], [160, 508], [330, 532], [455, 560]]);
-  const top = spline([[0, -600], [-90, -592], ...side]), BELL = [...top, ...LIP, ...top.map(([x, y]) => [-x, y]).reverse()];
-  const metal = (x, y) => { const u = x / half(y); return .5 - Math.abs(u + .36) * .46 + smooth(.13, 0, Math.abs(u + .47)) * .2 + smooth(.07, 0, Math.abs(u - .9)) * .12 - smooth(-300, 560, y) * .06; };
-  const runs = (c, x, y, w, L, seed, a = .85) => { const r = Rng(seed), n = Math.max(2, Math.round(w / 17)); for (let i = 0; i < n; i++) { const X = x - w / 2 + (i + .5) * w / n, l = L * r.r(.35, 1), q = spline([[X, y - 4], [X + r.r(-4, 4), y + l * .5], [X + r.r(-6, 6), y + l]]); ink(c, q, w / n * r.r(.7, 1.5), { col: r() < .45 ? VDK : VERD, a: a * r.r(.6, 1), t0: .25, t1: .6, seed: i + seed, wob: .5 }); fill(c, blob(X, y + r.r(-7, 5), w / n * r.r(.5, .9), r.r(5, 12), 9, .16, i + seed), r() < .4 ? VDK : VERD, a); if (r() < .6) ink(c, q.map(([a_, b_]) => [a_ - 3, b_]), 3, { col: '#c4e6cf', a: .55, t0: .2, t1: .7 }); } };
+  const runs = (c, x, y, w, L, seed, a = .85) => { const r = Rng(seed), n = Math.max(2, Math.round(w / 17)); for (let i = 0; i < n; i++) { const X = x - w / 2 + (i + .5) * w / n, l = L * r.r(.35, 1), q = spline([[X, y - 4], [X + r.r(-4, 4), y + l * .5], [X + r.r(-6, 6), y + l]]); ink(c, q, w / n * r.r(.7, 1.5), { col: r() < .45 ? VDK : VERD, a: a * r.r(.6, 1), t0: .25, t1: .6, seed: i + seed, wob: .5 }); if (r() < .6) ink(c, q.map(([a_, b_]) => [a_ - 3, b_]), 3, { col: '#c4e6cf', a: .5, t0: .2, t1: .7 }); } };
   const jag = (p, w, seed) => { const r = Rng(seed), o = []; for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [x, y] = p[i + 1]; o.push([a, b], [(a + x) / 2 + r.r(-w, w), (b + y) / 2 + r.r(-w, w) * .5]); } o.push(p[p.length - 1]); return o; };
+  const jingle = c => { yarn(c, spline([[0, -4], [2, 30], [0, 62]]), 10, '#c9a35a', { seed: 2 }); G(c, blob(0, 88, 30, 29, 18, .01, 2), BRZ, { round: 1, w: 8, size: 11, seed: 4 }); ink(c, spline([[-29, 87], [0, 96], [29, 87]]), 7, { t0: .1, t1: .1 }); ink(c, [[0, 94], [0, 114]], 7, { t0: .2, t1: .1 }); K.hi(c, [[-17, 76], [-7, 67], [5, 66]], 5); };
 
-  // ---- crown: canons cast in the shape of thread loops, the horns either side
-  const loop = (c, x, y, rx, ry, a, w) => { const q = []; for (let i = 0; i <= 26; i++) { const t = lerp(-.35, Math.PI + .35, i / 26), X = Math.cos(t) * rx, Y = -Math.sin(t) * ry; q.push([x + X * Math.cos(a) - Y * Math.sin(a), y + X * Math.sin(a) + Y * Math.cos(a)]); } ink(c, q, w + 20, { t0: 0, t1: 0, wob: .06 }); ink(c, q, w, { col: BRZ[2], t0: 0, t1: 0, wob: .06 }); ink(c, q.map(([u, v]) => [u - 5, v - 6]), w * .42, { col: BRZ[4], t0: .15, t1: .3 }); ink(c, q.map(([u, v]) => [u + 6, v + 6]), w * .3, { col: BRZ[0], a: .55, t0: .1, t1: .1 }); };
-  add({ n: 'crown', b: [-210, -800, 210, -540], p: [0, -560], d: c => { loop(c, -112, -596, 56, 92, -.42, 34); loop(c, 112, -596, 56, 92, .42, 34); loop(c, 0, -622, 74, 128, 0, 44); G(c, S([[-190, -560], [-150, -604], [0, -624], [150, -604], [190, -560], [0, -548]]), DK, { seed: 3, w: 10, size: 16 }); } });
-  const horn = (c, cut) => {   // the left one; ringed like a ram's, curling out and down
-    const m = [[-170, -486], [-236, -590], [-330, -640], [-420, -600], [-446, -510], [-404, -452], [-352, -476]], q = spline(m), n = q.length, end = cut ? Math.round(n * .47) : n - 1, L = [], R = [];
-    for (let i = 0; i <= end; i++) { const [x, y] = q[i], [a, b] = q[Math.min(n - 1, i + 1)], [e, f] = q[Math.max(0, i - 1)], d = Math.hypot(a - e, b - f) || 1, w = lerp(66, 12, Math.pow(i / n, .9)), nx = -(b - f) / d, ny = (a - e) / d; L.push([x + nx * w, y + ny * w]); R.push([x - nx * w, y - ny * w]); }
-    let sh = [...L, ...R.slice().reverse()]; if (cut) { const [ax, ay] = L[end], [bx, by] = R[end]; sh = [...L, [lerp(ax, bx, .2) - 26, lerp(ay, by, .2) + 6], [lerp(ax, bx, .4) + 8, lerp(ay, by, .4)], [lerp(ax, bx, .62) - 34, lerp(ay, by, .62)], [lerp(ax, bx, .8) + 4, lerp(ay, by, .8)], ...R.slice().reverse()]; }
-    G(c, sh, BRZ, { seed: 7, w: 12, size: 20, tone: (x, y) => .62 + (x + 300) / -900 - (y + 560) / 520, in: () => { for (let i = 9; i < end - 4; i += Math.round(lerp(13, 8, i / n))) { ink(c, spline([L[i], [lerp(L[i][0], R[i][0], .5) - 7, lerp(L[i][1], R[i][1], .5) - 9], R[i]]), 9, { t0: .05, t1: .05, a: .85 }); ink(c, spline([L[i + 3], [lerp(L[i + 3][0], R[i + 3][0], .5) - 7, lerp(L[i + 3][1], R[i + 3][1], .5) - 9], R[i + 3]]), 5, { col: BRZ[4], a: .7, t0: .2, t1: .5 }); } } });
-    if (cut) { const [ax, ay] = L[end], [bx, by] = R[end]; for (let k = 0; k < 4; k++) ink(c, [[lerp(ax, bx, .15 + k * .2), lerp(ay, by, .15 + k * .2)], [lerp(ax, bx, .15 + k * .2) + 16, lerp(ay, by, .15 + k * .2) - 3]], 5, { col: EMBER[2], a: .8 }); }
+  // ---- the yoke: two bent timbers that spring from his shoulders and meet over his head. The rope hangs him by its crown
+  const beam = (c, s, cut) => {
+    const p = [[150, -330], [226, -430], [250, -560], [196, -690], [96, -772], [-6, -806]].map(([x, y]) => [x * s, y]), q = KB.tube(c, cut ? p.slice(0, 4).map((v, i) => i === 3 ? [v[0] + 26 * s, v[1] + 30] : v) : p, cut ? [30, 27, 25, 20] : [30, 27, 25, 24, 25, 28], TIMBER, { w: 12, size: 18, seed: 4 + s, sh: .3 });
+    clipTo(c, q.sh, () => { for (let k = 0; k < 5; k++) ink(c, q.m.map(([x, y], i) => { const a = q.L[i], b = q.R[i], t = .2 + k * .15; return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; }), 3, { a: .5, wob: .6, seed: k }); });
+    const n = q.m.length; for (const t of cut ? [.14, .62] : [.1, .42, .74]) { const i = Math.round(t * (n - 1)), a = q.L[i], b = q.R[i], e = q.L[Math.min(n - 1, i + 5)], f = q.R[Math.min(n - 1, i + 5)], g = (u, v, k) => [lerp(u[0], v[0], k), lerp(u[1], v[1], k)]; G(c, [g(a, b, -.14), g(a, b, 1.14), g(e, f, 1.14), g(e, f, -.14)], IRON, { w: 7, size: 9, seed: i, base: .62 }); }
+    if (cut) { const e = q.m[n - 1]; for (let k = 0; k < 7; k++) ink(c, [[e[0] - 16 + k * 5, e[1] + 18], [e[0] - 22 + k * 7, e[1] - 14 - (k * 37 % 30)]], 8, { col: TIMBER[k % 2 ? 4 : 3], t0: 0, t1: .8, seed: k }); }
   };
-  add({ n: 'hornl', b: [-500, -730, -90, -400], p: [-185, -495], d: c => horn(c) });
-  add({ n: 'hornr', b: [90, -730, 500, -400], p: [185, -495], d: c => { c.scale(-1, 1); horn(c); } });
-  add({ n: 'stump', b: [90, -730, 500, -400], p: [185, -495], d: c => { c.scale(-1, 1); horn(c, 1); } });
-  // a jingle on a cord from each horn tip: they swing late and give away which way he moves
-  const jingle = c => { yarn(c, spline([[0, -4], [2, 40], [0, 86]]), 13, '#c9a35a', { seed: 2 }); G(c, blob(0, 122, 43, 41, 18, .01, 2), BRZ, { round: 1, w: 9, size: 13, seed: 4 }); ink(c, spline([[-42, 120], [0, 132], [42, 120]]), 9, { t0: .1, t1: .1 }); ink(c, [[0, 128], [0, 158]], 9, { t0: .2, t1: .1 }); fill(c, blob(0, 146, 8, 8), INK); K.hi(c, [[-24, 104], [-10, 92], [6, 90]], 7); };
-  add({ n: 'jingl', b: [-60, -20, 60, 180], p: [0, 0], at: [-352, -470], d: jingle }); add({ n: 'jingr', b: [-60, -20, 60, 180], p: [0, 0], at: [352, -470], d: jingle });
+  const apex = c => { K.wound(c, 0, -826, -766, 40, 17, '#8d6f4d', { seed: 4 }); const o = ell(0, -858, 34, 36); ink(c, [...o, o[0]], 30, { closed: true, wob: .05 }); ink(c, [...o, o[0]], 15, { closed: true, col: IRON[3], wob: .05 }); ink(c, o.slice(o.length * .5 | 0, o.length * .8 | 0), 5, { col: IRON[5] }); };
+  add({ n: 'arch', b: [-300, -900, 300, -290], p: [0, -340], d: c => { beam(c, 1); beam(c, -1); apex(c); } });
+  add({ n: 'arch2', b: [-300, -900, 300, -290], p: [0, -340], d: c => { beam(c, 1, 1); beam(c, -1); apex(c); } });
+  add({ n: 'jingl', b: [-44, -20, 44, 130], p: [0, 0], at: [-246, -545], d: jingle }); add({ n: 'jingr', b: [-44, -20, 44, 130], p: [0, 0], at: [246, -545], d: jingle });
 
-  // ---- the mouth: far lip and throat, an ellipse hinged on the rim that yawns when he rings
-  add({ n: 'maw', b: [-450, -140, 450, 140], p: [0, 0], at: [0, 536], d: c => {
-    const o = ell(0, 0, 440, 126, 0, 40), i = ell(0, -8, 398, 100, 0, 40); G(c, o, DK, { seed: 5, w: 13, size: 18, ang: 0, tone: (x, y) => .28 + smooth(40, 126, y) * .36 - x / 1500 });
-    fill(c, i, '#0a0512'); clipTo(c, i, () => { for (let k = 0; k < 9; k++) ink(c, spline([[-400 + k * 14, 40 - k * 9], [0, 96 - k * 13], [400 - k * 14, 40 - k * 9]]), 8, { col: mix('#a83c1c', '#1a0a1c', k / 9), a: .7 - k * .06, t0: .2, t1: .2 }); });
-    const r = Rng(4); for (let k = 0; k < 13; k++) { const a = lerp(2.72, .42, k / 12), x = Math.cos(a) * 404, y = Math.sin(a) * 102 - 6, h = 44 * r.r(.75, 1.1), w = 23; G(c, K.poly([[x - w, y + 10], [x - w * .42, y - h], [x + w * .5, y - h + 5], [x + w, y + 10]], k, 1, 12), BRZ, { w: 7, seed: k, size: 9, base: .5 }); } outline(c, o, 13, { seed: 4 }); } });
-  add({ n: 'maw.glow', b: [-430, -150, 430, 150], p: [0, 0], at: [0, 536], g: 0, d: c => { c.save(); c.scale(1, .34); glow(c, 0, 0, 420, '#ffa63a', .9); glow(c, 0, 0, 230, '#fff0b0', .7); c.restore(); } });
-  // ---- his tongue: the Great Bead he hung inside himself, in an iron cage
-  add({ n: 'clap', b: [-140, -40, 140, 270], p: [0, 0], at: [0, 560], d: c => {
-    ink(c, [[0, -24], [0, 40]], 34, { t0: 0, t1: 0 }); ink(c, [[0, -24], [0, 40]], 18, { col: IRON[2], t0: 0, t1: 0 });
-    const o = blob(0, 126, 92, 92, 26, .006, 2); G(c, o, ['#7c3412', '#d9791e', '#ffbe4a', '#ffeaa0', '#ffffff'], { round: 1, w: 12, size: 24, seed: 4, sh: .2, in: () => { for (let k = 0; k < 5; k++) ink(c, spline([[-90, 70 + k * 26], [0, 96 + k * 26], [92, 66 + k * 26]]), 6, { col: '#fff6cf', a: .3 }); } });
-    for (const b of [-74, 0, 74]) { const q = spline([[0, 28], [b, 74], [b * 1.16, 126], [b, 178], [0, 226]]); ink(c, q, 27, { t0: .05, t1: .05, wob: .08 }); ink(c, q, 12, { col: IRON[3], t0: .05, t1: .05 }); ink(c, q.map(([x, y]) => [x - 3, y]), 4, { col: IRON[5], a: .7 }); }
-    ink(c, spline([[-98, 128], [0, 152], [98, 128]]), 27, { t0: 0, t1: 0, wob: .08 }); ink(c, spline([[-96, 128], [0, 152], [96, 128]]), 12, { col: IRON[3], t0: 0, t1: 0 });
-    G(c, S([[-30, 24], [0, 14], [30, 24], [38, 44], [0, 56], [-38, 44]]), IRON, { w: 8, seed: 3 }); G(c, S([[-28, 214], [0, 206], [28, 214], [16, 236], [0, 262], [-16, 236]]), IRON, { w: 8, seed: 3 }); K.hi(c, [[-58, 92], [-42, 66], [-18, 54]], 10); } });
-  add({ n: 'clap.glow', b: [-250, -250, 250, 250], p: [0, 0], at: [0, 686], g: 0, d: c => { glow(c, 0, 0, 245, '#ffb24a', .8); } });
+  // ---- arms, drawn hanging straight down from the joint. Thin as bell-ropes, bronze, with a ring of iron at each joint
+  const ball = (c, x, y, r) => { G(c, blob(x, y, r, r, 18, .01, 2), DK, { round: 1, w: 8, size: r * .5, seed: 5 }); K.hi(c, [[x - r * .56, y - r * .1], [x - r * .3, y - r * .52]], r * .2, '#ffe9b0'); };
+  const upper = c => { const q = KB.tube(c, [[0, 0], [6, 110], [-2, 210], [0, 300]], [30, 26, 19, 17], BRZ, { seed: 6 }); ink(c, q.L.slice(6, -8).map(([x, y]) => [x - 0, y]).map(([x, y], i) => [x - 9, y]), 0.01); ink(c, q.m.slice(8, -10).map(([x, y], i) => [x - q.W[i + 8] * -.0 - 6, y]), 4, { col: BRZ[5], a: .55 }); for (const y of [196, 214]) ink(c, spline([[-19, y], [0, y + 7], [19, y]]), 7, { t0: 0, t1: 0 }); };
+  const fore = c => { const q = KB.tube(c, [[0, 0], [-8, 80], [-4, 190], [0, 330]], [17, 27, 20, 14], DK, { seed: 8, lift: .06 }); ink(c, q.m.slice(6, -14).map(([x, y]) => [x + 8, y]), 5, { col: BRZ[4], a: .5 }); K.wound(c, -1, 246, 322, 20, 13, '#a88a58', { seed: 7 }); ball(c, 0, 0, 25); };
+  add({ n: 'upr', b: [-46, -46, 46, 330], p: [0, 0], at: [150, -322], d: upper }); add({ n: 'forer', b: [-46, -46, 46, 350], p: [0, 0], at: [150, -22], d: fore });
+  // hands: long tin fingers. One grips the rope he hangs by, one lies open to point
+  const finger = (c, pts, w, s) => { KB.tube(c, pts, [w, w * .9, w * .55], BRZ, { w: 6, size: 8, seed: s, sh: .15 }); };
+  add({ n: 'grip', b: [-70, -50, 70, 110], p: [0, 0], at: [150, 308], d: c => { finger(c, [[-6, 6], [-44, 26], [-34, 62]], 13, 3); G(c, S([[-20, -26], [22, -26], [38, 20], [30, 70], [-8, 84], [-32, 50], [-30, 6]]), BRZ, { w: 9, size: 13, seed: 2 }); for (let k = 0; k < 4; k++) finger(c, [[36, 6 + k * 21], [2, 0 + k * 22], [-34, 12 + k * 21]], 12, k + 4); } });
+  add({ n: 'palm', b: [-90, -40, 90, 210], p: [0, 0], at: [150, 308], d: c => { finger(c, [[24, 30], [58, 62], [60, 112]], 12, 3); G(c, S([[-18, -24], [18, -24], [32, 24], [26, 68], [0, 80], [-24, 66], [-30, 24]]), BRZ, { w: 9, size: 13, seed: 2 }); finger(c, [[22, 58], [34, 104], [22, 150]], 11, 5); finger(c, [[8, 66], [14, 118], [2, 168]], 11, 6); finger(c, [[-8, 64], [-10, 122], [-20, 186]], 12, 7); finger(c, [[-22, 46], [-46, 88], [-44, 130]], 11, 8); } });
 
-  // ---- the bell himself
-  const socket = [[-238, -84], [-190, -124], [-110, -116], [-50, -66], [-30, -12], [-60, 36], [-128, 52], [-198, 20], [-234, -34]];
-  const CRACK = [[232, 540], [204, 452], [262, 372], [214, 268], [276, 176], [238, 84], [282, -20], [256, -130], [290, -250]];
-  const body = (c, o = {}) => {
-    G(c, BELL, BRZ, { seed: 5, w: 17, size: 34, n: .13, sh: .42, tone: metal, flow: (x, y) => x / half(y) * .24, bend: .1, in: () => {
+  // ---- inside the bell: the far lip and the throat, seen from below, and the light in it
+  add({ n: 'maw', b: [-440, -90, 476, 90], p: [15, 0], at: [15, 512], d: c => { const o = ell(18, 0, 430, 62, .006, 40), i = ell(18, -8, 396, 44, .006, 40); G(c, o, DK, { seed: 5, w: 12, size: 16, ang: 0, tone: (x, y) => .3 + smooth(10, 62, y) * .4 - x / 1500 }); fill(c, i, '#0a0512'); clipTo(c, i, () => { for (let k = 0; k < 7; k++) ink(c, spline([[-370 + k * 14, 14 - k * 6], [15, 40 - k * 8], [400 - k * 14, 14 - k * 6]]), 7, { col: mix('#a83c1c', '#1a0a1c', k / 7), a: .7 - k * .07, t0: .2, t1: .2 }); }); outline(c, o, 12, { seed: 4 }); } });
+  add({ n: 'maw.glow', b: [-380, -110, 410, 110], p: [15, 0], at: [15, 508], g: 0, d: c => { c.save(); c.translate(15, 0); c.scale(1, .24); glow(c, 0, 0, 380, '#ffa63a', .95); glow(c, 0, 0, 220, '#fff0b0', .7); c.restore(); } });
+  // his tongue: the Great Bead he hung inside himself, in an iron cage
+  add({ n: 'clap', b: [-130, -40, 130, 250], p: [0, 0], at: [0, 560], d: c => {
+    ink(c, [[0, -24], [0, 40]], 32, { t0: 0, t1: 0 }); ink(c, [[0, -24], [0, 40]], 17, { col: IRON[2], t0: 0, t1: 0 });
+    const o = blob(0, 118, 82, 82, 26, .006, 2); G(c, o, ['#7c3412', '#d9791e', '#ffbe4a', '#ffeaa0', '#ffffff'], { round: 1, w: 12, size: 24, seed: 4, sh: .2, in: () => { for (let k = 0; k < 5; k++) ink(c, spline([[-80, 68 + k * 23], [0, 92 + k * 23], [82, 64 + k * 23]]), 6, { col: '#fff6cf', a: .3 }); } });
+    for (const b of [-66, 0, 66]) { const q = spline([[0, 28], [b, 70], [b * 1.16, 118], [b, 166], [0, 208]]); ink(c, q, 25, { t0: .05, t1: .05, wob: .08 }); ink(c, q, 11, { col: IRON[3], t0: .05, t1: .05 }); ink(c, q.map(([x, y]) => [x - 3, y]), 4, { col: IRON[5], a: .7 }); }
+    ink(c, spline([[-88, 120], [0, 142], [88, 120]]), 25, { t0: 0, t1: 0, wob: .08 }); ink(c, spline([[-86, 120], [0, 142], [86, 120]]), 11, { col: IRON[3], t0: 0, t1: 0 });
+    G(c, S([[-28, 24], [0, 14], [28, 24], [36, 42], [0, 54], [-36, 42]]), IRON, { w: 8, seed: 3 }); G(c, S([[-26, 196], [0, 188], [26, 196], [15, 216], [0, 240], [-15, 216]]), IRON, { w: 8, seed: 3 }); K.hi(c, [[-52, 86], [-38, 62], [-16, 51]], 10); } });
+  add({ n: 'clap.glow', b: [-230, -230, 230, 230], p: [0, 0], at: [0, 686], g: 0, d: c => { glow(c, 0, 0, 226, '#ffb24a', .8); } });
+
+  // ---- the skirt. Cast bronze that remembers being cloth: long flutes fall from the waist and break at the hem
+  const LS = [[-46, -96], [-60, -44], [-68, 16], [-86, 96], [-122, 196], [-178, 298], [-250, 392], [-326, 462], [-388, 494], [-416, 510], [-408, 528]], RS = [[46, -96], [60, -44], [72, 16], [98, 96], [142, 196], [206, 298], [280, 390], [358, 456], [426, 490], [456, 506], [448, 524]];
+  const side = (T, y) => { for (let i = 1; i < T.length; i++) if (y <= T[i][1]) { const [a, u] = T[i - 1], [b, v] = T[i]; return lerp(a, b, clamp((y - u) / (v - u))); } return T[T.length - 1][0]; }, U_ = (x, y) => { const a = side(LS, y), b = side(RS, y); return (x - a) / (b - a) * 2 - 1; }, at = (u, y) => lerp(side(LS, y), side(RS, y), (u + 1) / 2);
+  const FL = [-.93, -.62, -.24, .16, .52, .82];   // the valleys between the flutes
+  const hemY = u => 526 - 52 * Math.sqrt(Math.max(0, 1 - u * u)) + (() => { let b = 9; for (const f of FL) b = Math.min(b, Math.abs(u - f)); return 13 - Math.min(1, b / .17) * 22; })() * (1 - Math.abs(u) ** 6);
+  const hoop = (dy, k = 1) => { const q = []; for (let i = 0; i <= 46; i++) { const u = (i / 23 - 1) * k, y = hemY(u) - dy, Y = clamp(y, -90, 520); q.push([at(u, Y - 0), y]); } return q; };
+  const HEM = (() => { const q = []; for (let i = 0; i <= 80; i++) { const u = i / 40 - 1; q.push([lerp(-410, 450, (u + 1) / 2), hemY(u)]); } return q; })();
+  const SKIRT = [...spline(LS), ...HEM, ...spline(RS).reverse()], CRACK = [[238, 494], [196, 430], [214, 352], [156, 272], [164, 190], [108, 110], [92, 30]];
+  const metal = (x, y) => { const u = U_(x, y); let v = 0; for (let i = 0; i < FL.length; i++) { const d = u - FL[i]; if (d > -.02 && d < .36) v = Math.max(v, 0) + Math.exp(-(((d - .1) / .075) ** 2)) * .34; if (Math.abs(d) < .1) v -= (1 - Math.abs(d) / .1) * .3; } return .47 - smooth(-.5, .9, u) * .36 + v * (1 - smooth(-.1, 1, u) * .62) * smooth(-80, 160, y) + smooth(.09, 0, Math.abs(u - .95)) * .16 - smooth(120, -80, y) * .1; };
+  const skirt = (c, SH, o = {}) => {
+    G(c, SH, BRZ, { seed: 5, w: 15, size: 36, n: .1, sh: .28, tone: metal, flow: (x, y) => Math.PI / 2 - U_(x, y) * smooth(-60, 480, y) * .85, bend: .12, in: () => {
       const r = Rng(9);
-      for (const [u, w, a] of [[-.52, 30, .34], [-.4, 11, .5], [.86, 9, .3]]) ink(c, spline([-540, -420, -200, 0, 150, 300, 420, 500].map(y => [half(y) * u, y - bow(y) * .8])), w, { col: '#fff2c4', a, t0: .3, t1: .3, wob: .5 });   // polish where the light runs down him
-      for (let i = 0; i < 26; i++) { const x = r.r(-300, 420), y = r.r(-480, 540); fill(c, blob(x, y, r.r(4, 15), r.r(4, 11), 8, .2, i), r.p([VDK, '#141a26', VDK]), .5); }
-      // the thimble's dimples over the shoulder
-      for (let k = 0; k < 4; k++) for (let i = 0; i < 17; i++) { const y = -520 + k * 44, a = lerp(-1.5, 1.5, (i + (k % 2) * .5) / 16), w = half(y), x = Math.sin(a) * w, Y = y - bow(y) * Math.cos(a) + 28, sx = Math.cos(a) * 15 + 2; if (sx < 5) continue; fill(c, blob(x, Y, sx, 14, 10, .04, i), '#1c0f1c', .85); ink(c, spline([[x - sx, Y + 6], [x, Y + 16], [x + sx, Y + 6]]), 5, { col: x < 40 ? BRZ[5] : BRZ[3], a: .75 }); }
-      const ring = (y, w, t) => { ink(c, hoop(y), w + 13, { t0: 0, t1: 0, wob: .05 }); ink(c, hoop(y), w, { col: BRZ[t], t0: 0, t1: 0, wob: .08 }); clipTo(c, [...hoop(y - w * .5), ...hoop(y + w * .5).reverse()], () => { for (let i = 0; i < 60; i++) { const X = r.r(-440, 440), Y = y - bow(y) * Math.sqrt(Math.max(0, 1 - (X / half(y)) ** 2)); ink(c, [[X, Y - w], [X + r.r(-3, 3), Y + w]], 7, { col: X < -60 && X > -250 ? BRZ[5] : X > 160 ? BRZ[1] : BRZ[3], a: .35 }); } }); ink(c, hoop(y - w * .28).slice(3, 15), w * .2, { col: '#fff3c4', a: .75 }); };
-      // phases of the Moon round his forehead: he rang so that she would know where her bead was
-      fill(c, [...hoop(-318), ...hoop(-214).reverse()], '#1a0e1c', .82); for (let i = 0; i < 9; i++) { const a = (i - 4) * .325, x = Math.sin(a) * 302, y = -266 - 66 * Math.cos(a) + 1, sx = Math.cos(a) * 32, ph = (i - 4) / 4; fill(c, blob(x, y, sx, 32, 14, .02, i), '#5a3a2c'); clipTo(c, blob(x, y, sx, 32, 14, .02, i), () => { fill(c, blob(x + ph * 58, y, 34, 34, 14, 0), '#ffe9a8'); fill(c, blob(x + ph * 58 + 5, y + 6, 25, 24, 12, 0), '#f3c867', .7); }); const e = blob(x, y, sx, 32, 14, .02, i); outline(c, e, 6); }
-      ring(-318, 21, 3); ring(-206, 25, 3); ring(400, 30, 3); ring(462, 14, 2);
-      K.stitch(c, spline(hoop(-176)), 28, 15, 6, GOLD); K.stitch(c, spline(hoop(366)), 28, 15, 6, GOLD);
-      for (let i = 0; i < 17; i++) { const a = lerp(-1.36, 1.36, i / 16), x = Math.sin(a) * 440, y = 446 - 47 * Math.cos(a) + 1; fill(c, blob(x, y, 9 * Math.cos(a) + 3, 9, 8), INK); fill(c, blob(x - 1, y - 2, 6 * Math.cos(a) + 2, 6, 8), GOLD); }
-      runs(c, 292, -170, 74, 250, 3, .75); runs(c, -264, 420, 90, 90, 5, .7); runs(c, 330, 424, 150, 110, 6, .8); runs(c, 60, 424, 70, 60, 7, .6); runs(c, -210, -186, 60, 90, 8, .55); runs(c, 170, -560, 160, 90, 10, .6);
+      // deep shade down each valley, a run of polish on the ridges the light finds
+      for (const f of FL) { const a = [], b = [], y1 = hemY(f) + 6; for (let k = 0; k <= 16; k++) { const t = k / 16, y = lerp(20 + Math.abs(f) * 60, y1, t), w = .012 + .065 * t * t; a.push([at(f - w * .5, y), y]); b.push([at(f + w, y), y]); } fill(c, [...a, ...b.reverse()], '#0c0a1a', .62); }
+      for (const [f, w, y0, y1, al] of [[-.52, 17, 150, 470, .75], [-.44, 6, 210, 440, .8], [-.13, 13, 190, 440, .6], [.27, 8, 260, 440, .34], [-.83, 7, 330, 490, .5]]) ink(c, spline([0, .25, .5, .75, 1].map(t => { const y = lerp(y0, y1, t); return [at(f, y), y]; })), w, { col: '#fff0bd', a: al, t0: .45, t1: .4, wob: .5 });
+      for (let i = 0; i < 26; i++) { const y = r.r(120, 500), x = at(r.r(-.9, .95), y); fill(c, blob(x, y, r.r(3, 12), r.r(4, 15), 8, .2, i), VDK, .42); }
+      // one band of ornament, low, where the hammer falls: the Moon in her phases, so that she would know where her bead was
+      const b0 = hoop(104, .995), b1 = hoop(46, .995); fill(c, [...b0, ...b1.slice().reverse()], '#120c1c', .78); for (const [q, w] of [[b0, 15], [b1, 17]]) { ink(c, q, w + 9, { t0: 0, t1: 0, wob: .05 }); ink(c, q, w, { col: BRZ[3], t0: 0, t1: 0, wob: .1 }); ink(c, q.slice(3, 24).map(([x, y]) => [x, y - w * .2]), w * .3, { col: '#fff3c4', a: .8, t0: .3, t1: .5 }); ink(c, q.slice(30), w * .9, { col: BRZ[1], a: .55, t0: .5, t1: 0 }); }
+      for (let i = 0; i < 11; i++) { const u = lerp(-.88, .88, i / 10), y = hemY(u) - 75, x = at(u, y), sx = 15 * Math.sqrt(1 - u * u * .8), ph = (i - 5) / 5; const e = blob(x, y, sx, 15, 12, .02, i); fill(c, e, '#5a3a2c'); clipTo(c, e, () => fill(c, blob(x + ph * 27, y, 16, 16, 12, 0), u > .3 ? '#c99c50' : '#ffe9a8')); }
+      runs(c, at(-.24, 300), 250, 50, 130, 3, .6); runs(c, at(.52, 330), 300, 70, 140, 5, .75); runs(c, at(.8, 460), 452, 90, 60, 6, .8); runs(c, at(-.6, 460), 450, 90, 50, 7, .6);
     } });
-    for (const s of [-1, 1]) { const q = ell(s * 130, -26, 74, 100, 0, 30); fill(c, q, '#0b0612'); outline(c, q, 12, { seed: 3 }); }
-    // where he cracked, long ago, and somebody darned him
-    if (!o.bare) { const q = jag(CRACK, 9, 4); ink(c, q, 21, { t0: 0, t1: .8, wob: .4 }); ink(c, q.map(([x, y]) => [x + 9, y]), 5, { col: BRZ[4], a: .55, t1: .7 }); for (let i = 1; i < q.length - 1; i += 1) { const [x, y] = q[i], d = i % 2 ? 7 : -7; yarn(c, spline([[x - 37, y - d], [x, y + 3], [x + 37, y + d]]), 13, CREAM, { seed: i, t0: .08, t1: .08 }); } }
+    if (!o.bare) { const q = jag(CRACK, 7, 4); ink(c, q, 17, { t0: 0, t1: .8, wob: .4 }); ink(c, q.map(([x, y]) => [x + 8, y]), 4, { col: BRZ[4], a: .55, t1: .7 }); for (let i = 1; i < q.length - 1; i++) { const [x, y] = q[i], d = i % 2 ? 6 : -6; yarn(c, spline([[x - 28, y - d], [x, y + 3], [x + 28, y + d]]), 11, CREAM, { seed: i, t0: .08, t1: .08 }); } }
   };
-  // teeth hang inside the front lip
-  add({ n: 'teeth', b: [-430, 470, 430, 600], p: [0, 520], d: c => { const r = Rng(12); for (let k = 0; k < 15; k++) { const x = lerp(-388, 388, k / 14), y = 506 + (x / 388) ** 2 * 38, h = (62 - Math.abs(x) * .06) * r.r(.8, 1.08), w = 25; G(c, K.poly([[x - w, y - 18], [x + w, y - 18], [x + w * .5, y + h * .72], [x + r.r(-3, 3), y + h], [x - w * .5, y + h * .7]], k + 3, 1, 12), ['#4a2a30', '#8f6a4c', '#d0ac72', '#f3e0ae', '#fffbe8'], { w: 8, seed: k, size: 10, base: .66 }); } } });
-  add({ n: 'bell', b: [-505, -615, 505, 575], p: [0, 0], d: c => body(c) });
-  // cracked open: the darning snapped, the ringing seen through it
-  const rift = (c, q, w) => { ink(c, q, w + 20, { t0: 0, t1: .7, wob: .35 }); ink(c, q, w, { col: '#e8541c', t0: 0, t1: .8, wob: .4 }); ink(c, q, w * .62, { col: '#ffb23e', t0: 0, t1: .85, wob: .4 }); ink(c, q, w * .28, { col: '#fff6c4', t0: .1, t1: .9 }); };
-  const rifts = (c, list) => { list.forEach(([p, w, s]) => { const q = jag(p, 9, s); ink(c, q, w * 4, { col: '#ff7a24', a: .16, t0: .2, t1: .4 }); rift(c, q, w); }); };
-  add({ n: 'crack.glow', b: [100, -300, 360, 575], p: [232, 100], g: 0, d: c => { rifts(c, [[CRACK, 24, 4], [[[214, 268], [160, 250], [132, 290]], 12, 6], [[238, 84].map(v => v), [300, 60], [322, 90]].length ? [[[238, 84], [296, 58], [318, 96]], 12, 7] : 0]); const q = jag(CRACK, 9, 4); for (let i = 1; i < q.length - 1; i += 3) { const [x, y] = q[i]; for (const s of [-1, 1]) { yarn(c, spline([[x + s * 40, y - 6], [x + s * 24, y + 4], [x + s * 20, y + 26], [x + s * 27, y + 38]]), 11, CREAM, { seed: i, t1: .5 }); } } } });
-  add({ n: 'ruin.glow', b: [-340, -480, 330, 575], p: [0, 0], g: 0, d: c => { rifts(c, [[[[-286, 548], [-300, 470], [-246, 392], [-290, 318], [-250, 262]], 20, 3], [[[-246, 392], [-196, 372], [-170, 330]], 12, 5], [[[-250, -390], [-196, -330], [-232, -262], [-180, -196], [-206, -140]], 17, 8], [[[20, -190], [-14, -250], [30, -310], [6, -372]], 14, 9]]);
-    const h = K.poly([[128, -430], [196, -462], [262, -420], [292, -340], [300, -252], [252, -190], [214, -214], [176, -176], [150, -238], [168, -300], [112, -352]], 5, 5, 26); fill(c, h, '#0d0612'); clipTo(c, h, () => { glow(c, 214, -300, 150, '#ff7a24', .95); glow(c, 220, -290, 74, '#ffe08a', .9); for (let i = 0; i < 6; i++) ink(c, spline([[90, -196 - i * 46], [210, -176 - i * 46], [320, -206 - i * 46]]), 8, { col: '#2a0f16', a: .75, t0: .1, t1: .1 }); ink(c, spline([[120, -350], [180, -330], [250, -352], [310, -330]]), 22, { col: '#0d0612', a: .7 }); }); outline(c, h, 15, { seed: 3 }); ink(c, h.slice(4, h.length * .4 | 0).map(([x, y]) => [x + 5, y + 7]), 6, { col: BRZ[4], a: .9 }); } });
+  add({ n: 'inner', b: [-425, -110, 465, 560], p: [0, 0], d: c => { const q = SKIRT.map(([x, y]) => [20 + (x - 20) * .9, y + 6]); fill(c, q, '#0d0612'); clipTo(c, q, () => { glow(c, 180, 470, 260, '#ff7a24', .9); glow(c, 160, 500, 130, '#ffe08a', .7); for (let k = 0; k < 6; k++) ink(c, spline([[60 + k * 44, 220], [90 + k * 56, 380], [80 + k * 74, 560]]), 9, { col: '#2a0f16', a: .7, t0: .3, t1: 0 }); }); } });
+  add({ n: 'skirt', b: [-425, -110, 465, 545], p: [0, 0], d: c => skirt(c, SKIRT) });
+  // broken: a great bite gone from the right of the hem, and the light standing in it
+  const BITE = K.poly([[470, 560], [470, 470], [380, 440], [330, 470], [300, 398], [262, 372], [276, 316], [214, 300], [196, 356], [220, 408], [176, 446], [196, 560]], 5, 6, 26);
+  add({ n: 'skirt2', b: [-425, -110, 465, 545], p: [0, 0], d: c => { skirt(c, SKIRT, { bare: 1 }); c.save(); c.globalCompositeOperation = 'destination-out'; fill(c, BITE, '#000'); c.restore(); clipTo(c, SKIRT, () => { ink(c, [...BITE, BITE[0]], 26, { closed: true, wob: .3 }); ink(c, BITE.slice(8, BITE.length * .5 | 0).map(([x, y]) => [x - 3, y - 5]), 6, { col: BRZ[4], a: .8 }); }); } });
+  const rift = (c, q, w) => { ink(c, q, w * 4, { col: '#ff7a24', a: .16, t0: .2, t1: .4 }); ink(c, q, w + 18, { t0: 0, t1: .7, wob: .35 }); ink(c, q, w, { col: '#e8541c', t0: 0, t1: .8, wob: .4 }); ink(c, q, w * .62, { col: '#ffb23e', t0: 0, t1: .85, wob: .4 }); ink(c, q, w * .28, { col: '#fff6c4', t0: .1, t1: .9 }); };
+  add({ n: 'crack.glow', b: [60, 0, 290, 545], p: [160, 260], g: 0, d: c => { const q = jag(CRACK, 7, 4); rift(c, q, 22); rift(c, jag([[214, 352], [262, 330], [286, 290]], 7, 6), 10); for (let i = 1; i < q.length - 1; i += 2) { const [x, y] = q[i]; for (const s of [-1, 1]) yarn(c, spline([[x + s * 30, y - 6], [x + s * 19, y + 4], [x + s * 16, y + 24], [x + s * 22, y + 36]]), 9, CREAM, { seed: i, t1: .5 }); } } });
+  add({ n: 'ruin.glow', b: [-330, 20, 290, 545], p: [0, 260], g: 0, d: c => { rift(c, jag([[-292, 486], [-262, 420], [-214, 392], [-190, 318], [-146, 280]], 8, 3), 15); rift(c, jag([[-214, 392], [-168, 388], [-140, 350]], 7, 5), 8); rift(c, jag([[196, 350], [150, 262], [160, 190], [104, 110], [92, 30]], 8, 5), 18); } });
 
-  // ---- eyes: amber beads with a slot like a bell-ringer's keyhole; lids and brows of cast bronze
-  const eye_ = c => { fill(c, ell(0, 0, 46, 64, 0, 24), '#ffb347'); fill(c, ell(0, 0, 34, 52, 0, 24), '#fff3cc'); };
-  add({ n: 'eyes.glow', b: [-300, -190, 300, 140], p: [0, -26], g: 0, d: c => { glow(c, -132, -26, 135, '#ff8a2a', .8); glow(c, 132, -26, 135, '#ff8a2a', .8); } });
-  add({ n: 'eyel', b: [-70, -70, 70, 70], p: [0, 0], at: [-130, -24], m: 'none', d: eye_ }); add({ n: 'eyer', b: [-70, -70, 70, 70], p: [0, 0], at: [130, -24], m: 'none', d: eye_ });
-  for (const s of [-1, 1]) {
-    const f = ([x, y]) => [-x * s, y], nm = s < 0 ? 'l' : 'r';
-    add({ n: 'lid' + nm, b: s < 0 ? [-250, -150, -20, 100] : [20, -150, 250, 100], p: [s * 130, -122], d: c => { const q = ell(s * 130, -26, 80, 106, 0, 30); G(c, q, BRZ, { seed: 9, w: 9, size: 16, base: .5 }); ink(c, spline([[s * 130 - 54, 14], [s * 130, 40], [s * 130 + 54, 14]]), 13, { t0: .2, t1: .2 }); } });
-    add({ n: 'brow' + nm, b: s < 0 ? [-370, -290, 40, 0] : [-40, -290, 370, 0], p: [s * 60, -100], d: c => {} });
-  }
+  // ---- the body above: a thimble for a bodice, corded in at the waist
+  const TOR = S([[-44, -58], [-50, -124], [-74, -206], [-116, -278], [-150, -322], [-128, -360], [-66, -384], [0, -392], [66, -384], [128, -360], [152, -322], [116, -276], [76, -204], [52, -124], [44, -58]]);
+  add({ n: 'torso', b: [-190, -420, 190, -30], p: [0, -74], d: c => {
+    G(c, TOR, BRZ, { seed: 7, w: 13, size: 26, sh: .4, tone: (x, y) => { const h = lerp(50, 145, smooth(-80, -330, y)), u = x / h; return .52 - Math.abs(u + .42) * .42 - smooth(-300, -100, y) * .12 + smooth(.12, 0, Math.abs(u - .9)) * .14; }, flow: (x, y) => 1.57 - x / 300, in: () => {
+      for (let k = 0; k < 7; k++) for (let i = 0; i < 9; i++) { const y = -318 + k * 30, h = lerp(46, 136, smooth(-80, -320, y)), a = lerp(-1.45, 1.45, (i + (k % 2) * .5) / 8.5), x = Math.sin(a) * h, sx = Math.cos(a) * lerp(6, 11, smooth(-90, -300, y)) + 1; if (sx < 3.5) continue; fill(c, blob(x, y - 10 * Math.cos(a), sx, sx * .95, 9, .04, i), '#170d1c', .75); ink(c, spline([[x - sx, y - 10 * Math.cos(a) + 4], [x, y - 10 * Math.cos(a) + sx + 1], [x + sx, y - 10 * Math.cos(a) + 4]]), 3.4, { col: x < 10 ? BRZ[5] : BRZ[3], a: .7 }); }
+      fill(c, S([[20, -400], [170, -400], [170, -40], [36, -40], [44, -160], [70, -260]]), '#120a24', .38); } });
+    // a gorget of overlapping plates
+    for (const [y, w, s] of [[-346, 158, 1], [-372, 106, 2]]) { const q = [...spline([[-w, y + 14], [-w * .7, y - 22], [0, y - 36], [w * .7, y - 22], [w, y + 14]]), ...spline([[w, y + 14], [w * .66, y + 34], [w * .33, y + 22], [0, y + 46], [-w * .33, y + 22], [-w * .66, y + 34], [-w, y + 14]])]; G(c, q, s > 1 ? BRZ : DK, { seed: s, w: 10, size: 16, sh: .35, tone: (x, yy) => .66 - (x / w) * .3 - (yy - y) / 110 }); ink(c, spline([[-w * .86, y + 8], [-w * .5, y - 14], [-w * .1, y - 20]]), 6, { col: BRZ[5], a: .85 }); }
+    K.wound(c, 0, -104, -48, 50, 17, (t, i) => i % 2 ? '#a7834a' : '#c4a05c', { seed: 6 }); yarn(c, spline([[30, -56], [48, -10], [40, 40], [54, 86]].map(([x, y]) => [x, Math.min(y, -34)])), 1, CREAM, { edge: 0, ply: 0, hi: 0 }); } });
+  add({ n: 'sash', b: [-60, -20, 60, 210], p: [0, 0], at: [34, -66], d: c => { yarn(c, spline([[0, 0], [14, 60], [2, 120], [12, 168]]), 13, '#c4a05c', { seed: 3 }); yarn(c, spline([[-10, 0], [-14, 50], [-30, 96], [-24, 128]]), 12, '#a7834a', { seed: 4 }); for (const [x, y] of [[12, 168], [-24, 128]]) { for (let k = -2; k < 3; k++) ink(c, spline([[x, y], [x + k * 5, y + 18], [x + k * 7, y + 34]]), 6, { col: k % 2 ? '#e2c684' : '#b08e50', t0: 0, t1: .5 }); ink(c, [[x - 9, y], [x + 9, y + 2]], 9, { t0: 0, t1: 0 }); } } });
+
+  // ---- the head, bowed. A long pale mask under a crown of the canons he was cast with
+  const loop = (c, x, y, rx, ry, a, w) => { const q = []; for (let i = 0; i <= 26; i++) { const t = lerp(-.25, Math.PI + .25, i / 26), X = Math.cos(t) * rx, Y = -Math.sin(t) * ry; q.push([x + X * Math.cos(a) - Y * Math.sin(a), y + X * Math.sin(a) + Y * Math.cos(a)]); } ink(c, q, w + 13, { t0: 0, t1: 0, wob: .06 }); ink(c, q, w, { col: BRZ[2], t0: 0, t1: 0, wob: .06 }); ink(c, q.map(([u, v]) => [u - 2.5, v - 3]), w * .5, { col: BRZ[4], t0: .15, t1: .3 }); };
+  const lancet = (c, x, y, w, h, a, lw) => { const p = spline([[-w * .5, 8], [-w, -h * .3], [-w * .8, -h * .62], [0, -h], [w * .8, -h * .62], [w, -h * .3], [w * .5, 8]]).map(([X, Y]) => [x + X * Math.cos(a) - Y * Math.sin(a), y + X * Math.sin(a) + Y * Math.cos(a)]); ink(c, p, lw + 12, { t0: 0, t1: 0, wob: .06 }); ink(c, p, lw, { col: BRZ[3], t0: 0, t1: 0, wob: .06 }); ink(c, p.slice(4, p.length * .5 | 0).map(([u, v]) => [u - 2, v]), lw * .5, { col: BRZ[5], t0: .15, t1: .2 }); const t = [x + h * 1.08 * Math.sin(a), y - h * 1.08 * Math.cos(a)]; G(c, blob(t[0], t[1], lw * .72, lw * .72, 10), BRZ, { round: 1, w: 6, size: 6 }); };
+  const MSK = S([[-86, -548], [-60, -588], [-10, -594], [34, -566], [40, -516], [18, -464], [-22, -418], [-58, -396], [-74, -424], [-88, -484]]);
+  add({ n: 'head', b: [-230, -810, 170, -340], p: [6, -388], d: c => {
+    KB.tube(c, [[8, -372], [18, -420], [4, -470]], [30, 23, 25], DK, { w: 9, seed: 3 }); for (const y of [-392, -410, -428]) ink(c, spline([[-14, y + 4], [12, y + 10], [40, y - 2]]), 6, { t0: .1, t1: .1 });
+    for (const q of [[48, -556, 15, 92, .5, 11], [-98, -552, 15, 86, -.66, 11], [16, -572, 17, 132, .16, 12], [-72, -572, 17, 126, -.36, 12], [-28, -578, 20, 176, -.1, 14]]) lancet(c, ...q);
+    // a hood of darker metal behind the mask
+    G(c, S([[-92, -560], [-40, -612], [34, -600], [66, -548], [58, -476], [30, -430], [4, -440], [20, -520]]), DK, { seed: 6, w: 10, size: 18, tone: (x, y) => .5 - (x + 20) / 260 - (y + 540) / 400 });
+    G(c, MSK, MASK, { seed: 3, w: 11, size: 20, sh: .34, tone: (x, y) => .84 - (x + 60) / 175 - (y + 520) / 520, flow: () => 1.2, in: () => { fill(c, S([[-6, -600], [60, -600], [50, -470], [-40, -390], [-20, -450], [2, -500], [0, -560]]), '#4a2f48', .34); ink(c, spline([[-34, -560], [-42, -500], [-44, -440], [-50, -408]]), 5, { col: '#fffdf0', a: .8 }); } });
+    // brow band: a seam of thread through cast metal
+    const b = spline([[-94, -546], [-50, -566], [0, -572], [46, -556]]); ink(c, b, 27, { t0: 0, t1: 0, wob: .06 }); ink(c, b, 15, { col: BRZ[3], t0: 0, t1: 0, wob: .06 }); ink(c, b.slice(0, b.length * .6 | 0).map(([x, y]) => [x, y - 3]), 5, { col: BRZ[5] });
+    for (const [x, y, a] of [[-64, -506, .3], [-16, -512, -.22]]) { const e = ell(x, y, 15, 25, a, 18); fill(c, e, '#170a16'); }
+} });
+  add({ n: 'eyes.glow', b: [-130, -570, 50, -440], p: [-40, -508], g: 0, d: c => { for (const [x, y, a] of [[-64, -506, .3], [-16, -512, -.22]]) { glow(c, x, y, 46, '#ff8a2a', .75); fill(c, ell(x, y, 11, 20, a, 18), '#ffb347'); fill(c, ell(x, y + 1, 7, 14, a, 18), '#fff3cc'); } } });
+
+  // ---- the near arm, and the hammer that rings the hours
+  add({ n: 'upl', b: [-46, -46, 46, 330], p: [0, 0], at: [-146, -322], d: upper }); add({ n: 'forel', b: [-46, -46, 46, 350], p: [0, 0], at: [-146, -22], d: fore });
+  add({ n: 'hammer', b: [-120, -40, 120, 250], p: [0, 0], at: [-146, 308], d: c => {
+    KB.tube(c, [[0, -10], [2, 80], [0, 190]], [13, 12, 13], TIMBER, { w: 9, seed: 3 }); for (let k = 0; k < 3; k++) finger(c, [[28, 2 + k * 23], [0, -2 + k * 24], [-28, 8 + k * 23]], 13, k + 4); finger(c, [[-22, -10], [-34, 24], [-14, 54]], 12, 9);
+    const h = S([[-104, 124], [-92, 112], [-40, 122], [40, 122], [92, 112], [104, 124], [104, 214], [92, 226], [40, 216], [-40, 216], [-92, 226], [-104, 214]]); G(c, h, IRON, { w: 12, size: 18, seed: 5, sh: .4, tone: (x, y) => .74 - (y - 118) / 118 * .52 - x / 700, ang: 0 }); for (const x of [-66, 66]) { ink(c, spline([[x, 116], [x + 6, 168], [x, 222]]), 15, { t0: 0, t1: 0 }); ink(c, spline([[x, 120], [x + 6, 168], [x, 218]]), 7, { col: BRZ[4], t0: 0, t1: 0 }); } ink(c, spline([[-92, 136], [-30, 138], [30, 136]]), 7, { col: '#efe7da', a: .8 }); } });
+  // shoulders, over everything: two small bells
+  const cap = (c, s) => { c.save(); c.scale(s, 1); G(c, S([[-62, 34], [-56, -14], [-26, -44], [16, -46], [46, -18], [50, 28], [24, 42], [-6, 34], [-34, 46]]), BRZ, { seed: 6, w: 11, size: 17, sh: s > 0 ? .3 : .55, base: s > 0 ? .64 : .42 }); ink(c, spline([[-52, 14], [-10, 6], [44, 14]]), 7, { t0: .1, t1: .1 }); K.hi(c, [[-42, -4], [-22, -28], [8, -34]], 7); c.restore(); };
+  add({ n: 'capl', b: [-76, -60, 66, 60], p: [0, 0], at: [-146, -322], d: c => cap(c, 1) }); add({ n: 'capr', b: [-66, -60, 76, 60], p: [0, 0], at: [150, -322], d: c => cap(c, -1) });
   K.cast(B, P, parts);
 
   // ================================================================= his hall
@@ -118,5 +155,6 @@
   kin('eye', 80, 80, .5, .5, c => { const e = ell(40, 40, 19, 27, 0, 18); fill(c, e, '#fff3cc'); outline(c, e, 7); });
   rig('boss/carillon_kin', [{ art: 'boss/carillon_kin.foot', x: -.2, y: .24, m: 'leg', a: 16 }, { art: 'boss/carillon_kin.foot', x: .24, y: .24, m: 'leg', a: 16, ph: 3.14 }, { art: 'boss/carillon_kin.bell', x: 0, y: .26, m: 'wind', a: .16 }, { art: 'boss/carillon_kin.eye', x: -.13, y: .72, m: 'eye', a: .02 }, { art: 'boss/carillon_kin.eye', x: .13, y: .72, m: 'eye', a: .02 }]);
 
-  sprite('face/carillon', 300, 300, 200, .5, .5, c => { const d = blob(150, 150, 140, 140, 30, .004, 2); fill(c, d, '#31475c'); clipTo(c, d, () => { glow(c, 150, 120, 190, '#a9c1c8', .8); c.translate(150, 172); c.scale(.42, .42); const put = n => { const q = parts.find(p => p.n === n), a = q.at || [0, 0], p = q.p; c.save(); if (q.at) c.translate(a[0] - p[0], a[1] - p[1]); q.d(c); c.restore(); }; ['crown', 'hornl', 'hornr', 'maw', 'teeth', 'bell', 'eyes.glow', 'eyel', 'eyer', 'browl', 'browr'].forEach(put); }); });
+
+  sprite('face/carillon', 300, 300, 200, .5, .5, c => { const d = blob(150, 150, 140, 140, 30, .004, 2); fill(c, d, '#31475c'); clipTo(c, d, () => { glow(c, 150, 120, 190, '#a9c1c8', .8); c.translate(172, 488); c.scale(.64, .64); const put = n => { const q = parts.find(p => p.n === n), a = q.at || q.p, p = q.p; c.save(); c.translate(a[0] - p[0], a[1] - p[1]); q.d(c); c.restore(); }; ['arch', 'torso', 'head', 'eyes.glow', 'capl', 'capr'].forEach(put); }); });
 }
