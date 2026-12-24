@@ -31,9 +31,9 @@
 
 .logo { position: absolute; left: 110px; top: 110px; width: 1010px; height: 350px; }
 .logo-sub { position: absolute; left: 150px; top: 462px; font-size: 38px; color: #F0D3CB; }
-.title-menu { position: absolute; left: 150px; bottom: 90px; }
+.title-menu { position: absolute; left: 150px; bottom: 150px; }
 .title-menu .item { color: #EBDDF2; text-shadow: 0 3px 10px rgba(13, 11, 28, 0.95); -unity-text-outline-width: 0.6px; -unity-text-outline-color: rgba(13, 11, 28, 0.6); }
-.title-menu .item-on { color: #FFF1D2; }
+.title-menu .item-on { color: #FFF1D2; background-position-x: left; }
 
 .scrim { background-color: rgba(13, 11, 28, 0.74); }
 .panel { align-items: center; min-width: 820px; background-image: resource("Art/ui/panel"); -unity-slice-left: 80; -unity-slice-right: 80; -unity-slice-top: 80; -unity-slice-bottom: 80; padding: 50px 90px 60px 90px; -unity-slice-type: tiled; }
@@ -41,7 +41,7 @@
 .panel-text { font-size: 32px; white-space: normal; max-width: 900px; -unity-text-align: upper-center; margin-bottom: 26px; }
 
 .item { font-size: 42px; padding: 5px 24px 9px 24px; color: #B9A4DC; }
-.item-on { color: #F6E7C8; border-bottom-width: 3px; border-bottom-color: #E5383B; }
+.item-on { color: #F6E7C8; background-image: resource("Art/ui/pick"); background-size: 240px 24px; background-repeat: no-repeat; background-position-x: center; background-position-y: bottom; }
 .controls { flex-direction: row; flex-wrap: wrap; width: 1120px; margin-bottom: 20px; }
 .control { width: 560px; flex-direction: row; align-items: center; font-size: 30px; padding: 4px 0; }
 .control-key { width: 220px; color: #FFC878; -unity-text-align: middle-right; margin-right: 20px; }

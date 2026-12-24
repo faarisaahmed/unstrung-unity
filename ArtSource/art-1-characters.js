@@ -37,10 +37,10 @@
     for (const [p, w, , t1] of L) ink(c, p, w + 14, { t1, min: .45 }); for (const [p, w, col, t1] of L) yarn(c, p, w, col, { t1, seed: w, edge: .4 });
   };
   sprite('bead/curl', 200, 130, 300, .5, .15, c => { c.translate(100, 110); beadCurl(c); }, 5);
-  // eyes: two plain cream ovals, no pupils. Everything they say, they say by where they are and how far they are open.
-  window.beadEye = (c, k = 1) => { c.save(); c.scale(k, k); fill(c, blob(0, 0, 24, 36, 12, .03, 3), '#0e0918'); fill(c, blob(0, 0, 14.5, 27, 12, .03, 2), '#fff0cf'); c.restore(); };
+  // eyes: two plain black ovals, like holes in the wool, no pupils and no shine; the wool round them is a little paler so they read in the dark. Everything they say, they say by where they are and how far they are open.
+  window.beadEye = (c, k = 1) => { c.save(); c.scale(k, k); c.save(); c.filter = 'blur(3px)'; fill(c, blob(0, 0, 25, 37, 12, .03, 3), '#ff9b7c', .28); c.restore(); fill(c, blob(0, 0, 17.5, 29.5, 12, .03, 2), '#0b0712'); c.restore(); };
   sprite('bead/eye', 112, 140, 300, .5, .5, c => { c.translate(56, 70); beadEye(c); }, 0);
-  sprite('bead/lid', 112, 60, 300, .5, .5, c => { ink(c, spline([[26, 25], [56, 39], [86, 24]]), 20, { t0: .35, t1: .35 }); ink(c, spline([[32, 27], [56, 38], [80, 26]]), 7, { col: '#fff0cf', t0: .4, t1: .4 }); }, 0);
+  sprite('bead/lid', 112, 60, 300, .5, .5, c => { c.save(); c.filter = 'blur(3px)'; ink(c, spline([[30, 25], [56, 38], [82, 24]]), 17, { col: '#ff9b7c', a: .5, t0: .35, t1: .35 }); c.restore(); ink(c, spline([[30, 26], [56, 39], [82, 25]]), 10, { col: '#0b0712', t0: .35, t1: .35 }); }, 0);
   // the end of the thread is tied in a fat knot: that is what hits things
   sprite('thread/knot', 130, 130, 300, .5, .5, c => { yarn(c, spline([[66, 66], [96, 40], [104, 70], [70, 74]]), 18, '#b41a33', { seed: 2 }); yarn(c, spline([[60, 60], [34, 40], [26, 72], [58, 86]]), 18, '#b41a33', { seed: 5 }); yarn(c, spline([[44, 88], [44, 52], [74, 38], [88, 62], [74, 90], [48, 88]]), 21, RED, { seed: 4 }); yarn(c, spline([[46, 62], [66, 66], [86, 80]]), 19, '#e63a45', { seed: 7 }); for (const y of [54, 74]) yarn(c, spline([[96, y], [112, y - 4], [124, y + 5]]), 7, RED, { t1: .6 }); }, 4);
   sprite('thread/red', 256, 32, 300, .5, .5, c => yarn(c, spline([[-20, 16], [276, 16]]), 17, RED, { seed: 3 }), 4);

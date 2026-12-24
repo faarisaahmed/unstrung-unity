@@ -110,7 +110,7 @@ namespace Unstrung
         }
         public override void Hurt(float dmg, int dir, string src)
         {
-            if (!hittable || mode != "fight") return; if (g.stats["desperate"] && save.hp == 1 && src != "bonk") dmg *= 1.75f; hp -= dmg; flashT = .09f; g.snd.Play("bossHit"); vsx += 2.2f; vsy -= 2.6f; g.fx.Fluff(Clamp(bead.cx, x, x + w), Clamp(bead.cy, y, y + h), 3, Palette.Cotton, 220); OnHurt(dmg, src);
+            if (!hittable || mode != "fight") return; if (g.stats["desperate"] && save.hp == 1 && src != "bonk") dmg *= 1.75f; hp -= dmg; flashT = .09f; Sfx("bossHit"); vsx += 2.2f; vsy -= 2.6f; g.fx.Fluff(Clamp(bead.cx, x, x + w), Clamp(bead.cy, y, y + h), 3, Palette.Cotton, 220); OnHurt(dmg, src);
             if (cfg.stagger > 0 && !stunned && hp > 0 && !noStagger) { staggerDmg += dmg; staggerT = cfg.staggerWindow; if (staggerDmg >= cfg.stagger) { staggerDmg = 0; Interrupt(Staggered()); } }
             while (phase - 1 < cfg.phases.Length && hp / maxHp <= cfg.phases[phase - 1]) { phase++; OnPhase(phase); } if (hp <= 0) BeginDeath();
         }
@@ -128,7 +128,11 @@ namespace Unstrung
         public string key;
 
         // ================================================================= words for scripts
-        public void FacePlayer() => facing = bead.cx < cx ? -1 : 1; protected float DistX() => Abs(bead.cx - cx); protected int DirTo() => bead.cx < cx ? -1 : 1; protected void Sfx(string n, float vol = 1, float pitch = 1) => g.snd.Play(n, vol, pitch); protected Fx fx => g.fx; protected Look look => g.look;
+        public void FacePlayer() => facing = bead.cx < cx ? -1 : 1; protected float DistX() => Abs(bead.cx - cx); protected int DirTo() => bead.cx < cx ? -1 : 1; protected void Sfx(string n, float vol = 1, float pitch = 1) => g.snd.Play(Voice(n), vol, pitch);
+        /// Each has its own roar, and sounds like what it is made of.
+        string Voice(string n) { string v = n == "bossRoar" ? "roar_" + id : n == "bossHit" ? "hit_" + Stuff : n; return v != n && g.snd.Has(v) ? v : n; }
+        string Stuff => id switch { "brassbeetle" or "gearwright" or "choir" or "carillon" or "sentinel" => "metal", "glassmoths" or "vitrius" or "prismwarden" or "reflection" or "selene" => "glass", "gnash" or "brinematron" or "stingercourt" or "hoarder" => "shell", "ossuaryknight" or "mossmother" or "gullet" or "rimehorn" => "bone", "inkwraith" => "ink", "petalmaw" or "sporecap" => "plant", "wickwidow" => "wood", _ => "cloth" };
+        protected Fx fx => g.fx; protected Look look => g.look;
         /// m: the original's shake strength in pixels, 2 (a nudge) to 12 (an earthquake).
         protected void Shake(float m = 5, float t = .3f) => g.cam.AddTrauma(Mathf.Clamp(m * .05f + t * .15f, .08f, .8f)); public void Squash(float x, float y) { vsx += (x - 1) * 22; vsy += (y - 1) * 22; }
         public override Shot Fire(float X, float Y, float VX, float VY, Opt o = null) { o = o ?? new Opt(); if (o.r < 0) o.r = 9; if (o.life < 0) o.life = 5; float k = o.noScale ? 1 : Mathf.Sqrt(speedMul); return (Shot)g.Add(new Shot(g, X, Y, VX * k, VY * k, o)); }
@@ -144,10 +148,11 @@ namespace Unstrung
         protected void Yank(float towardX, float strength = 520, float lift = -260) { if (g.stats["noKnock"]) return; bead.Knock((towardX < bead.cx ? -1 : 1) * strength, .22f); bead.m.vy = Min(bead.m.vy, lift); }
 
         // ---- telegraphs: where the hit will land, and when. Life is in the same seconds as a yield.
-        protected Fx.Warning Warn(float X, float Y, float W, float H, float life = .6f, Color? c = null) { var q = g.fx.Warn(new Box(X, Y, W, H), life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); return q; }
+        protected Fx.Warning Warn(float X, float Y, float W, float H, float life = .6f, Color? c = null) { var q = g.fx.Warn(new Box(X, Y, W, H), life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); Chalk(); return q; }
         protected Fx.Warning WarnFloor(float X, float W, float life = .6f, float H = 14, Color? c = null) => Warn(X, groundY - H, W, H, life, c);
-        protected Fx.LineWarning WarnLine(float x1, float y1, float x2, float y2, float W = 10, float life = .6f, Color? c = null) { var q = g.fx.WarnLine(x1, y1, x2, y2, W, life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); return q; }
-        protected Fx.CircleWarning WarnCircle(float X, float Y, float R, float life = .6f, Color? c = null) { var q = g.fx.WarnCircle(X, Y, R, life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); return q; }
+        protected Fx.LineWarning WarnLine(float x1, float y1, float x2, float y2, float W = 10, float life = .6f, Color? c = null) { var q = g.fx.WarnLine(x1, y1, x2, y2, W, life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); Chalk(); return q; }
+        protected Fx.CircleWarning WarnCircle(float X, float Y, float R, float life = .6f, Color? c = null) { var q = g.fx.WarnCircle(X, Y, R, life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); Chalk(); return q; }
+        float chalked = -9; void Chalk() { if (anim - chalked < .12f || !g.snd.Has("chalk")) return; chalked = anim; g.snd.Play("chalk", .8f); }
         protected void ClearWarnings() { foreach (var q in warnings) { if (q is Fx.Warning a) a.dead = true; else if (q is Fx.LineWarning l) l.dead = true; else if (q is Fx.CircleWarning c) c.dead = true; } warnings.Clear(); }
 
         // ---- getting about. Positions are top-left corners unless they say centre.

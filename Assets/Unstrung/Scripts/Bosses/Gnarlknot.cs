@@ -4,28 +4,30 @@ using UnityEngine;
 
 namespace Unstrung
 {
-    /// The Tangled Warden: the Fray's lost knitting, balled up around old needles and woken angry.
-    /// It fights like a knitter: stabbing, throwing and reeling needles, a rope arm with a knot for a fist.
+    /// The Tangled Warden: the Fray's lost knitting, got up on string legs, with a shawl that was never finished standing up behind it on its needles.
+    /// It fights like a knitter: a long needle in the thin hand, and a great arm that runs out as rope with a knot for a fist.
     [BossId("gnarlknot")]
     public class Gnarlknot : Boss
     {
         class Snag { public LineRenderer l; public float x, top, life, max; } readonly List<Snag> snags = new List<Snag>();
         // the pose eases toward these targets
         float crouch, rear, lean, jaw, shrug, open, heap = 1, tCrouch, tRear, tLean, tJaw, tShrug, tOpen, spin, needleAng = 2; Vector2 fist; Vector2? fistRel; bool fistLock, hanging, holding, moving; float ox;
-        readonly LineRenderer arm; readonly SpriteRenderer fistPic, pin;
+        readonly LineRenderer arm; readonly SpriteRenderer fistPic, pin, hand; float hold, trail, pinAng = -97; Vector2 pinAt;
 
-        public Gnarlknot(Game g, Marker m) : base(g, m, new BossCfg { id = "gnarlknot", music = "boss_gnarlknot", hp = 210, w = 130, h = 116, stagger = 52, staggerWindow = 2.6f, staggerTime = 1.9f, glints = 40, introTime = 2.1f, phases = new[] { .68f, .33f } })
+        public Gnarlknot(Game g, Marker m) : base(g, m, new BossCfg { id = "gnarlknot", music = "boss_gnarlknot", hp = 210, w = 96, h = 190, stagger = 52, staggerWindow = 2.6f, staggerTime = 1.9f, glints = 40, introTime = 2.1f, phases = new[] { .68f, .33f } })
         {
-            if (dead) return; ox = x; arm = Art.Thread(g.actors, .24f, Art.Actor + 3); arm.sharedMaterial = Art.TexMat("thread/gnarl"); arm.positionCount = 16; pin = Art.Put(g.actors, "boss/gnarlknot.pin", Art.Actor + 4); pin.enabled = false; fistPic = Art.Put(g.actors, "boss/gnarlknot.fist", Art.Actor + 5); fist = RestFist(); trigger = new Box(cx - 330, arena.y, 660, arena.h);
+            if (dead) return; ox = x; arm = Art.Thread(g.actors, .36f, Art.Actor + 3); arm.sharedMaterial = Art.TexMat("thread/gnarl"); arm.positionCount = 16; pin = Art.Put(g.actors, "boss/gnarlknot.pin", Art.Actor + 4); hand = Art.Put(g.actors, "boss/gnarlknot.hand", Art.Actor + 5); fistPic = Art.Put(g.actors, "boss/gnarlknot.fist", Art.Actor + 6); fist = RestFist(); trigger = new Box(cx - 330, arena.y, 660, arena.h);
         }
-        public override void Gone() { if (arm) Kit.Kill(arm.gameObject); if (fistPic) Kit.Kill(fistPic.gameObject); if (pin) Kit.Kill(pin.gameObject); foreach (var s in snags) Kit.Kill(s.l.gameObject); }
+        public override void Gone() { if (arm) Kit.Kill(arm.gameObject); if (fistPic) Kit.Kill(fistPic.gameObject); if (pin) Kit.Kill(pin.gameObject); if (hand) Kit.Kill(hand.gameObject); foreach (var s in snags) Kit.Kill(s.l.gameObject); }
 
         // ================================================================= body
         float GY => groundY; float By => y + h - 62; float L0 => arena.x; float L1 => arena.x + arena.w; Vector2 Loc(float X, float Y) => new Vector2(cx + X * facing, By + Y); float Clx(float X, float pad = 60) => Clamp(X, L0 + pad, L1 - pad); float F => speedMul / 60;
-        Vector2 RestFist() => heap > .5f ? new Vector2(cx + facing * 84, GY - 14) : hanging ? new Vector2(cx + facing * 54, By + 74 + Sin(age * 2) * 5) : new Vector2(cx + facing * (92 + (moving ? Cos(ox * .05f) * 14 : Sin(age * 1.6f) * 3)), GY - 17 - (moving ? Max(0, Sin(ox * .05f)) * 18 : 0));
+        Vector2 RestFist() => heap > .5f ? new Vector2(cx - facing * 62, GY - 16) : hanging ? new Vector2(cx - facing * 54, By + 74 + Sin(age * 2) * 5) : new Vector2(cx - facing * (74 + (moving ? Cos(ox * .03f) * 16 : Sin(age * 1.6f) * 2)), GY - 18 - (moving ? Max(0, Sin(ox * .03f)) * 14 : 0));
         Shot Hitbox(float X, float Y, float W, float H, float t) => Zone(X, Y, W, H, t); void Puff(float X, float Y, int n, float sp = 230) { fx.Dust(X, Y, n, look.dust, sp, -1.57f, 2.6f, .8f); fx.Fluff(X, Y, n, Palette.Cotton, sp * 1.1f, -1.57f, 2); }
-        public override IEnumerable<Box> HurtBoxes() { yield return new Box(cx - 60, By - 58, 120, 116); yield return new Box(fist.x - 22, fist.y - 22, 44, 44); }
-        public override IEnumerable<Box> HitBoxes() { if (!stunned && open < .4f) yield return new Box(cx - 46, By - 42, 92, 98); }
+        // the trunk and the head hurt to touch; the legs and arms are only string, and there is room to roll between them
+        IEnumerable<Box> Core() { foreach (var q in Limb("torso", .05f, .15f, -.12f, 2.1f, 27)) yield return q; yield return Lump("mask", 0, -.12f, 38, 52); yield return Lump("hood", .1f, .15f, 52, 40); }
+        protected override IEnumerable<Box> Shape() { foreach (var q in Core()) yield return q; foreach (var q in Limb("arm1", 0, 0, 1.15f, -1.2f, 12)) yield return q; foreach (var n in new[] { "thigh", "thighf" }) foreach (var q in Limb(n, 0, 0, n == "thigh" ? -.42f : -.64f, -1, 11)) yield return q; foreach (var n in new[] { "shin", "shinf" }) foreach (var q in Limb(n, 0, 0, n == "shin" ? .47f : .12f, -1.05f, 11)) yield return q; yield return new Box(fist.x - 24, fist.y - 22, 48, 44); }
+        public override IEnumerable<Box> HitBoxes() { if (!stunned && open < .4f && heap < .3f) foreach (var q in Core()) yield return new Box(q.x + 6, q.y + 6, q.w - 12, q.h - 12); foreach (var q in hits) yield return q; }
         public override void Hurt(float dmg, int dir, string src) { bool was = open > .4f; if (was && mode == "fight") fx.Fluff(cx, By, 8, Palette.Cotton, 330); base.Hurt(was ? dmg * 1.25f : dmg, dir, src); }
 
         protected override void IntroUpdate(float dt, float t)
@@ -59,8 +61,8 @@ namespace Unstrung
         // ================================================================= moves
         protected override IEnumerable<Attack> Attacks()
         {
-            float d = DistX(); bool above = bead.cy < y + 24 && d < 120;
-            yield return new Attack("thrust", Thrust, d < 340 ? 3.2f : .5f); yield return new Attack("slam", Slam, d > 130 && d < 470 ? 2.7f : .7f); yield return new Attack("toss", Toss, d > 250 ? 2.4f : 1); yield return new Attack("bristle", Bristle, above ? 7 : d < 110 ? 1.6f : 0);
+            float d = DistX(); bool above = bead.cy < y + 60 && d < 120;
+            yield return new Attack("thrust", Thrust, d < 340 ? 3.2f : .5f); yield return new Attack("slam", Slam, d > 130 && d < 470 ? 2.7f : .7f); yield return new Attack("toss", Toss, d > 250 ? 2.4f : 1); yield return new Attack("bristle", Bristle, above ? 7 : d < 90 ? 3.4f : 0);
             yield return new Attack("snare", Snare, phase > 1 ? 1.9f : 0); yield return new Attack("rain", Rain, phase > 2 ? 1.6f : 0); yield return new Attack("approach", Approach, d > 380 ? 1.7f : 0);
         }
         IEnumerator Approach() { FacePlayer(); for (float t = 0; t < .85f && DistX() > 220; t += 1 / 60f) { vx = facing * (210 + phase * 35); yield return null; } vx = 0; yield return .08f; if (DistX() < 370) Chain("thrust"); }
@@ -100,8 +102,8 @@ namespace Unstrung
         IEnumerator Toss()
         {
             FacePlayer(); if (DistX() < 220) { tCrouch = 1; yield return .2f; tCrouch = 0; yield return LeapTo(cx - facing * 200, 90, .42f); FacePlayer(); }
-            int n = phase > 1 ? 3 : 2; bool reel = phase > 1; tRear = .6f; tJaw = .4f; fistRel = new Vector2(-34, -126); holding = true; needleAng = 110; tele = .52f; Sfx("rustle"); var xs = new List<float>(); for (int i = 0; i < n; i++) xs.Add(Clx(bead.cx + (i - (n - 1) / 2f) * 165 + Rand(-15, 15), 10)); const float G = 1500, T = .74f; foreach (var X in xs) Warn(X - 14, GY - 74, 28, 74, .52f + T); yield return .52f;
-            Sfx("throw", 1.4f); tRear = 0; fistRel = new Vector2(60, -76); holding = false; var live = new List<Shot>(); foreach (var X in xs) { var p = Loc(20, -84); live.Add(Pin(p.x, p.y, (X - p.x) / T, (GY - 9 - p.y) / T - G * T / 2, G, reel ? 3.4f : 1.7f)); yield return .06f; } yield return T; tJaw = 0;
+            int n = phase > 1 ? 3 : 2; bool reel = phase > 1; tRear = .6f; tJaw = .4f; fistRel = new Vector2(-34, -132); tele = .52f; Sfx("rustle"); var xs = new List<float>(); for (int i = 0; i < n; i++) xs.Add(Clx(bead.cx + (i - (n - 1) / 2f) * 165 + Rand(-15, 15), 10)); const float G = 1500, T = .74f; foreach (var X in xs) Warn(X - 14, GY - 74, 28, 74, .52f + T); yield return .52f;
+            Sfx("throw", 1.4f); tRear = 0; fistRel = new Vector2(60, -76); tShrug = -.5f; var live = new List<Shot>(); foreach (var X in xs) { var p = Loc(20, -84); live.Add(Pin(p.x, p.y, (X - p.x) / T, (GY - 9 - p.y) / T - G * T / 2, G, reel ? 3.4f : 1.7f)); yield return .06f; } yield return T; tJaw = tShrug = 0;
             if (!reel) { tOpen = 1; fistRel = new Vector2(84, 50); yield return .95f; tOpen = 0; }
             else
             {   // still on their thread: it braces, then reels them all home along the floor
@@ -111,8 +113,8 @@ namespace Unstrung
             fistRel = null; yield return .2f;
         }
         IEnumerator Bristle()
-        {   // answers Bead sitting on its back
-            tShrug = 1; tCrouch = 1; tJaw = .5f; tele = .46f; Sfx("rustle", 1.3f, 1.3f); Warn(cx - 105, y - 100, 210, 140, .46f); yield return .46f; tShrug = -.7f; tCrouch = 0; Sfx("burst", 1.4f); Shake(7); Hitbox(cx - 100, y - 98, 200, 134, .14f); fx.Spark(cx, y + 10, 26, Palette.Steel, 900, -1.57f, 1.5f, .2f, .35f); if (phase > 1) foreach (int s in new[] { -1, 1 }) Fire(cx + s * 30, y + 6, s * 165, -620, new Opt { gravity = 1300, r = 10, color = "#8f7cc4", noScale = true }); yield return .3f; tShrug = tJaw = 0; tOpen = 1; yield return .45f; tOpen = 0; yield return .12f;
+        {   // too close, above or below: every needle in the shawl comes down at once
+            tShrug = 1; tCrouch = 1; tJaw = .5f; tele = .5f; Sfx("rustle", 1.3f, 1.3f); Warn(cx - 105, y - 60, 210, GY - y + 60, .5f); yield return .5f; tShrug = -.9f; tCrouch = 0; tRear = .4f; Sfx("burst", 1.4f); Shake(7); Hitbox(cx - 100, y - 56, 200, GY - y + 54, .14f); fx.Spark(cx, y + 60, 26, Palette.Steel, 900, -1.57f, 1.5f, .2f, .35f); for (int i = -3; i <= 3; i++) if (i != 0) { float X = cx + i * 30; fx.Spark(X, GY - 6, 2, Palette.Steel, 420, -1.57f, .5f); Puff(X, GY, 1, 160); } if (phase > 1) foreach (int s in new[] { -1, 1 }) Fire(cx + s * 30, y + 6, s * 165, -420, new Opt { gravity = 1300, r = 10, color = "#8f7cc4", noScale = true }); yield return .3f; tShrug = tJaw = tRear = 0; tOpen = 1; yield return .5f; tOpen = 0; yield return .12f;
         }
         IEnumerator Snare()
         {   // strands from the roof cut the room into lanes, and it follows up while you're boxed in
@@ -130,19 +132,39 @@ namespace Unstrung
         }
 
         // ================================================================= the puppet
-        readonly Vector3[] ap = new Vector3[16], th = new Vector3[12]; static readonly string[] Upper = { "n1", "n2", "n3", "n4", "ball", "shade", "tear", "heart.glow", "heart", "patch", "eyes.glow", "eye1", "eye2", "mouth" }; Vector2 fistShown;
-        void Shift(string n, Vector2 by) { var t = rig[n]; if (t) t.localPosition += (Vector3)by; }
+        // joints as painted (art-40-gnarlknot.js), units from the middle of the floor, facing left
+        static readonly Vector2 Hip = new Vector2(.22f, 2.2f), Neck = new Vector2(-.75f, 4.25f), Sh = new Vector2(.45f, 4), El = new Vector2(1.6f, 2.8f), ShF = new Vector2(-.6f, 3.95f), ElF = new Vector2(-1.4f, 3), HaF = new Vector2(-2.2f, 3.28f), HipN = new Vector2(.4f, 2.2f), KnN = new Vector2(-.02f, 1.18f), AnN = new Vector2(.45f, .16f), HipF = new Vector2(.02f, 2.2f), KnF = new Vector2(-.62f, 1.22f), AnF = new Vector2(-.5f, .16f);
+        static readonly string[] Head = { "hood", "maw", "mask", "eyesglow", "eyes" }, Trunk = { "torso", "heartglow", "heart", "mantle" };
+        readonly Vector3[] ap = new Vector3[16], th = new Vector3[12]; Vector2 fistShown;
+        static Vector2 Rot(Vector2 v, float deg) { float a = deg * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a); return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c); }
+        static float Deg(Vector2 v) => Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
+        /// The middle joint of a limb from a to b. side: which way it bends.
+        static Vector2 Bend(Vector2 a, Vector2 b, float l1, float l2, float side) { var d = b - a; float L = Mathf.Clamp(d.magnitude, .01f, (l1 + l2) * .998f); if (d.magnitude >= l1 + l2) return a + d.normalized * l1; float x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Mathf.Sqrt(Max(0, l1 * l1 - x * x)); var u = d.normalized; return a + u * x + new Vector2(-u.y, u.x) * h * side; }
+        void Set(string n, Vector2 at, float deg) { var t = rig[n]; if (!t) return; t.localPosition = at; t.localRotation = Quaternion.Euler(0, 0, deg); }
+        void Bone(string n, Vector2 a0, Vector2 b0, Vector2 a, Vector2 b) => Set(n, a, Deg(b - a) - Deg(b0 - a0));
+        void Leg(string up, string low, Vector2 h0, Vector2 k0, Vector2 a0, Vector2 h, Vector2 a) { var k = Bend(h, a, (k0 - h0).magnitude, (a0 - k0).magnitude, -1); Bone(up, h0, k0, h, k); Bone(low, k0, a0, k, a); }
         protected override void Draw(float dt)
         {
-            if (rig == null) return; if (mode == "dormant") rig.shut = true; float br = Sin(age * 2.2f) * .02f * (1 - heap), drop = heap * .7f + crouch * .3f - rear * .26f - (hanging ? .2f : 0); foreach (var n in Upper) Shift(n, new Vector2(-lean * .16f, -drop));
-            float sqx = 1 + br + heap * .14f + crouch * .06f, sqy = 1 - br - heap * .26f - crouch * .1f + rear * .07f + shrug * .05f; foreach (var n in new[] { "ball", "shade" }) { var t = rig[n]; t.localScale = new Vector3(sqx, sqy, 1); } rig["ball"].localRotation = Quaternion.Euler(0, 0, spin * .5f * (facing < 0 ? 1 : -1));
-            foreach (var n in new[] { "patch", "eyes.glow", "eye1", "eye2", "mouth" }) { Shift(n, new Vector2(-lean * .08f - rear * .05f, rear * .1f - heap * .06f)); } rig["patch"].localRotation = Quaternion.Euler(0, 0, lean * 5 + (torn > 1 ? -6 : 0) - rear * 4); var mo = rig["mouth"]; mo.localScale = new Vector3(.92f * (1 - jaw * .08f), .92f * (.24f + jaw * .95f), 1);
-            for (int i = 1; i <= 4; i++) { var t = rig["n" + i]; t.localPosition += t.localRotation * Vector3.up * (shrug * .32f - heap * .3f); t.localRotation *= Quaternion.Euler(0, 0, Sin(age * 3 + i) * 1.5f + (tele > 0 ? Sin(age * 40 + i) * 2 : 0)); }
-            float lit = mode == "dormant" ? 0 : (1 - heap) * (open > .5f ? .3f : tele > 0 ? 1 : .55f); rig.Sprite("eyes.glow").color = Color.white.A(lit); if (torn > 0) { var e = rig["eye2"]; e.localPosition += new Vector3(-.06f, -.5f + Sin(age * 2) * .04f); e.localRotation = Quaternion.Euler(0, 0, 40 + Sin(age * 2.4f) * 14); } foreach (var n in new[] { "tear", "heart", "heart.glow" }) rig.Sprite(n).enabled = torn > 1 || mode == "dying";
-            // the arm
-            var w0 = body.TransformPoint(new Vector3(-.95f - lean * .16f, 1.55f - drop + rear * .35f, 0)); fistShown = dt > 0 ? Vector2.Lerp(fistShown == default ? fist : fistShown, fist, U.Damp(45, dt)) : fist; Vector3 fw = U.W(fistShown.x, fistShown.y), mid = (w0 + fw) / 2; float L = (fw - w0).magnitude; mid += new Vector3(facing * .5f, Max(0, 3.4f - L) * .3f, 0); for (int i = 0; i < 16; i++) { float t = i / 15f; ap[i] = Vector3.Lerp(Vector3.Lerp(w0, mid, t), Vector3.Lerp(mid, fw, t), t); } arm.SetPositions(ap);
-            fistPic.transform.position = fw; fistPic.transform.rotation = Quaternion.Euler(0, 0, fistShown.x * -2.2f); fistPic.transform.localScale = Vector3.one * .92f; fistPic.sharedMaterial = flashT > 0 ? Art.Flash : Art.Lit; pin.enabled = holding; if (holding) { pin.transform.position = fw; pin.transform.localScale = new Vector3(facing < 0 ? 1 : -1, 1, 1); pin.transform.rotation = Quaternion.Euler(0, 0, facing < 0 ? -needleAng : needleAng); }
+            if (rig == null) return; foreach (var n in new[] { "arm2", "fist", "pin", "hand" }) rig.Sprite(n).enabled = false;
+            float br = Sin(age * 2) * (1 - heap), bend = lean * 17 + crouch * 10 - rear * 16 + open * 13 + heap * 34 + br * 1.1f + (mode == "dying" ? Sin(age * 30) * 2 : 0); trail = Lerp(trail, Mathf.Clamp(vx * facing * .06f, -26, 26), U.Damp(5, dt));
+            var hip = new Vector2(Hip.x - lean * .34f + rear * .1f + heap * .2f, Hip.y - heap * 1.3f - crouch * .62f - open * .22f + rear * .04f + br * .02f); if (moving) hip.y += Mathf.Abs(Sin(ox * .03f)) * .07f; Vector2 T(Vector2 p) => hip + Rot(p - Hip, bend);
+            Vector2 At(string n) => rest.TryGetValue(n, out var q) ? q : rest[n] = rig[n].localPosition;
+            foreach (var n in Trunk) Set(n, T(At(n)), bend + (n == "mantle" ? -shrug * 4 : 0)); Set("train", T(At("train")), bend * .35f + trail + Sin(age * 1.3f) * 2); { var t = rig["crown"]; float k = shrug * .16f - heap * .22f; Set("crown", T(At("crown")), bend * .8f - heap * 40 + shrug * 5 - trail * .3f + br * 1.2f + (tele > 0 ? Sin(age * 46) * 1.1f : 0)); t.localScale = new Vector3(1 + k * 1.3f, 1 + k, 1); }
+            // the head keeps its eyes on Bead whatever the back is doing
+            float nod = bend * .3f - rear * 8 + open * 16 + heap * 26 - lean * 4 + Sin(age * 1.4f) * 1.5f * (1 - heap); var nk = T(Neck); foreach (var n in Head) { var q = At(n); Set(n, nk + Rot(q - Neck, nod), nod + (n is "mask" or "eyes" or "eyesglow" ? -jaw * 5 + (torn > 0 ? 7 : 0) : 0)); }
+            rig["maw"].localPosition += (Vector3)Rot(new Vector2(.02f, -jaw * .2f), nod); rig["maw"].localScale = new Vector3(1 + jaw * .12f, .72f + jaw * .62f, 1); float lit = mode == "dormant" ? 0 : (1 - heap) * (open > .5f ? .3f : tele > 0 ? 1 : .55f); rig.Sprite("eyesglow").color = Color.white.A(lit); rig.Sprite("eyes").color = Color.white.A(Mathf.Clamp01(lit * 3)); foreach (var n in new[] { "heart", "heartglow" }) rig.Sprite(n).enabled = torn > 0 || mode == "dying";
+            // legs
+            Vector2 Step_(Vector2 a, float ph) { if (hanging) return T(new Vector2(a.x, a.y + .12f)) + new Vector2(Sin(age * 2.4f + ph) * .12f, 0); float w = ox * .03f * -facing + ph, go = moving ? 1 : 0; return a + new Vector2(Cos(w) * .42f * go - lean * (ph > 1 ? .5f : -.1f) - open * (ph > 1 ? .12f : -.2f) - heap * (ph > 1 ? .5f : -.1f), Max(0, Sin(w)) * .3f * go); }
+            Leg("thigh", "shin", HipN, KnN, AnN, T(HipN), Step_(AnN, 0)); Leg("thighf", "shinf", HipF, KnF, AnF, T(HipF), Step_(AnF, PI));
+            // the great arm: a real one as far as the elbow, and rope from there on
+            fistShown = dt > 0 ? Vector2.Lerp(fistShown == default ? fist : fistShown, fist, U.Damp(45, dt)) : fist; Vector3 fw = U.W(fistShown.x, fistShown.y); Vector2 sh = T(Sh), f = body.InverseTransformPoint(fw), el = Bend(sh, f, (El - Sh).magnitude, 2.3f, f.x > sh.x - .4f || f.y > sh.y + .4f ? 1 : -1); elb = dt > 0 && elb != default ? Vector2.Lerp(elb, el, U.Damp(26, dt)) : el; elb = sh + (elb - sh).normalized * (El - Sh).magnitude; Bone("arm1", Sh, El, sh, elb);
+            Vector3 w0 = body.TransformPoint(elb), mid = (w0 + fw) / 2; float L = (fw - w0).magnitude; mid += new Vector3(0, -Max(0, 2.3f - L) * .35f + Mathf.Clamp(L - 4, 0, 5) * .12f, 0); for (int i = 0; i < 16; i++) { float t = i / 15f; ap[i] = Vector3.Lerp(Vector3.Lerp(w0, mid, t), Vector3.Lerp(mid, fw, t), t); } arm.SetPositions(ap); var dir = ap[15] - ap[12];
+            float fa = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg; fistPic.transform.position = fw; fistPic.transform.localScale = new Vector3(facing < 0 ? 1 : -1, 1, 1); fistPic.transform.rotation = Quaternion.Euler(0, 0, facing < 0 ? fa + 73 : fa + 107); var skin = flashT > 0 ? Art.Flash : Art.Lit; fistPic.sharedMaterial = pin.sharedMaterial = hand.sharedMaterial = skin;
+            // the needle: planted like a staff, or swung in both hands
+            hold = Mathf.MoveTowards(hold, holding ? 1 : 0, dt * (holding ? 9 : 4)); pinAng = holding && hold > .9f ? Mathf.LerpAngle(pinAng, needleAng, U.Damp(30, dt)) : Mathf.LerpAngle(-97 - lean * 6 + heap * 60, needleAng, hold); var grip = new Vector2(HaF.x - lean * .25f + rear * .2f + heap * .5f, HaF.y - crouch * .5f - open * .35f - heap * 2.4f + (hanging ? .3f : 0) + br * .02f); var gw = body.TransformPoint(Vector2.Lerp(grip, f, hold)); pin.transform.position = gw; pin.transform.localScale = new Vector3(facing < 0 ? 1 : -1, 1, 1); pin.transform.rotation = Quaternion.Euler(0, 0, facing < 0 ? -pinAng : pinAng);
+            var along = Rot(new Vector2(-1, 0), -pinAng); var ha = Vector2.Lerp(grip, f + along * 1.15f, hold); var sf = T(ShF); float reach = (ElF - ShF).magnitude + (HaF - ElF).magnitude; if ((ha - sf).magnitude > reach) ha = sf + (ha - sf).normalized * reach; var ef = Bend(sf, ha, (ElF - ShF).magnitude, (HaF - ElF).magnitude, 1); Bone("armf1", ShF, ElF, sf, ef); Bone("armf2", ElF, HaF, ef, ha); hand.transform.position = body.TransformPoint(ha); hand.transform.localScale = pin.transform.localScale; hand.transform.rotation = Quaternion.Euler(0, 0, (facing < 0 ? -1 : 1) * (pinAng + 97));
             foreach (var s in snags) { float k = Mathf.Clamp01((s.max - s.life) * 9), y1 = Lerp(s.top, GY, k); for (int i = 0; i < 12; i++) { float t = i / 11f; th[i] = U.W(s.x + Sin(t * 9 + age * 30) * 5 * Sin(t * 3.14f) * (1 - k * .8f), Lerp(s.top - 20, y1, t)); } s.l.SetPositions(th); s.l.startColor = s.l.endColor = Color.white.A(Mathf.Clamp01(s.life * 5)); }
         }
+        readonly Dictionary<string, Vector2> rest = new Dictionary<string, Vector2>(); Vector2 elb;
     }
 }
