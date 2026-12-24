@@ -89,7 +89,7 @@ namespace Unstrung
             stunned = true; Sfx("bossHit", 1.4f); Sfx("slam", 1, .7f); g.SlowMo(.3f, .35f); Shake(8, .4f); Steam(cfg.staggerTime); slumpTo = 1.05f; coreTo = 1; jawTo = .8f; tiltTo = 5; foreach (var f in feet) { f.home = f.rest = true; } fx.Spark(HeadPos.x, HeadPos.y, 20, Hot, 420); yield return cfg.staggerTime; stunned = false; slumpTo = coreTo = jawTo = tiltTo = 0; foreach (var f in feet) f.rest = false; count = 0; Sfx("charge"); yield return .6f;
         }
         protected override void OnDeath() { OnInterrupt(); slumpTo = coreTo = jawTo = 1; tiltTo = -7; foreach (var f in feet) f.rest = true; Steam(3); g.cam.focus = new Vector2(mx, G - 170); g.cam.focusZoom = .92f; }
-        protected override void OnFinish() { g.cam.focus = null; foreach (var f in feet) foreach (var r in f.All) if (r) fx.Scrap(r, f.side * .8f); g.hud.Banner("The last stitch is dropped", "It only wanted something to sew."); }
+        protected override void OnFinish() { g.cam.focus = null; foreach (var f in feet) foreach (var r in f.All) if (r) fx.Scrap(r, f.side * .8f); g.hud.Banner("The last stitch is dropped", "The pedal goes round twice more on its own, then stops."); }
 
         // ================================================================= every step
         public override void Step(float dt) { dt60 = dt; base.Step(dt); if (!dead) Animate(dt); }

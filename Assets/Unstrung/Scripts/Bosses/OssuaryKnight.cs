@@ -57,7 +57,7 @@ namespace Unstrung
         protected override IEnumerator Staggered() { guard = false; open = true; Take(Reel, true); quick = 20; strikeT = 0; fx.Fluff(cx, y + 20, 8, Wax, 260); yield return base.Staggered(); }
         protected override void OnRecover() { open = false; Take(Rest); Raised(); }
         protected override void OnDeath() { parryOn = guard = false; fireK = 0; Take(Kneel); quick = 5; g.cam.focus = new Vector2(cx, groundY - 90); g.cam.focusZoom = .72f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The watch is relieved", "He kept the door. Nobody had told him it was over."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The watch is relieved", "He leans his sword on the wall, like anyone at the end of a shift."); }
         protected override void OnPhase(int n) { speedMul *= 1.05f; Interrupt(n == 2 ? Kindle() : Unbound()); }
         protected override void Think(float dt)
         {

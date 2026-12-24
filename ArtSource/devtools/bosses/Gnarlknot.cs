@@ -47,7 +47,7 @@ namespace Unstrung
             torn = n - 1; if (!bead.m.grounded || DistX() < 150) bead.Knock(DirTo() * 420, .15f); yield return .7f; tRear = tJaw = 0; fistRel = null; hittable = true; yield return .25f; Chain(n == 3 ? "rain" : "snare");
         }
         int torn;
-        protected override void OnDeath() { OnInterrupt(); tCrouch = tOpen = tJaw = 1; fistRel = new Vector2(70, 60); g.cam.focus = new Vector2(cx, By); g.cam.focusZoom = .72f; } protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Warden unravels", "Its thread was only ever trying to hold on."); }
+        protected override void OnDeath() { OnInterrupt(); tCrouch = tOpen = tJaw = 1; fistRel = new Vector2(70, 60); g.cam.focus = new Vector2(cx, By); g.cam.focusZoom = .72f; } protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Warden unravels", "There's the end of your string. It's a bit chewed."); }
 
         protected override void Think(float dt)
         {

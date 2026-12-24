@@ -14,6 +14,9 @@ namespace Unstrung
         static readonly Dictionary<string, float> gain = new Dictionary<string, float> {
             {"swing",.34f},{"hit",.62f},{"land",.34f},{"jump",.22f},{"dash",.42f},{"hurt",.7f},{"glint",.24f},{"clink",.42f},{"rustle",.4f},{"blip",.16f},{"talk",.14f},{"tick",.2f},{"slam",.85f},{"bossRoar",.9f},{"bossDie",.95f},{"enemyDie",.6f},{"mend",.6f},{"potBreak",.55f},{"parry",.55f},{"thrust",.6f},{"whip",.6f},{"screech",.5f},{"menuOpen",.3f},{"menuClose",.3f},{"confirm",.4f},{"charge",.4f},{"mendStart",.3f} };
 
+        // these ring in the key of the music (D, A, E), so they are never bent out of tune
+        static readonly HashSet<string> tuned = new HashSet<string> { "glint", "itemGet", "abilityGet", "mend", "beadling", "secret", "rest", "unlock" };
+
         public Sound(Transform parent)
         {
             var t = Kit.Node("sound", parent); for (int i = 0; i < pool.Length; i++) { pool[i] = t.gameObject.AddComponent<AudioSource>(); pool[i].playOnAwake = false; }
@@ -25,7 +28,7 @@ namespace Unstrung
         {
             if (last.TryGetValue(name, out var t0) && Time.unscaledTime - t0 < .03f) return; last[name] = Time.unscaledTime;
             var set = Takes(name); if (set.Count == 0) { Debug.LogWarning("no sfx " + name); return; } int n = set.Count == 1 ? 0 : Random.Range(0, set.Count); if (set.Count > 1 && took.TryGetValue(name, out int was) && was == n) n = (n + 1) % set.Count; took[name] = n; var c = set[n];
-            var s = pool[at++ % pool.Length]; s.pitch = pitch * U.Rand(1 - vary, 1 + vary); s.volume = SfxVol * vol * (gain.TryGetValue(name, out var g) ? g : .5f); s.clip = c; s.Play();
+            var s = pool[at++ % pool.Length]; if (tuned.Contains(name)) vary = 0; s.pitch = pitch * U.Rand(1 - vary, 1 + vary); s.volume = SfxVol * vol * (gain.TryGetValue(name, out var g) ? g : name.StartsWith("roar_") ? .9f : name.StartsWith("hit_") ? .62f : .5f); s.clip = c; s.Play();
         }
         readonly Dictionary<string, List<AudioClip>> takes = new Dictionary<string, List<AudioClip>>(); readonly Dictionary<string, int> took = new Dictionary<string, int>();
         /// name, name_2, name_3 ...: several recordings of the same thing, never the same one twice running.

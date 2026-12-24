@@ -70,7 +70,7 @@ namespace Unstrung
             noStagger = true; hittable = false; FacePlayer(); Pose(-.5f, -.5f, 1, 0, 1); tele = 1; yield return .45f; torn = true; Sfx("howl", 1.4f); Sfx("bossRoar", 1.3f, .75f); Shake(14, 1.5f); g.hud.Flash(new Color(.94f, .98f, 1, .8f), 1); g.SlowMo(.3f, .4f); g.cam.Punch(1); fx.Bits(cx, y + 40, 40, Palette.Plum, 480, -1.57f, TAU, .32f, 1.2f); Chips(cx, y + 50, 30, 460); grow.t = 1; blizzard = true; blizT = 1.5f; speedMul *= 1.08f; yield return .9f; Stand(); noStagger = false; hittable = true; yield return .3f;
         }
         bool torn; protected override void OnDeath() { OnInterrupt(); blizzard = false; foreach (var i in ices) i.dead = true; foreach (var i in icicles) i.t = -9; Pose(-.6f, -.4f, .7f, 0, 1); g.cam.focus = new Vector2(cx, groundY - 190); g.cam.focusZoom = .85f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The long winter lets go", "The bead is warm. It had been warm all along."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The long winter lets go", "Somewhere up the mountain, the ice starts to drip."); }
 
         public override void Step(float dt)
         {

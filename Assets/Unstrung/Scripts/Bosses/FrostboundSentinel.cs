@@ -59,7 +59,7 @@ namespace Unstrung
             base.Hurt(dmg, dir, src);
         }
         protected override void OnPhase(int n) { if (n == 2 && armored) breakDue = true; if (n == 3) warmDue = true; }
-        protected override void OnDeath() { OnInterrupt(); breakDue = warmDue = false; foreach (var q in glyphs) q.te = -1; if (armored) { armored = false; Drop(); } g.cam.focus = new Vector2(cx, groundY - 130); g.cam.focusZoom = .8f; } protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The watch is over", "The hearth was never meant to be kept. It was meant to be shared."); }
+        protected override void OnDeath() { OnInterrupt(); breakDue = warmDue = false; foreach (var q in glyphs) q.te = -1; if (armored) { armored = false; Drop(); } g.cam.focus = new Vector2(cx, groundY - 130); g.cam.focusZoom = .8f; } protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The watch is over", "The hearth it was guarding is still warm. Sit down a minute."); }
 
         IEnumerator Shatter()
         {   // the shell bursts, and the shield with it. Everything it was keeping is suddenly in the open

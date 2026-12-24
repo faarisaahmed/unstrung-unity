@@ -70,7 +70,7 @@ namespace Unstrung
         }
         protected override void OnInterrupt() { lash = null; under = open = noArms = false; lean = stretch = 0; size = 1; floodH = seep = bub = 0; melt = Min(melt, .6f); armF = armB = 0; spoutT = tele = 0; noStagger = false; hittable = harmful = mode == "fight"; for (int i = limbs.Count - 1; i >= 0; i--) if (limbs[i].t < limbs[i].tele) { Drop(limbs[i]); limbs.RemoveAt(i); } for (int i = drips.Count - 1; i >= 0; i--) { Kit.Kill(drips[i].r.gameObject); drips.RemoveAt(i); } }
         protected override void OnDeath() { OnInterrupt(); Wipe(); hittable = harmful = false; Splat(cx, GY - 120, 24, 520); g.cam.focus = new Vector2(cx, GY - 120); g.cam.focusZoom = .85f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The ink runs clear", "Every word it drowned floats up, one after another."); Splat(cx, GY - 40, 30, 560); fx.Bits(cx, GY - 60, 24, Palette.Bone, 420); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The ink runs clear", "Whole sentences float to the top and drift off."); Splat(cx, GY - 40, 30, 560); fx.Bits(cx, GY - 60, 24, Palette.Bone, 420); }
         protected override IEnumerator Staggered()
         {   // splashed apart: the mask bobs loose on the pool
             stunned = true; Sfx("splash", 1.3f); Sfx("bossHit"); g.SlowMo(.3f, .25f); Shake(7, .3f); Splat(cx, GY - 60, 20, 420); fx.Bits(maskAt.x, maskAt.y, 6, Palette.Bone, 320); yield return During(.25f, k => melt = k * .72f); melt = .72f; yield return cfg.staggerTime; stunned = false; yield return During(.3f, k => melt = .72f * (1 - k)); melt = 0; yield return .2f;

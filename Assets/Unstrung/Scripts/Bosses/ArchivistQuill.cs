@@ -62,7 +62,7 @@ namespace Unstrung
             nib = null; fold = 1; noStagger = false; tele = 0; hoverT = 14; if (streak) streak.gameObject.SetActive(false); Rest(); foreach (var s in strokes) if (!s.deco && s.t < s.tele) { s.deco = true; s.t = s.tele + 9; } foreach (var n in notes) n.t = 99; for (int i = glyphs.Count - 1; i >= 0; i--) if (glyphs[i].s == null) { Kit.Kill(glyphs[i].r.gameObject); glyphs.RemoveAt(i); }
         }
         protected override void OnDeath() { OnInterrupt(); Wipe(); inkTarget = 0; q.slump = q.open = 1; q.bow = -.4f; q.lid = 0; q.lean = -.12f; To(40, 60, .5f); hoverT = 0; g.cam.focus = new Vector2(cx, GY - 130); g.cam.focusZoom = .85f; Scatter(cx, GY - 160, 34, 620); }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The last page is blank", "He had written every ending. This was not one of them."); Scatter(cx, GY - 120, 26, 420); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The last page is blank", "He turns it over, just to check."); Scatter(cx, GY - 120, 26, 420); }
         protected override IEnumerator Staggered()
         {   // out of the air, spectacles askew
             stunned = true; Sfx("bossHit", 1.4f); g.SlowMo(.3f, .3f); Shake(7); hoverT = 0; q.slump = q.open = 1; q.bow = .5f; q.lid = .6f; q.lean = .1f; q.wings = phase > 1 ? .45f : 0; To(76, 62, .5f); Scatter(cx, Foot - 170, 16, 460); fx.Bits(cx, Foot - 190, 14, Palette.Gold, 380); yield return cfg.staggerTime; stunned = false; hoverT = 14; Rest(); yield return .3f;

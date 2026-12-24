@@ -89,7 +89,7 @@ namespace Unstrung
             noStagger = true; FacePlayer(); Roar(); tele = 1; Bark("MY HOARD!!", 24); Sfx("bossRoar", 1.4f, .85f); Shake(12, 1.1f); g.cam.Punch(1); shakeT = 1; if (DistX() < 170) bead.Knock(DirTo() * 420, .15f); yield return .5f; Sfx("explode", 1.1f); g.SlowMo(.3f, .5f); Spill(Fwd(-20), GY - 170, 80, 700); fx.Ring(Fwd(-10), GY - 100, 30, 320, .8f, Rose); g.hud.Flash(Gold.A(.35f), .3f); yield return .8f; Rest(); noStagger = false; yield return .2f;
         }
         protected override void OnDeath() { Rest(); Roar(); Bury(); hidden = false; q.sink = 0; beamT = 0; shakeT = 2.2f; Bark("mine… mine…", 18); foreach (var m in marks) m.t = m.life; g.cam.focus = new Vector2(cx, By - 90); g.cam.focusZoom = .8f; }
-        protected override void OnFinish() { g.cam.focus = null; Spill(cx, GY - 60, 90, 760); g.hud.Banner("The hoard is spent", "It rolls away in every direction, glad to be going."); }
+        protected override void OnFinish() { g.cam.focus = null; Spill(cx, GY - 60, 90, 760); g.hud.Banner("The hoard is spent", "It rolls off in every direction. You'll be finding bits of it for weeks."); }
         protected override void Think(float dt)
         {
             foreach (var m in minions) if (!m.dead && m.age > 16) m.Die(); if (hidden) return; if (Roll(.08f)) fx.Spark(Fwd(Rand(-90, 40)), By - 95 - Rand(0, Pile), 1, Pale, 14, -1.57f, 1, .14f, .6f); if (phase > 2 && Roll(.14f)) fx.Spark(Fwd(-9 + Rand(-14, 14)), By - 104, 1, Rose, 80, -1.57f, .8f, .13f, .8f); if (shakeT > 0 && Roll(.4f)) Spill(Fwd(Rand(-90, 40)), By - 100 - Rand(0, Pile), 2, 260); if (prowling && Roll(.2f)) fx.Dust(Fwd(Rand(-60, 60)), GY, 1, look.dust, 140);

@@ -57,7 +57,7 @@ namespace Unstrung
             if (rooted) yield return Uproot(); noStagger = true; tRear = tJaw = tFlare = tShiver = 1; tele = 1; Sfx("bossRoar", 1.5f, .85f); Shake(9, 1); yield return .5f; frenzy = true; Tear(); var q = Head(); g.SlowMo(.3f, .45f); g.cam.Punch(1); Sfx("slash", 1.4f, .8f); Sfx("phase", 1.2f); fx.Bits(q.x, q.y, 50, Wine, 620, -1.57f, TAU, .4f, 1.3f); fx.Fluff(q.x, q.y, 16, Palette.Bone, 420); fx.Ring(q.x, q.y, 30, 320, .7f, Palette.Candle); yield return .6f; tRear = tJaw = tFlare = tShiver = 0; noStagger = false; yield return .2f;
         }
         protected override void OnDeath() { OnInterrupt(); foreach (var v in vines) v.dead = true; foreach (var s in spikes) s.dead = true; Sweep(); Retract(6); tJaw = tRear = tFlare = tShiver = tLure = 1; tDroop = 0; g.cam.focus = new Vector2(cx, By - 215); g.cam.focusZoom = .96f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Bloom goes hungry", "All that glass, and never once a sun."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Bloom goes hungry", "Something small climbs out of its throat, looks around, and leaves."); }
 
         protected override void Think(float dt)
         {

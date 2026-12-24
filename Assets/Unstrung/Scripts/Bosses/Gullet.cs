@@ -110,7 +110,7 @@ namespace Unstrung
         {   // rears, thrashes, and falls across the surface; the ink thins out
             float k = dieT, tx = dieAt.x + Sin(k * 9) * 34 * Max(0, 1 - k / 1.6f), ty = k < .9f ? W - 240 : W - 240 + Min(1, (k - .9f) / .9f) * 225; hx = Ap(hx, tx, 5); hy = Ap(hy, ty, 5); aim = k < .9f ? -PI / 2 + (.35f + .35f * Sin(k * 13)) * flip : flip > 0 ? .12f : PI - .12f; if (k > 1.2f) { jawTo = .5f; dazed = true; } Unink(6); Animate(dt);
         }
-        protected override void OnFinish() { Unseal(); Unink(99999); g.cam.focus = null; for (int i = 0; i < N; i += 2) { fx.Bits(seg[i].x, seg[i].y, 4, Css(i % 4 == 0 ? "#5d3a6e" : "#ecd9bd"), 300); fx.Fluff(seg[i].x, seg[i].y, 2, Palette.Cotton, 200); } g.hud.Banner("The leviathan comes undone", "Its light goes out last."); }
+        protected override void OnFinish() { Unseal(); Unink(99999); g.cam.focus = null; for (int i = 0; i < N; i += 2) { fx.Bits(seg[i].x, seg[i].y, 4, Css(i % 4 == 0 ? "#5d3a6e" : "#ecd9bd"), 300); fx.Fluff(seg[i].x, seg[i].y, 2, Palette.Cotton, 200); } g.hud.Banner("The leviathan comes undone", "Its lamp goes on swinging for a while."); }
         public override void Gone() { Unseal(); Unink(99999); if (g.cam.focus != null && mode == "dying") g.cam.focus = null; foreach (var o in made) if (o) Kit.Kill(o); foreach (var s in slicks) if (s.r) Kit.Kill(s.r.gameObject); foreach (var p in pics) if (p.r) Kit.Kill(p.r.gameObject); foreach (var m in mats) if (m) Kit.Kill(m); foreach (var m in meshes) if (m) Kit.Kill(m); }
 
         protected override IEnumerator Staggered()

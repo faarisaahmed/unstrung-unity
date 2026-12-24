@@ -204,7 +204,7 @@ namespace Unstrung
             stunned = true; drift = false; Sfx("bossHit", 1.3f); Sfx("screech", 1, .7f); Shake(7, .3f); g.SlowMo(.4f, .3f); fx.Bits(cx, cy, 18, Slate, 380); fx.Fluff(cx, cy, 10, Pale, 300); float y0 = cy; fold = .3f; yield return During(.4f, k => At(cx, Lerp(y0, groundY - Sit, k * k))); fold = 0; ground = 1; fx.Dust(cx, groundY, 12, look.dust, 260); Sfx("slam", .8f); yield return cfg.staggerTime; stunned = false; yield return Rise(); yield return .2f;
         }
         protected override void OnDeath() { OnInterrupt(); timers.Clear(); foreach (var t in twists) t.t = Mathf.Max(t.t, t.tele + t.dur); foreach (var q in bolts) q.t = 99; open = ground = beak = 1; fallV = 0; g.cam.focus = new Vector2(cx, groundY - 90); g.cam.focusZoom = .82f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The wind lies down", "In the tower that nobody can find, someone puts out the lamp and sleeps."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The wind lies down", "All the bunting in town hangs straight for the first time in years."); }
 
         // ================================================================= the puppet
         readonly Vector3[] tw = new Vector3[300], sp = new Vector3[46], bo = new Vector3[16]; float s_, f_, b_k, g_, o_, l_, r_, d_, bt, wk, vane, creak, hd; static readonly Dictionary<string, Material> bright = new Dictionary<string, Material>();

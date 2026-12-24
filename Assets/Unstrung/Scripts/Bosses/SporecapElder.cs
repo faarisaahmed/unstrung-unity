@@ -64,7 +64,7 @@ namespace Unstrung
         protected override void OnInterrupt() { under = noStagger = false; sink = 0; ringT = -1; marks.Clear(); tele = 0; Rest(); }
         protected override void OnPhase(int n) { speedMul *= 1.06f; Interrupt(Stir(n)); Chain(n >= 3 ? "requiem" : "lullaby"); }
         protected override void OnDeath() { OnInterrupt(); foreach (var s in songs) Drop(s); songs.Clear(); foreach (var e in g.ents) if (e is Bloom b) b.life = Min(b.life, .3f); q.eye = q.mouth = q.rise = q.arm = q.lift = 1; q.staff = -.2f; g.cam.focus = new Vector2(cx, GY - 150); g.cam.focusZoom = .8f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Elder sleeps on", "The moon he was dreaming of stays up a little longer."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Elder sleeps on", "He rolls over, mutters something about rain, and starts to snore."); }
         protected override IEnumerator Staggered()
         {   // enough of a knock and he nods off on his feet
             stunned = true; Sfx("bossHit", 1.4f); g.SlowMo(.3f, .3f); Shake(7); q.droop = q.open = 1; q.crouch = .3f; q.eye = 0; q.mouth = .3f; q.staff = .75f; fx.Fluff(TopW.x, TopW.y + 50, 20, look.mote, 340); fx.Bits(cx, GY - 150, 12, Palette.Plum, 380); yield return cfg.staggerTime; stunned = false; Rest(); yield return .3f;

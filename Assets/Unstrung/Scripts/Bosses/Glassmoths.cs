@@ -55,7 +55,7 @@ namespace Unstrung
         /// Panes fall out of the lead as they are beaten.
         void Dress(Moth m) { foreach (var (r, k) in new[] { (m.a, "L."), (m.b, "D.") }) foreach (Transform t in r.root) { if (!t.name.StartsWith(B_ + k)) continue; string n = t.name.Substring((B_ + k).Length); string to = n == "fore" ? crack > 1 ? "foreC" : "foreB" : n == "hind" && crack > 1 ? "hindC" : n == "head" ? crack > 1 ? "headC" : "headB" : null; if (to != null) t.GetComponent<SpriteRenderer>().sprite = Art.Get(B_ + k + to); } }
         protected override void OnDeath() { foreach (var b in beams) b.dead = true; OnInterrupt(); int left = moths[0].x <= moths[1].x ? 0 : 1; foreach (var m in moths) { m.locked = true; m.open = 1; m.vy = -140; m.vx = (m.idx == left ? -1 : 1) * Lerp(230, 40, Mathf.Clamp01(Abs(moths[0].x - moths[1].x) / 280)); fx.Bits(m.x, m.y, 30, Tint(m), 520, -1.57f, TAU, .34f, 1.3f); } g.cam.focus = new Vector2(cx, GY - 130); g.cam.focusZoom = .9f; }
-        protected override void OnFinish() { g.cam.focus = null; foreach (var m in moths) { m.Now.Scatter(g, m.x, m.y, 0); fx.Bits(m.x, m.y, 26, Tint(m), 460); fx.Ring(m.x, m.y, 14, 170, .7f, Tint(m)); m.root.gameObject.SetActive(false); } g.hud.Banner("The lamp goes out", "and the shadow, having nowhere to fall, goes with it."); }
+        protected override void OnFinish() { g.cam.focus = null; foreach (var m in moths) { m.Now.Scatter(g, m.x, m.y, 0); fx.Bits(m.x, m.y, 26, Tint(m), 460); fx.Ring(m.x, m.y, 14, 170, .7f, Tint(m)); m.root.gameObject.SetActive(false); } g.hud.Banner("The lamp goes out", "And the shadow goes with it."); }
 
         public override void Step(float dt) { base.Step(dt); if (moths[0] != null && !dead) Animate(dt); }
         void Animate(float dt)

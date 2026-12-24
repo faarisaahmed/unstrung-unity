@@ -63,7 +63,7 @@ namespace Unstrung
         }
         int cracked;
         protected override void OnDeath() { OnInterrupt(); foreach (var e in eggs.ToArray()) e.Pop(); want[Crouch] = 1.4f; want[Open] = 1; want[Mand] = .5f; Both(Limp); cracked = 2; g.cam.focus = new Vector2(cx, cy); g.cam.focusZoom = .85f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Broodmother lies still", "She only ever meant to keep it safe."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Broodmother lies still", "The eggs at the back are warm. Leave them be."); }
 
         float fallV;
         void Ease(float dt)

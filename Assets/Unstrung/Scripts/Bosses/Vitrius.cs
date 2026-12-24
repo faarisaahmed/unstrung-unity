@@ -184,7 +184,7 @@ namespace Unstrung
         protected override void OnDeath() { OnInterrupt(); if (orbit != null) { foreach (var it in orbit.items) it.Key.dead = true; orbit = null; } broken = true; raise = 1; pipe = -1.3f; flare = 1; lean = -8; nod = -18; g.cam.focus = new Vector2(cx, GY - 140); g.cam.focusZoom = .8f; }
         protected override void OnFinish()
         {
-            g.cam.focus = null; var c = CorePos; fx.Bits(c.x, c.y, 60, Glass, 900, -1.57f, TAU, .4f, 1.6f); fx.Spark(c.x, c.y, 50, Hot, 900, 0, TAU, .2f, .8f); fx.Ring(c.x, c.y, 30, 520, 1.2f, Hot); Shake(14, 1.2f); Sfx("glassHit", 1.5f); Sfx("explode"); g.hud.Banner("The kiln goes quiet", "He made a thousand copies. The one that shone was never his.");
+            g.cam.focus = null; var c = CorePos; fx.Bits(c.x, c.y, 60, Glass, 900, -1.57f, TAU, .4f, 1.6f); fx.Spark(c.x, c.y, 50, Hot, 900, 0, TAU, .2f, .8f); fx.Ring(c.x, c.y, 30, 520, 1.2f, Hot); Shake(14, 1.2f); Sfx("glassHit", 1.5f); Sfx("explode"); g.hud.Banner("The kiln goes quiet", "Shelves and shelves of copies, and not one of them lit.");
         }
 
         // ================================================================= the puppet

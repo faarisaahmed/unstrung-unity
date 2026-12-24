@@ -76,7 +76,7 @@ namespace Unstrung
         }
         IEnumerator LiftOff() { noPhysics = true; tSplit = 1; tSit = tCrouch = 0; Dirt(cx, 10, 240); Sfx("buzz"); float X = ClampX(cx); yield return GlideTo(X - w / 2, Hover(X), .55f, "out"); noPhysics = true; }
         protected override void OnDeath() { Calm(); tHide = 0; tSit = .75f; tRear = .15f; tNod = 14; tOpen = 1; tSplit = flying ? .55f : 0; clapV = 14; vy = 0; g.cam.focusZoom = .75f; Sfx("bell", 1.4f, .55f); }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Folly falls silent", "The bellmaker never heard it ring. Now nobody will."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Folly falls silent", "You can hear the moss drip again."); }
 
         protected override void Think(float dt)
         {

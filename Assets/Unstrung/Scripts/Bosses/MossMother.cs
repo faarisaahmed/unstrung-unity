@@ -73,7 +73,7 @@ namespace Unstrung
         }
         void Burst(int n) { foreach (var q in outer) if (q.sr.enabled && Goes(q, n)) fx.Scrap(q.sr, q.t.position.x > tr.position.x ? 1 : -1); fx.Bits(cx, BY, 40, n == 2 ? Husk : Mint, 560, -1.57f, TAU, .34f, 1.2f); fx.Fluff(cx, BY, 18, n == 2 ? Ember : Mint, 380); fx.Ring(cx, BY, 30, 300, .7f, Mint); Sfx(n == 2 ? "phase" : "crystalBreak", 1.3f); }
         protected override void OnDeath() { surface = "floor"; rotT = 0; spinning = skitter = false; tCurl = 0; Calm(); if (line != null) line.dead = true; line = null; tOpen = tJaw = 1; tF = new Vector2(20, 34); tB = new Vector2(30, 52); tCrouch = 1; airborne = aloft = false; vy = 0; g.cam.focusZoom = .75f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Burrwarden lets go", "It never learned how to hold a thing gently."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The Burrwarden lets go", "Half the moss comes away with it."); }
 
         protected override void Think(float dt)
         {

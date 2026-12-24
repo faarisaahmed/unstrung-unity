@@ -55,7 +55,7 @@ namespace Unstrung
         }
         protected override void OnRecover() => t.open = 0;
         protected override void OnDeath() { OnInterrupt(); foreach (var s in webs) s.dead = true; t.open = 1; t.crouch = 1; t.fang = 1; t.tuck = .55f; g.cam.focus = new Vector2(cx, y + 20); g.cam.focusZoom = .72f; }
-        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The last candle gutters", "She kept them lit for someone. Nobody ever came."); }
+        protected override void OnFinish() { g.cam.focus = null; g.hud.Banner("The last candle gutters", "There's a table laid for eight in the back. Nobody ever came."); }
         protected override void OnPhase(int n) { speedMul *= 1.06f; Interrupt(n == 2 ? Kindle() : Candlefall()); }
 
         protected override IEnumerable<Attack> Attacks()

@@ -256,7 +256,7 @@ namespace Unstrung
         }
         protected override IEnumerator Staggered() { stunned = true; to.kneel = to.open = 1; to.sword = 1.45f; to.lens = 0; Sfx("bossHit", 1.4f); Sfx("crystalBreak"); g.SlowMo(.3f, .35f); Shake(8); Shards(cx, y + 30, 20, 460); yield return cfg.staggerTime; stunned = false; Settle(); yield return .25f; }
         protected override void OnDeath() { OnInterrupt(); harmful = hittable = false; foreach (var q in prisms) { Break(q, false); Drop(q); } prisms.Clear(); y = GY - h; to.kneel = to.open = to.lens = to.fan = 1; to.sword = 1.45f; g.cam.focus = new Vector2(cx, cy - 20); g.cam.focusZoom = .72f; }
-        protected override void OnFinish() { g.cam.focus = null; Shards(cx, cy, 60, 700); foreach (var c in Spec) fx.Ring(cx, cy, 30, Rand(240, 460), 1.1f, c); Sfx("crystalBreak", 1.4f); g.hud.Banner("The Many Lights go free", "It kept them from the dark. No one had told it the dark was over."); }
+        protected override void OnFinish() { g.cam.focus = null; Shards(cx, cy, 60, 700); foreach (var c in Spec) fx.Ring(cx, cy, 30, Rand(240, 460), 1.1f, c); Sfx("crystalBreak", 1.4f); g.hud.Banner("The Many Lights go free", "They leave through the cracks, a few at a time."); }
 
         // ================================================================= what the blow lands on
         Image HitImage(Box q) { if (Here && q.Hits(BodyBox())) return null; foreach (var i in images) if (i.alive && i.a > .4f && q.Hits(ImageBox(i))) return i; return null; } Prism HitPrism(Box q) { if (Here && q.Hits(BodyBox())) return null; foreach (var r in prisms) if (!r.dead && r.grow >= 1 && q.Hits(PrismBox(r))) return r; return null; }
