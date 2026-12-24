@@ -42,8 +42,8 @@
   sprite('bead/eye', 112, 140, 300, .5, .5, c => { c.translate(56, 70); beadEye(c); }, 0);
   sprite('bead/lid', 112, 60, 300, .5, .5, c => { c.save(); c.filter = 'blur(3px)'; ink(c, spline([[30, 25], [56, 38], [82, 24]]), 17, { col: '#ff9b7c', a: .5, t0: .35, t1: .35 }); c.restore(); ink(c, spline([[30, 26], [56, 39], [82, 25]]), 10, { col: '#0b0712', t0: .35, t1: .35 }); }, 0);
   // the end of the thread is tied in a fat knot: that is what hits things
-  sprite('thread/knot', 130, 130, 300, .5, .5, c => { yarn(c, spline([[66, 66], [96, 40], [104, 70], [70, 74]]), 18, '#b41a33', { seed: 2 }); yarn(c, spline([[60, 60], [34, 40], [26, 72], [58, 86]]), 18, '#b41a33', { seed: 5 }); yarn(c, spline([[44, 88], [44, 52], [74, 38], [88, 62], [74, 90], [48, 88]]), 21, RED, { seed: 4 }); yarn(c, spline([[46, 62], [66, 66], [86, 80]]), 19, '#e63a45', { seed: 7 }); for (const y of [54, 74]) yarn(c, spline([[96, y], [112, y - 4], [124, y + 5]]), 7, RED, { t1: .6 }); }, 4);
-  sprite('thread/red', 256, 32, 300, .5, .5, c => yarn(c, spline([[-20, 16], [276, 16]]), 17, RED, { seed: 3 }), 4);
+  sprite('thread/knot', 130, 130, 300, .5, .5, c => { cord(c, spline([[66, 66], [96, 40], [104, 70], [70, 74]]), 18, '#b41a33', { seed: 2 }); cord(c, spline([[60, 60], [34, 40], [26, 72], [58, 86]]), 18, '#b41a33', { seed: 5 }); cord(c, spline([[44, 88], [44, 52], [74, 38], [88, 62], [74, 90], [48, 88]]), 21, RED, { seed: 4 }); cord(c, spline([[46, 62], [66, 66], [86, 80]]), 19, '#e63a45', { seed: 7 }); for (const y of [54, 74]) cord(c, spline([[96, y], [112, y - 4], [124, y + 5]]), 7, RED, { t1: .6 }); }, 4);
+  sprite('thread/red', 256, 32, 300, .5, .5, c => cord(c, spline([[-20, 16], [276, 16]]), 20, RED, { seed: 3, step: 256 / 21, even: 1, fuzz: 0 }), 4);
   // ---- Lintmite: a grudge made of fluff, one button eye sewn on
   const LW = 420, LH = 360, X = 210, Y = 185;
   sprite('lintmite/body', LW, LH, 300, .5, .42, c => {

@@ -63,7 +63,15 @@ namespace Unstrung
         }
 
         // ================================================================= taking a beating
-        public override IEnumerable<Box> HurtBoxes() { yield return buried ? new Box(x, y + h * .2f, w, h * .8f) : b; }
+        public override IEnumerable<Box> HurtBoxes() { yield return buried ? new Box(x, y + h * .2f, w, h * .8f) : Drawn(); }
+        SpriteRenderer[] body;
+        /// The box, grown towards whatever is drawn outside it (hats, horns, shoulders), so that the thread lands where the eye says it lands. What hurts Bead stays the smaller box.
+        Box Drawn()
+        {
+            if (body == null) { var l = new List<SpriteRenderer>(); foreach (var r in rig.root.GetComponentsInChildren<SpriteRenderer>()) if (!r.name.Contains("glow") && !r.name.Contains("wing") && !r.name.Contains("flame")) l.Add(r); body = l.ToArray(); }
+            float l0 = x, r0 = x + w, t0 = y, b0 = y + h; foreach (var r in body) { if (!r || !r.enabled) continue; var q = r.bounds; l0 = Mathf.Min(l0, q.min.x * 32); r0 = Mathf.Max(r0, q.max.x * 32); t0 = Mathf.Min(t0, -q.max.y * 32); b0 = Mathf.Max(b0, -q.min.y * 32); }
+            float Grow(float d) => Mathf.Min(d * .7f, 18); float gl = Grow(x - l0), gt = Grow(y - t0); return new Box(x - gl, y - gt, w + gl + Grow(r0 - x - w), h + gt + Grow(b0 - y - h));
+        }
         public override IEnumerable<Box> HitBoxes() { yield return new Box(x + 3, y + 3, w - 6, h - 6); if (extraHit != null) yield return extraHit.Value; }
         public override bool OnBonk(float dmg, int dir)
         {
