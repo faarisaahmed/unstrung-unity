@@ -1,0 +1,45 @@
+# UNSTRUNG
+
+A hand-drawn 2D metroidvania about Bead, a small ball of red thread, made in Unity.
+
+![Title screen](docs/title.jpg)
+
+19 areas, over 300 rooms and 33 bosses. Powers are won from bosses, and the thread is your weapon, your rope and your health.
+
+## Run it
+
+Open the folder in Unity 6000.0.50f1 and press Play, or use the menu item **Unstrung > Build Mac app** to build `Build/UNSTRUNG.app`.
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | Arrows / WASD | Stick / D-pad |
+| Jump | Z / Space | South |
+| Swing thread | X / J | West |
+| Dash | C / K / Shift | Right shoulder |
+| Heal | F / L | North |
+| Ability | V / I | Left shoulder / East |
+| Backstitch | Q / U | Right trigger |
+| Map | Tab / M | Select |
+| Bag | E | Left trigger |
+
+Dash, Backstitch and the other abilities have to be earned first.
+
+## Where things are
+
+- `Assets/Unstrung/Scripts`: the game
+- `Assets/Unstrung/Resources/Rooms`: every room, as text
+- `ArtSource`: the code that draws the art and renders the music, plus design notes (`STORY.md`, `BOSSES.md`, `GUIDE.md`)
+
+## Credits
+
+Music is rendered from these recordings (the sample libraries themselves are not in this repo):
+
+- Sonatina Symphonic Orchestra by Mattias Westlund, maintained by Peter Eastman (CC Sampling Plus 1.0)
+- Etherealwinds Harp II: Community Edition by Versilian Studios (CC BY 4.0)
+- VocalSet: A Singing Voice Dataset by J. Wilkins, P. Seetharaman, A. Wahl and B. Pardo, ISMIR 2018 (CC BY 4.0)
+- VSCO 2 Community Edition and VCSL by Versilian Studios and Ivy Audio
+- Solo cello by Kamila Borowiak, for Karoryfer Samples and bigcat Instruments
+- University of Iowa Musical Instrument Samples
+- Halls from the OpenAIR library, Audiolab, University of York (CC BY 4.0)
+
+Fonts: IM Fell English (SIL Open Font License, see `Assets/Unstrung/Resources/Fonts/OFL.txt`).
