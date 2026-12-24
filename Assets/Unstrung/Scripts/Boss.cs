@@ -89,8 +89,21 @@ namespace Unstrung
         {
             mode = "intro"; introT = 0; met = echo || save.Has("met_" + id); if (!echo) save.Set("met_" + id); g.SetArena(true); g.scene.Framed = true; if (!met) { framing = true; g.cam.focus = framed = new Vector2(cx, cy); g.cam.focusZoom = .86f; if (Scenes.Words.TryGetValue(id, out var say)) g.hud.Line(say.Item1, say.Item2, 2.4f + say.Item2.Length * .035f); } g.cutscene = "bossIntro"; g.hud.Boss(this); g.hud.BossTitle(name_, info.S("epithet")); g.snd.Music(cfg.music); g.snd.Play("bossRoar"); g.cam.AddTrauma(.45f); FacePlayer(); OnStart();
         }
-        public override IEnumerable<Box> HurtBoxes() { yield return BodyBox(); }
-        public override IEnumerable<Box> HitBoxes() { var r = BodyBox(); yield return r.Equals(b) ? new Box(x + 6, y + 6, w - 12, h - 12) : r; foreach (var q in hits) yield return q; }
+        /// What there is of it to hit, and to be hurt by. Build it from Limb() and Lump() so that it moves with the drawing.
+        protected virtual IEnumerable<Box> Shape() { yield return BodyBox(); }
+        /// false: touching it does no harm just now (reeling, opened up, asleep).
+        protected virtual bool Solid => true;
+        public override IEnumerable<Box> HurtBoxes() => Shape();
+        public override IEnumerable<Box> HitBoxes() { if (Solid) foreach (var q in Shape()) { float m = Min(6, Min(q.w, q.h) * .16f); yield return new Box(q.x + m, q.y + m, q.w - 2 * m, q.h - 2 * m); } foreach (var q in hits) yield return q; }
+        /// Boxes of half-size r (px) strung along a drawn part, from a to b. Both are in the part's own units measured from its pivot, as drawn (facing left, y up; 1 unit = 32 px at scale 1).
+        protected IEnumerable<Box> Limb(string part, float ax, float ay, float bx, float by, float r)
+        {
+            var t = rig?[part]; if (!t) yield break; var A = Sim(t.TransformPoint(new Vector3(ax, ay))); var B = Sim(t.TransformPoint(new Vector3(bx, by))); int n = Mathf.Max(1, Mathf.CeilToInt((B - A).magnitude / (r * 1.4f)));
+            for (int i = 0; i <= n; i++) { var p = Vector2.Lerp(A, B, i / (float)n); yield return new Box(p.x - r, p.y - r, 2 * r, 2 * r); }
+        }
+        /// One box of w x h px on a drawn part, centred on a point given in the part's own units.
+        protected Box Lump(string part, float X, float Y, float W, float H) { var t = rig?[part]; if (!t) return new Box(-9999, -9999, 1, 1); var p = Sim(t.TransformPoint(new Vector3(X, Y))); return new Box(p.x - W / 2, p.y - H / 2, W, H); }
+        protected static Vector2 Sim(Vector3 world) => new Vector2(world.x * 32, -world.y * 32);
         public override bool OnBonk(float dmg, int dir)
         {
             if (!hittable) return false; if (Shielded(dir)) { g.snd.Play("clink"); g.fx.Spark(bead.cx + bead.m.facing * 30, bead.cy, 6, Palette.Steel); return false; } Hurt(dmg, dir, "bonk"); return true;

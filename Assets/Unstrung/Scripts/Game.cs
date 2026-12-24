@@ -181,6 +181,7 @@ namespace Unstrung
             if (!(busy && fade > .5f)) { acc += dt; int n = 0; while (acc >= U.DT && n++ < 10) { acc -= U.DT; Step(U.DT); } if (n >= 10) acc = 0; }
             float al = Mathf.Clamp01(acc / U.DT); var c = cam.cam.transform.position; foreach (var e in ents) if (e.tr) e.Render(al, dt); bead.Render(al, dt); fx.Update(dt); fx.Motes(c, look.key, dt);
             bool peek = mode == Mode.Play && !Locked && bead.m.grounded && Mathf.Abs(bead.m.vx) < 5 && GameInput.Y != 0 && GameInput.X == 0 && prompt == null; peekT = peek ? peekT + dt : 0; if (dt > 0 || menu) cam.Update(Mathf.Max(dt, 1e-4f), bead.Shown(al), bead.m.facing, new Vector2(bead.m.vx, bead.m.vy), peekT > .45f ? GameInput.Y : 0, room);
+            Boxes.Draw(this);
             scenery.Update(cam.cam.transform.position, cam, dt); if (mode == Mode.Play && dt > 0) { Coach(dt); Scenes.Tick(this, dt); } if (mode == Mode.Dead && !busy) { deadT += ud; if (deadT > 1.7f) { deadT = -99; AfterDeath(); } }
         }
         Spindle Resting { get { foreach (var e in ents) if (e is Spindle s && s.resting) return s; return null; } }
@@ -198,9 +199,11 @@ namespace Unstrung
                 else if (e is Foe f) { if (!f.Striking) continue; foreach (var h in f.HitBoxes()) if (h.Hits(a) && h.Hits(near)) { bead.Snag(e, h, true); return; } } else if (e is Boss b) foreach (var h in b.hits) if (h.Hits(a) && h.Hits(near)) { bead.Snag(e, h, true); return; }
             }
         }
+        public bool Busy => busy;
         void Combat()
         {
-            var a = bead.AttackBox(); if (a != null && bead.Fresh) Snags(a.Value); if (a != null) { bool landed = false, spin = false; for (int i = 0; i < ents.Count; i++) { var e = ents[i]; if (e.dead || !e.Hittable || e.swungBy == bead.swing) continue; foreach (var h in e.HurtBoxes()) if (h.Hits(a.Value)) { e.swungBy = bead.swing; if (e.OnBonk(bead.Dmg, bead.dir.x)) { landed = true; spin |= e is Mob; HitStop(bead.finisher ? .09f : .05f); cam.Kick(bead.dir.x * 2.5f, bead.dir.y * 2.5f); if (e is Mob m && !m.dead) { if (stats["burn"]) m.burnT = 3; if (stats["chill"]) m.chillT = 2.5f; } } break; } } if (landed) bead.Landed(spin); }
+            var a = bead.AttackBox(); if (a != null && bead.Fresh) Snags(a.Value); if (a != null) { bool landed = false, spin = false, sunk = false; for (int i = 0; i < ents.Count; i++) { var e = ents[i]; if (e.dead || !e.Hittable || e.swungBy == bead.swing) continue; foreach (var h in e.HurtBoxes()) if (h.Hits(a.Value)) { e.swungBy = bead.swing; if (e.OnBonk(bead.Dmg, bead.dir.x)) { landed = true; spin |= e is Mob; if (e.Harmful && bead.dir.y > 0) foreach (var q in e.HitBoxes()) sunk |= q.Hits(bead.Hurtbox);   // already inside it: no bounce
+                        HitStop(bead.finisher ? .09f : .05f); cam.Kick(bead.dir.x * 2.5f, bead.dir.y * 2.5f); if (e is Mob m && !m.dead) { if (stats["burn"]) m.burnT = 3; if (stats["chill"]) m.chillT = 2.5f; } } break; } } if (landed) bead.Landed(spin, !sunk); }
             var hb = bead.Hurtbox; bool comet = bead.m.mode == BeadMotor.Mode.Comet, dash = bead.m.dashing && stats["dashRam"], tuck = bead.m.tucked && bead.m.Ramming; for (int i = 0; i < ents.Count; i++)
             {
                 var e = ents[i]; if (e.dead) continue; if (e.b.Hits(bead.m.b)) e.OnTouch(); if (e.dead) continue;

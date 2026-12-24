@@ -7,7 +7,7 @@ namespace Unstrung
     {
         readonly Game g; public readonly BeadMotor m = new BeadMotor(); Save S => g.save; Stats K => g.stats;
         public float cx => m.b.cx; public float cy => m.b.cy; public Box Hurtbox => new Box(m.b.x + 4, m.b.y + 4, m.b.w - 8, m.b.h - 8);
-        public bool dead; bool locked => g.Locked; public float invuln, stun; float knock; Vector2 prev; public Vector2 safe; float safeT;
+        public bool dead; bool locked => g.Locked; public float invuln, stun; float knock, hurtT = -9; Vector2 prev; public Vector2 safe; float safeT;
         // attack
         public int swing, combo; public Vector2Int dir; public bool finisher; float atkT = -1, atkCd, atkBuf, comboT; bool terrainHit; public float Bonk => Mathf.Round(K.damage * (K["desperate"] && S.hp == 1 ? 1.75f : 1)); public float Dmg => Bonk * (finisher ? 1.7f : 1);
         // focus: hold it rolling to mend, tap it to let the thread fly
@@ -77,7 +77,7 @@ namespace Unstrung
         bool SafeSpot() { var near = new Box(m.b.x - 44, m.b.y - 30, m.b.w + 88, m.b.h + 54); foreach (char c in "^!GC") if (g.room.Has(near, c)) return false; return !g.FoeNear(cx, cy, 60) && g.room.Blocked(m.b.x, m.b.y + m.b.h + 1, m.b.w, 2); }
         void Hazards()
         {
-            if (invuln > 0) return; var b = new Box(m.b.x + 5, m.b.y + 6, m.b.w - 10, m.b.h - 7); bool hit = false; for (int ty = Mathf.FloorToInt(b.y / 32); ty <= Mathf.FloorToInt((b.y + b.h) / 32) && !hit; ty++) for (int tx = Mathf.FloorToInt(b.x / 32); tx <= Mathf.FloorToInt((b.x + b.w) / 32); tx++) if (g.room.At(tx, ty) == '^' && b.Hits(new Box(tx * 32 + 5, ty * 32 + 7, 22, 20))) { hit = true; break; }
+            if (g.Busy) return; var b = new Box(m.b.x + 5, m.b.y + 6, m.b.w - 10, m.b.h - 7); bool hit = false; for (int ty = Mathf.FloorToInt(b.y / 32); ty <= Mathf.FloorToInt((b.y + b.h) / 32) && !hit; ty++) for (int tx = Mathf.FloorToInt(b.x / 32); tx <= Mathf.FloorToInt((b.x + b.w) / 32); tx++) if (g.room.At(tx, ty) == '^' && b.Hits(new Box(tx * 32 + 5, ty * 32 + 7, 22, 20))) { hit = true; break; }
             if (hit || !m.can.shell && g.room.Has(new Box(b.x, b.y + 6, b.w, b.h - 6), '!')) Hurt(1, cx, true);
         }
 
@@ -144,15 +144,16 @@ namespace Unstrung
         }
         void Recoil(float k = 1) { if (K["steady"] || m.mode != BeadMotor.Mode.Normal) return; if (dir.x != 0) { m.vx = -dir.x * 118 * k; m.lockX = .05f; } else if (dir.y < 0 && m.vy < 0) m.vy *= .5f; }
         /// Called when a swing lands on something.
-        public void Landed(bool gainsSpin)
+        public void Landed(bool gainsSpin, bool bounce = true)
         {
             if (gainsSpin) S.spin = Mathf.Min(S.maxSpin, S.spin + K.spinGain * (finisher ? 1.5f : 1));
-            if (dir.y > 0) { m.Pogo(); Impulse(.78f, 1.26f); } else Recoil(finisher ? 1.3f : 1);
+            if (dir.y > 0) { if (bounce) { m.Pogo(); Impulse(.78f, 1.26f); } } else Recoil(finisher ? 1.3f : 1);
         }
 
         public bool Hurt(int dmg, float fromX, bool pins = false)
         {
-            if (invuln > 0 || dead || g.Safe || g.god || !pins && m.dashing && S.Can("dashUp")) return false;
+            // Pins never miss: being untouchable after a blow is no way across them. Knocked onto them by that very blow, Bead only pays once.
+            if (dead || g.Safe || g.god || !pins && (invuln > 0 || m.dashing && S.Can("dashUp"))) return false; if (pins && clock - hurtT < .6f) { g.PinReset(); return true; } hurtT = clock;
             if (!pins && K["shield"] && shieldCd <= 0) { shieldCd = 6; invuln = .6f; g.snd.Play("parry"); g.fx.Ring(cx, cy, 14, 60, .4f, Palette.Gold); return false; } if (!pins && K["lucky"] && Random.value < .15f) { invuln = .5f; g.snd.Play("clink"); g.fx.Text(cx, cy - 30, "Lucky!", Palette.Gold); return false; }
             dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * K.damageTaken)); S.hp -= dmg; g.hud.Coats(-1); invuln = K.invuln; flash = 1; stun = .2f; buffing = false; focusT = 0; m.Release(); m.tucked = false; if (K["hurtThread"]) S.spin = Mathf.Min(S.maxSpin, S.spin + 15); if (K["briar"]) g.Add(new Shot(g, cx, cy, 0, 0, new Opt { friendly = true, dmg = 12, art = "unravel", life = .35f, r = 0, boxW = 150, boxH = 150, follow = () => new Vector2(cx, cy) }));
             float d = cx < fromX ? -1 : 1; if (!K["noKnock"]) { m.vx = d * 215; knock = d * 215; } m.vy = -335; m.lockX = .2f; m.grounded = false; Impulse(1.4f, .6f);
