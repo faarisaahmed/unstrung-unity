@@ -11,7 +11,7 @@ namespace Unstrung
     [BossId("quill")]
     public class ArchivistQuill : Boss
     {
-        const string A_ = "boss/quill."; const float NibL = 109, Head = 5.73f, HP = 820; static readonly Color Lamp = new Color(.5f, .85f, 1), Page = new Color(.94f, .87f, .7f), Lilac = new Color(.66f, .6f, .94f), Ink = new Color(.05f, .04f, .1f);
+        const string A_ = "boss/quill."; const float NibL = 109, Head = 5.73f, HP = 950; static readonly Color Lamp = new Color(.5f, .85f, 1), Page = new Color(.94f, .87f, .7f), Lilac = new Color(.66f, .6f, .94f), Ink = new Color(.05f, .04f, .1f);
         class Pose { public float hx = 46, hy = 92, ang = .95f, lean, bow, wings, lid = .36f, book, slump, open; }
         class Stroke { public LineRenderer l; public Vector2[] p; public float t, tele, live, th, hold = .5f; public bool deco, rang; }
         class Note { public SpriteRenderer r; public float x, y, t, tele; public bool boom; }
