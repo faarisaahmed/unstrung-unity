@@ -1,0 +1,16 @@
+What the music is made of. All of it is played and mixed here by orchestrate.py; only the finished .ogg files are in the game, never the recordings themselves.
+
+NEW IN THIS ROUND
+TinySOL 6.0 -- single notes by orchestral soloists, recorded at Ircam (violin, viola, cello, contrabass, flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba)
+    Carmine Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Levy, Joshua Fineberg, Yan Maresz.  CC BY 4.0
+    https://zenodo.org/records/3685367   DOI 10.5281/zenodo.3632192   https://creativecommons.org/licenses/by/4.0/
+    Changed: played, slurred, given vibrato and mixed into arrangements.
+Versilian Community Sample Library (VCSL) and VSCO 2 Community Edition, further instruments -- upright pianos, kalimbas, marimba, vibraphone, dan tranh, organ, frame drums, timpani, section strings
+    Versilian Studios and contributors.  CC0 1.0   https://github.com/sgossner/VCSL   https://github.com/sgossner/VSCO-2-CE
+
+STILL USED
+Karoryfer Samples and bigcat Instruments, solo cello by Kamila Borowiak (short and plucked notes, knocks on the body)
+Etherealwinds Harp II: Community Edition, Versilian Studios.  CC BY 4.0
+Sonatina Symphonic Orchestra, Mattias Westlund, maintained by Peter Eastman (choir and celesta).  CC Sampling Plus 1.0
+OpenAIR library, Audiolab, University of York (concert halls and churches).  CC BY 4.0
+NO LONGER USED IN THE MUSIC: VocalSet, Iowa.

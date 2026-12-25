@@ -34,12 +34,13 @@ Dash, Backstitch and the other abilities have to be earned first.
 
 Music is rendered from these recordings (the sample libraries themselves are not in this repo):
 
+- TinySOL 6.0 by C. E. Cella, D. Ghisi, V. Lostanlen, F. Lévy, J. Fineberg and Y. Maresz, recorded at Ircam ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Zenodo](https://zenodo.org/records/3685367)); played, slurred, given vibrato and mixed
 - Sonatina Symphonic Orchestra by Mattias Westlund, maintained by Peter Eastman (CC Sampling Plus 1.0)
 - Etherealwinds Harp II: Community Edition by Versilian Studios (CC BY 4.0)
-- VocalSet: A Singing Voice Dataset by J. Wilkins, P. Seetharaman, A. Wahl and B. Pardo, ISMIR 2018 (CC BY 4.0)
 - VSCO 2 Community Edition and VCSL by Versilian Studios and Ivy Audio
 - Solo cello by Kamila Borowiak, for Karoryfer Samples and bigcat Instruments
-- University of Iowa Musical Instrument Samples
 - Halls from the OpenAIR library, Audiolab, University of York (CC BY 4.0)
+
+Sound effects are cut and layered from CC0 recordings: BigSoundBank by Joseph Sardin, rubberduck on OpenGameArt, Karoryfer Samples and Versilian Studios. The full list is in `ArtSource/sfx/CREDITS.md`.
 
 Fonts: IM Fell English (SIL Open Font License, see `Assets/Unstrung/Resources/Fonts/OFL.txt`).
