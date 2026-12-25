@@ -16,7 +16,7 @@
 {"id":"prismwarden","name":"Prism Warden","epithet":"Keeper of the Many Lights","area":"mirror","hp":880,"reward":[{"item":"ability","id":"comet"},{"item":"greatBead","id":"mirror"}]}
 {"id":"reflection","name":"The Reflection","epithet":"Bead, Again","area":"mirror","hp":1060,"optional":true,"reward":[{"item":"knot","id":"echoshard"},{"item":"ring"}]}
 {"id":"carillon","name":"Carillon","epithet":"The Great Bell Wakes","area":"bellfry","hp":1320,"reward":[{"item":"ability","id":"dbljump"},{"item":"greatBead","id":"bellfry"}]}
-{"id":"galeharrow","name":"Galeharrow","epithet":"Wind Without Rest","area":"bellfry","hp":1050,"optional":true,"reward":[{"item":"knot","id":"featherknot"},{"item":"notch"}]}
+{"id":"galeharrow","name":"Galeharrow","epithet":"Wind Without Rest","area":"bellfry","hp":910,"optional":true,"reward":[{"item":"knot","id":"featherknot"},{"item":"notch"}]}
 {"id":"quill","name":"Archivist Quill","epithet":"Who Writes Every Ending","area":"archive","hp":950,"reward":[{"item":"ability","id":"shrink"},{"item":"greatBead","id":"archive"}]}
 {"id":"inkwraith","name":"Inkwraith","epithet":"A Blot That Learned to Hate","area":"archive","hp":1080,"optional":true,"reward":[{"item":"ability","id":"howl"}]}
 {"id":"gnash","name":"Broodmother Gnash","epithet":"Queen of the Warrens","area":"warrens","hp":1350,"reward":[{"item":"ability","id":"hook"},{"item":"greatBead","id":"warrens"}]}

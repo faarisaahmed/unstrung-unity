@@ -31,7 +31,7 @@ namespace Unstrung
         protected override Box BodyBox() => new Box(cx - 50, cy - 40, 100, 84);
         public override IEnumerable<Box> HurtBoxes() { if (hidden) yield break; yield return BodyBox(); yield return Lump("head", -.7f, .1f, 56, 54); yield return Lump("head", -2.2f, -.1f, 52, 34); }
         public override IEnumerable<Box> HitBoxes() { if (dead) yield break; if (!hidden && !stunned && (dive != 0 || ram)) yield return BodyBox(); foreach (var q in hits) yield return q; }
-        public override void Hurt(float dmg, int dir, string src) { if (hidden) return; if (hittable && mode == "fight") { if (open > .5f || stunned) dmg *= 1.8f; fx.Bits(Clamp(bead.cx, x, x + w), Clamp(bead.cy, y, y + h), 4, Slate, 320); fx.Fluff(cx, cy, 2, Pale, 240); } base.Hurt(dmg, dir, src); }
+        public override void Hurt(float dmg, int dir, string src) { if (hidden) return; if (hittable && mode == "fight") { if (open > .5f || stunned) dmg *= 1.8f; dmg *= 1.2f; fx.Bits(Clamp(bead.cx, x, x + w), Clamp(bead.cy, y, y + h), 4, Slate, 320); fx.Fluff(cx, cy, 2, Pale, 240); } base.Hurt(dmg, dir, src); }
         void Hover(float dt, float k) { if (!drift) return; if (mode == "fight" && ground < .5f) { roam += dt * 1.15f; float want = Clamp(bead.cx + Sin(roam) * 250, SideX(-1), SideX(1)); tx = U.Approach(tx, want, 210 * dt); ty = U.Approach(ty, homeY + 6 + Sin(roam * 2) * 48, 120 * dt); if (tele <= 0 && Abs(bead.cx - cx) > 50) FacePlayer(); } x += (tx - cx) * Min(1, k * dt); y += (ty + Sin(anim * 2.2f) * 10 - cy) * Min(1, k * dt); }
         /// The wind takes Bead by the coat.
         void Push(float dx)
@@ -181,14 +181,27 @@ namespace Unstrung
             yield return new Attack("tornado", Tornado, twists.Count > 0 ? 0 : 1.8f, () => phase >= 2); yield return new Attack("thunder", Thunder, 1.7f, () => phase >= 3); yield return new Attack("eye", EyeOfIt, .55f, () => phase >= 3);
         }
 
+        /// No chalk of hers is up for less than .47 s of real time, however fast she has got.
+        float Tl(float t) => Max(t, .48f * speedMul * Game.Pace);
+        /// The wind gets in under the roof where Bead is going: chalk first, then n columns of air with slates in them. There is room to stand between them.
+        void Drafts(int n, float gap = 124, float T = .54f, bool again = true)
+        {
+            T = Tl(T); if (again && phase >= 2) After(.5f, () => { if (mode == "fight" && open < .5f && !stunned) Drafts(2, 130, .54f, false); }); float real = T / (speedMul * Game.Pace), X0 = Clamp(bead.cx + bead.m.vx * real, L0 + 40, L1 - 40), H = phase >= 4 ? 300 : 180;
+            for (int i = 0; i < n; i++)
+            {
+                float X = X0 + (i - (n - 1) / 2f) * gap; if (X < L0 + 18 || X > L1 - 18) continue; bool over = false; foreach (int q in holes) if (X > q * 32 - 20 && X < (q + HoleW) * 32 + 20) over = true; if (over) continue; Warn(X - 26, groundY - H, 52, H, T); int k = i;
+                After(T, () => { if (mode != "fight") return; Zone(X - 22, groundY - H, 44, H, .26f); for (int j = 0; j < 7; j++) Whisk(X + Rand(-16, 16), groundY - Rand(0, 60), Rand(-20, 20), -Rand(700, 1000), 1, .34f, .7f); fx.Bits(X, groundY, 5, Slate, 520, -1.57f, .35f); fx.Dust(X, groundY, 4, look.dust, 220); foreach (int d in new[] { -1, 1 }) { var z = Fire(X + d * 9, groundY - 24, 0, d > 0 ? -760 : -600, new Opt { art = N + "slate", r = 9, life = 1.1f, gravity = 2100, ignoreWalls = true, quiet = true }); Big(.8f, z); } if (k == 0) { Sfx("rockBreak", .4f, 1.3f); Shake(3, .1f); } });
+            }
+        }
+
         // ================================================================= what it does
         IEnumerator Headwind()
         {   // the wind gathers, then shoves Bead at a wall; feathers ride it in four lanes, one always open. Later it veers halfway
             int dir = bead.cx < Mid ? -1 : 1; yield return FlyTo(Clamp(bead.cx - dir * 410, SideX(-1), SideX(1)), homeY - 10, .7f); facing = dir; spread = 1; tele = .75f; Sfx("screech"); float dur = 2.7f + phase * .3f; gust = new Gust { dir = dir, str = 170 + phase * 30, tele = .75f, dur = dur, flipAt = phase >= 2 ? .75f + dur * .5f : 0 }; yield return .75f; flapRate = 16; spread = .45f; Sfx("howl"); int last = -1;
             for (int i = 0, n = 3 + phase; i < n; i++)
             {
-                int fd = gust != null && gust.cur != 0 ? gust.cur : dir, rows = phase >= 2 ? 4 : 3, gap = Mathf.Min(rows - 1, (int)(Rnd() * rows)); if (gap == last) gap = (gap + 1) % rows; last = gap; float sx = fd == dir ? cx + dir * 40 : fd > 0 ? L0 + 10 : L1 - 10; Lanes(fd, sx, gap, .4f); yield return .4f;
-                Beat(.6f); for (int r = 0; r < 4; r++) if (r != gap) Quill(sx, groundY - 18 - r * 46, fd * 340, 0, 6); Sfx("throw"); yield return .45f;
+                int fd = gust != null && gust.cur != 0 ? gust.cur : dir, rows = phase >= 2 ? 4 : 3, gap = Mathf.Min(rows - 1, (int)(Rnd() * rows)); if (gap == last) gap = (gap + 1) % rows; last = gap; float sx = fd == dir ? cx + dir * 40 : fd > 0 ? L0 + 10 : L1 - 10; float Tw = Tl(.44f); Lanes(fd, sx, gap, Tw); yield return Tw;
+                Beat(.6f); for (int r = 0; r < 4; r++) if (r != gap) Quill(sx, groundY - 18 - r * 46, fd * 340, 0, 6); Sfx("throw"); if (i % 2 > 0) Drafts(2); yield return .45f;
             }
             for (int i = 0; i < 400 && gust != null; i++) yield return null; gust = null; flapRate = 7; spread = 0; if (Rnd() < .5f) { Chain("swoop"); yield break; } yield return Pant();
         }
@@ -197,7 +210,7 @@ namespace Unstrung
         IEnumerator Inhale()
         {   // one long breath drags Bead across the hall to its beak. The wind dies: that is the snap coming
             int side = bead.cx < Mid ? 1 : -1; yield return FlyTo(Clamp(bead.cx + side * 430, SideX(-1), SideX(1)), groundY - 120, .7f); FacePlayer(); drift = false; beak = .8f; lean = 1; tele = .5f; Sfx("rustle"); yield return .5f; inhaling = 220 + phase * 20; Sfx("freezeBreath", 1.2f, .8f); yield return 1.5f;
-            inhaling = 0; int f = facing; var z = new Box(f > 0 ? cx + 50 : cx - 280, cy - 60, 230, groundY - cy + 60); Warn(z.x, z.y, z.w, z.h, .46f); beak = 1.25f; reach = -.5f; tele = .46f; Sfx("tick"); yield return .46f;
+            inhaling = 0; int f = facing; var z = new Box(f > 0 ? cx + 50 : cx - 280, cy - 60, 230, groundY - cy + 60); float Ts = Tl(.48f); Warn(z.x, z.y, z.w, z.h, Ts); beak = 1.25f; reach = -.5f; tele = Ts; Sfx("tick"); yield return Ts; Drafts(3);
             beak = 0; reach = 1; Sfx("slash", 1.3f, .7f); Sfx("clink", 1, .6f); Shake(7, .2f); g.cam.Kick(f * 6, 0); float x0 = cx, y0 = cy; Zone(z.x, z.y, z.w, z.h, .16f); fx.Spark(cx + f * 215, cy + 50, 16, Palette.Bone, 520); fx.Dust(cx + f * 200, groundY, 8, look.dust, 260); yield return During(.08f, k => At(Clamp(x0 + f * 50 * k, L0 + w / 2, L1 - w / 2), y0 + 34 * k)); yield return .25f;
             reach = lean = 0; float y1 = cy; yield return During(.15f, k => At(cx, Lerp(y1, y0, k))); if (phase >= 2 && DistX() > 220) { tx = cx; ty = homeY; drift = true; Chain("feathers"); yield return .2f; yield break; }
             // winded: it coughs the air back out, harmlessly, and hangs there
@@ -209,14 +222,14 @@ namespace Unstrung
             int reps = phase >= 2 && Rnd() < .65f ? 2 : 1;
             for (int r = 0; r < reps; r++)
             {
-                float sx = Clamp(bead.cx + Pick(-1, 1) * Rand(180, 280), L0 + 100, L1 - 100); yield return FlyTo(sx, Max(arena.y + 80, groundY - (r > 0 ? 280 : 320)), r > 0 ? .35f : .5f); FacePlayer(); drift = false; float ax = Firm(bead.cx), T = r > 0 ? .55f : .7f, y1 = groundY - Sit; bool locked = false; var line = WarnLine(cx, cy, ax, y1, 88, T + .1f); tele = T; Sfx("screech"); spread = 1; Fx.Warning rut = null;
+                float sx = Clamp(bead.cx + Pick(-1, 1) * Rand(180, 280), L0 + 100, L1 - 100); yield return FlyTo(sx, Max(arena.y + 80, groundY - (r > 0 ? 280 : 320)), r > 0 ? .35f : .5f); FacePlayer(); drift = false; float ax = Firm(bead.cx), T = Tl(r > 0 ? .62f : .7f), y1 = groundY - Sit; bool locked = false; var line = WarnLine(cx, cy, ax, y1, 88, T + .1f); tele = T; Sfx("screech"); spread = 1; Fx.Warning rut = null;
                 yield return During(T, k =>
                 {
-                    if (k < .5f) { ax = Firm(Clamp(bead.cx, L0 + 80, L1 - 80)); FacePlayer(); } else if (!locked) { locked = true; facing = ax >= cx ? 1 : -1; float a = ax - facing * 40, b_ = Clamp(ax + facing * 200, L0, L1); rut = Warn(Min(a, b_), groundY - 60, Abs(b_ - a), 60, T * .5f + .4f); }
+                    if (k < .5f) { ax = Firm(Clamp(bead.cx, L0 + 80, L1 - 80)); FacePlayer(); } else if (!locked) { locked = true; facing = ax >= cx ? 1 : -1; float a = ax - facing * 40, b_ = Clamp(ax + facing * 200, L0, L1); rut = Warn(Min(a, b_), groundY - 60, Abs(b_ - a), 60, Max(T * .5f + .4f, Tl(.5f))); }
                     line.a = new Vector2(cx, cy); line.b = new Vector2(ax, y1); y -= .5f * (1 - k);
                 });
                 spread = 0; fold = 1; float x0 = cx, y0 = cy, d = Hypot(ax - x0, y1 - y0), sp_ = 1150 * speedMul; dive = Atan2(y1 - y0, Abs(ax - x0)); facing = ax >= x0 ? 1 : -1; Sfx("dash", 1.2f, .7f); for (float s = 0; s < d; s += sp_ / 60) { At(Lerp(x0, ax, s / d), Lerp(y0, y1, s / d)); yield return null; }
-                At(ax, y1); dive = 0; Sfx("slam", 1.2f); Shake(9, .35f); g.HitStop(.04f); g.cam.Kick(0, 7); fx.Dust(cx, groundY, 18, look.dust, 340); fx.Fluff(cx, groundY - 10, 8, Pale, 300); fold = 0; ground = 1; reach = .6f; int f = facing;
+                At(ax, y1); dive = 0; Sfx("slam", 1.2f); Drafts(3); Shake(9, .35f); g.HitStop(.04f); g.cam.Kick(0, 7); fx.Dust(cx, groundY, 18, look.dust, 340); fx.Fluff(cx, groundY - 10, 8, Pale, 300); fold = 0; ground = 1; reach = .6f; int f = facing;
                 yield return During(.32f, k => { x = Clamp(x + f * 520 * (1 - k) / 60, L0, L1 - w); hits.Add(new Box(f > 0 ? cx + 30 : cx - 120, groundY - 60, 90, 60)); if (Rnd() < .8f) { fx.Bits(cx + f * 90, groundY - 2, 2, look.dust, 320, -1.57f + f * .6f, .8f, .16f); fx.Dust(cx + f * 60, groundY, 1, look.dust, 200); } }); reach = 0;
                 if (r < reps - 1) { tele = .3f; yield return .28f; ground = 0; Beat(); continue; }
                 open = 1; yield return 1.05f; open = 0; spread = 1; tele = .4f; Sfx("rustle"); yield return .4f; if (DistX() < 320) Yank(bead.cx * 2 - cx, 520, -240); for (int i = 0; i < 14; i++) { int s = i % 2 * 2 - 1; Whisk(cx + s * 40, groundY - Rand(10, 130), s * Rand(600, 1100), 0, 1, .5f); } fx.Dust(cx, groundY, 16, look.dust, 420); Sfx("howl"); spread = 0; yield return Rise();
@@ -226,12 +239,12 @@ namespace Unstrung
 
         IEnumerator Swoop()
         {   // skims the floor from end to end, wheels, and beats a wall of wind back over the hall with one gap in it
-            int side = bead.cx < Mid ? 1 : -1; float xa = SideX(side), xb = SideX(-side), top = Max(arena.y + 80, groundY - 300), low = groundY - Sit; yield return FlyTo(xa, top, .6f); facing = -side; tele = .7f; Sfx("screech"); spread = 1; drift = false; Vector2 On(float k) => new Vector2(Lerp(xa, xb, k), top + (low - top) * Sin(PI * k)); for (int i = 0; i < 10; i++) { var a = On(i / 10f); var b_ = On((i + 1) / 10f); WarnLine(a.x, a.y, b_.x, b_.y, 88, .7f + i * .11f); }
+            int side = bead.cx < Mid ? 1 : -1; float xa = SideX(side), xb = SideX(-side), top = Max(arena.y + 80, groundY - 300), low = groundY - Sit; yield return FlyTo(xa, top, .6f); facing = -side; tele = .7f; Sfx("screech"); spread = 1; drift = false; Vector2 On(float k) => new Vector2(Lerp(xa, xb, k), top + (low - top) * Sin(PI * k)); for (int i = 0; i < 10; i++) { var a = On(i / 10f); var b_ = On((i + 1) / 10f); WarnLine(a.x, a.y, b_.x, b_.y, 88, .7f + i * .11f); } After(1.15f, () => Drafts(2));
             yield return During(.7f, k => { }); spread = 0; fold = .55f; Sfx("dash", 1.2f, .8f); float px_ = cx, py_ = cy; yield return During(1.25f, k => { var p = On(k); vx = (p.x - px_) * 60; vy = (p.y - py_) * 60; px_ = p.x; py_ = p.y; At(p.x, p.y); dive = Atan2(vy, Abs(vx)) * .8f; if (cy > groundY - 110) { fx.Dust(cx, groundY, 1, look.dust, 260); if (Rnd() < .5f) Whisk(cx, groundY - Rand(4, 60), vx * .5f, -60, .8f, .4f); } });
             dive = vx = vy = 0; fold = 0; facing = side; int last = -1, sets = phase >= 2 ? 3 : 2;
             for (int wv = 0; wv < (phase >= 2 ? 2 : 1); wv++)
             {
-                int gs = Mathf.Min(sets - 1, (int)(Rnd() * sets)); if (gs == last) gs = (gs + 1) % sets; last = gs; float X = cx + side * 60; void Block(int a, int b_) { if (b_ >= a) Warn(X - 16, groundY - 18 - b_ * 36 - 16, 32, (b_ - a) * 36 + 32, .5f); } Block(0, gs * 2 - 1); Block(gs * 2 + 2, 7); spread = 1; tele = .5f; Sfx("rustle"); yield return .5f;
+                float Tb = Tl(.5f); int gs = Mathf.Min(sets - 1, (int)(Rnd() * sets)); if (gs == last) gs = (gs + 1) % sets; last = gs; float X = cx + side * 60; void Block(int a, int b_) { if (b_ >= a) Warn(X - 16, groundY - 18 - b_ * 36 - 16, 32, (b_ - a) * 36 + 32, Tb); } Block(0, gs * 2 - 1); Block(gs * 2 + 2, 7); spread = 1; tele = Tb; Sfx("rustle"); yield return Tb;
                 spread = 0; Beat(); Sfx("throw", 1.2f, .7f); Sfx("howl"); Shake(4, .15f); for (int i = 0; i < 8; i++) if (i / 2 != gs) Big(1.45f, Fire(X, groundY - 18 - i * 36, side * 420, 0, new Opt { art = "shot/galeharrow_gale", r = 14, life = arena.w / 420 + .6f, ignoreWalls = true, tint = Pale, quiet = true })); for (int i = 0; i < 6; i++) Whisk(X, groundY - Rand(20, 290), side * 760, 0, .7f, .7f); yield return .6f;
             }
             yield return Pant();
@@ -249,9 +262,9 @@ namespace Unstrung
             for (int v = 0; v < (phase >= 2 ? 4 : 3); v++)
             {
                 // chalk rays follow Bead, then hold still for a breath before the volley
-                bool ring = phase >= 3 && v % 2 > 0; int m = ring ? 14 : n; float a0 = 0, T = v == 0 ? .62f : .42f; float Ray(int i) => ring ? a0 + .22f + i * TAU / 14 : a0 + (i - (n - 1) / 2f) * .2f + (v % 2 > 0 ? .1f : 0); var rays = new Fx.LineWarning[m]; for (int i = 0; i < m; i++) rays[i] = WarnLine(cx, cy, cx, cy + 1, 12, T); spread = .95f; tele = T;
-                yield return During(T, k => { if (k < .55f || a0 == 0) { FacePlayer(); a0 = Atan2(bead.cy - cy, bead.cx - cx); } for (int i = 0; i < m; i++) { var u = new Vector2(Cos(Ray(i)), Sin(Ray(i))); var c = new Vector2(cx, cy); rays[i].a = c + u * 60; rays[i].b = c + u * (ring ? 170 : 250); } }); spread = 0; Beat(); for (int i = 0; i < m; i++) { float a = Ray(i), sp_ = ring ? 240 : 360; Quill(cx + Cos(a) * 40, cy + Sin(a) * 40, Cos(a) * sp_, Sin(a) * sp_); }
-                Sfx("throw"); yield return .16f;
+                bool ring = phase >= 3 && v % 2 > 0; int m = ring ? 14 : n; float a0 = 0, T = Tl(v == 0 ? .75f : .5f); float Ray(int i) => ring ? a0 + .22f + i * TAU / 14 : a0 + (i - (n - 1) / 2f) * .2f + (v % 2 > 0 ? .1f : 0); var rays = new Fx.LineWarning[m]; for (int i = 0; i < m; i++) rays[i] = WarnLine(cx, cy, cx, cy + 1, 12, T); spread = .95f; tele = T;
+                yield return During(T, k => { if (k < .4f || a0 == 0) { FacePlayer(); a0 = Atan2(bead.cy - cy, bead.cx - cx); } for (int i = 0; i < m; i++) { var u = new Vector2(Cos(Ray(i)), Sin(Ray(i))); var c = new Vector2(cx, cy); rays[i].a = c + u * 60; rays[i].b = c + u * (ring ? 170 : 250); } }); spread = 0; Beat(); for (int i = 0; i < m; i++) { float a = Ray(i), sp_ = ring ? 240 : 360; Quill(cx + Cos(a) * 40, cy + Sin(a) * 40, Cos(a) * sp_, Sin(a) * sp_); }
+                Sfx("throw"); if (v % 2 == 0) Drafts(2); yield return .16f;
             }
             spread = 0; if (Rnd() < .55f) { Chain(phase > 1 && holes.Count > 1 && Rnd() < .4f ? "under" : "dive"); yield return .1f; yield break; } open = .4f; yield return .6f; open = 0;
         }
@@ -260,7 +273,7 @@ namespace Unstrung
         {   // winds cloud on to nothing until it stands up by itself, and goes looking
             drift = true; ty = homeY; tele = .6f; spread = 1; flapRate = 14; Sfx("rustle"); float px_ = bead.cx; var xs = new List<float> { Clamp(px_ + Pick(-1, 1) * 230, L0 + 60, L1 - 60) }; xs.Add(Clamp(px_ * 2 - xs[0], L0 + 60, L1 - 60)); if (phase >= 3) xs.Add(px_ < Mid ? L1 - 90 : L0 + 90);
             foreach (float X in xs) { var T = new Twist { x = X, v = 70 + phase * 12, tele = .9f / speedMul, shade = Line("coil", .72f, Art.Prop + 5), l = Line("coil", .5f, Art.Actor + 5) }; T.shade.positionCount = T.l.positionCount = tw.Length; twists.Add(T); Warn(X - 27, arena.y, 54, groundY - arena.y, .9f); }
-            yield return .9f; Sfx("burst"); Sfx("howl"); Shake(5, .3f); yield return 1f; flapRate = 7; spread = 0; yield return .5f;
+            yield return .9f; Sfx("burst"); Sfx("howl"); Shake(5, .3f); yield return .4f; Drafts(2); yield return .9f; flapRate = 7; spread = 0; Drafts(3); yield return .4f;
         }
 
         void Strike(float X, float tele_, float delay = 0) { if (X < L0 + 20 || X > L1 - 20) return; void Go() { if (mode != "fight") return; Warn(X - 20, arena.y, 40, groundY - arena.y, tele_); bolts.Add(new Bolt { x = X, tele = tele_ / speedMul }); } if (delay > 0) After(delay, Go); else Go(); }
@@ -281,14 +294,14 @@ namespace Unstrung
             int from = holes[0]; foreach (int q in holes) if (Abs((q + 2) * 32 - cx) < Abs((from + 2) * 32 - cx)) from = q; int reps = phase >= 3 ? 3 : 2; noStagger = true;
             for (int r = 0; r < reps; r++)
             {
-                float X = (from + HoleW / 2f) * 32; yield return FlyTo(X, Max(arena.y + 70, groundY - 330), r > 0 ? .2f : .55f); drift = false; Warn(X - 62, cy + 40, 124, groundY - cy - 40, .5f); tele = .5f; spread = 1; Sfx("screech"); yield return .5f; spread = 0; fold = 1; dive = 1.5f; Sfx("dash", 1.2f, .7f); float y0 = cy; yield return During(.24f, k => At(X, Lerp(y0, groundY - Sit, k * k)));
+                float X = (from + HoleW / 2f) * 32; yield return FlyTo(X, Max(arena.y + 70, groundY - 330), r > 0 ? .2f : .55f); drift = false; Warn(X - 62, cy + 40, 124, groundY - cy - 40, Tl(.5f)); tele = Tl(.5f); spread = 1; Sfx("screech"); yield return Tl(.5f); spread = 0; fold = 1; dive = 1.5f; Sfx("dash", 1.2f, .7f); float y0 = cy; yield return During(.24f, k => At(X, Lerp(y0, groundY - Sit, k * k)));
                 Sfx("slam", .8f); Shake(6, .25f); fx.Dust(X, groundY, 16, look.dust, 340); fx.Bits(X, groundY, 12, Slate, 420, -1.57f, 1.2f); behind = true; hittable = false; yield return During(.16f, k => sink = 190 * k); hidden = true; dive = 0;
                 int to = from; float best = 1e9f; foreach (int q in holes) if (q != from && Abs((q + 2) * 32 - bead.cx) < best) { best = Abs((q + 2) * 32 - bead.cx); to = q; } bool feint = phase >= 3 && r == 1; if (feint) to = from; float Xb = (to + HoleW / 2f) * 32, far = feint ? Clamp(X + Mathf.Sign(bead.cx - X) * 420, L0 + 60, L1 - 60) : Xb; int beats = 0;
                 void Rattle(float a, float b_, float k) { float q = Lerp(a, b_, k); At(q, groundY - Sit); if (Rnd() < .8f) fx.Bits(q + Rand(-20, 20), groundY - 2, 2, Slate, 300, -1.57f, .7f, .2f); fx.Dust(q, groundY, 1, look.dust, 170); if ((int)(k * 6) != beats) { beats = (int)(k * 6); Sfx("clink", .8f, .7f + k * .4f); Shake(2, .08f); } }
                 yield return During(Mathf.Clamp(Abs(far - X) / 780, .45f, 1.1f), k => Rattle(X, far, k)); if (feint) { yield return .12f; yield return During(Abs(far - Xb) / 900, k => Rattle(far, Xb, k)); }
-                At(Xb, groundY - Sit); tele = .55f; float top = Max(arena.y + 60, groundY - 380); Warn(Xb - 66, top, 132, groundY - top, .55f); Sfx("rustle", 1.3f); yield return During(.55f, k => { if (Rnd() < .8f) fx.Bits(Xb + Rand(-50, 50), groundY, 1, Slate, 380, -1.57f, .5f, .16f); });
+                At(Xb, groundY - Sit); tele = .55f; float top = Max(arena.y + 60, groundY - 380); Warn(Xb - 66, top, 132, groundY - top, Tl(.55f)); Sfx("rustle", 1.3f); yield return During(Tl(.55f), k => { if (Rnd() < .8f) fx.Bits(Xb + Rand(-50, 50), groundY, 1, Slate, 380, -1.57f, .5f, .16f); });
                 hidden = false; hittable = true; dive = -1.5f; FacePlayer(); Sfx("burst", 1.1f); Sfx("howl", 1.1f, 1.2f); Shake(8, .3f); fx.Dust(Xb, groundY, 18, look.dust, 420); fx.Bits(Xb, groundY, 20, Slate, 640, -1.57f, .9f); yield return During(.3f, k => { float e = 1 - (1 - k) * (1 - k); sink = Lerp(190, 0, Min(1, k * 4)); behind = k < .2f; At(Xb, Lerp(groundY - Sit, top + 60, e)); });
-                dive = sink = 0; fold = 0; Beat(); spread = 1; for (int i = 0; i < 4 + phase; i++) { float a = -PI * (i + .5f) / (4 + phase); { var f_ = Fire(cx, cy, Cos(a) * 300, Sin(a) * 260, new Opt { art = "shot/galeharrow_feather", r = 8, life = 5, tint = Pale, gravity = 420 }); Big(1.9f, f_); } } Sfx("throw"); from = to; yield return r < reps - 1 ? .22f : .3f; spread = 0;
+                dive = sink = 0; fold = 0; Beat(); spread = 1; for (int i = 0; i < 4 + phase; i++) { float a = -PI * (i + .5f) / (4 + phase); { var f_ = Fire(cx, cy, Cos(a) * 300, Sin(a) * 260, new Opt { art = "shot/galeharrow_feather", r = 8, life = 5, tint = Pale, gravity = 420 }); Big(1.9f, f_); } } Sfx("throw"); Drafts(2); from = to; yield return r < reps - 1 ? .22f : .3f; spread = 0;
             }
             // out of breath and low: hit it now
             noStagger = false; open = 1; Sfx("screech", .8f, .7f); yield return During(.35f, k => { }); drift = false; float ya = cy; float lowY = groundY - 120; yield return During(.4f, k => At(cx, Lerp(ya, lowY, Ease(k)))); yield return 1.2f; open = 0; drift = true; yield return .2f;
@@ -302,14 +315,14 @@ namespace Unstrung
             turn++; int side = cx < Mid ? -1 : 1; for (int r = 0; r < 3; r++)
             {
                 float top = Max(arena.y + 70, groundY - 380); yield return FlyTo(SideX(side), top, r == 0 ? .5f : .12f); facing = -side; drift = false; if (r == 2) { spread = 1; yield return .5f; } var a = new Vector2(cx, cy); var c = new Vector2(SideX(-side), top); var b_ = new Vector2(bead.cx, bead.cy); Vector2 On(float k) { var q = 2 * b_ - (a + c) / 2; return a * ((1 - k) * (1 - k)) + q * (2 * k * (1 - k)) + c * (k * k); }
-                b_.x = Clamp(b_.x, L0 + 170, L1 - 170); b_.y = Clamp(b_.y, top + 40, groundY - Sit); float T = r == 1 ? .5f : .6f; for (int i = 0; i < 12; i++) { var p = On(i / 12f); var q = On((i + 1) / 12f); WarnLine(p.x, p.y, q.x, q.y, 84, T + i * .055f); } tele = T; spread = 1; Sfx("screech"); yield return T;
-                spread = 0; fold = .7f; Sfx("dash", 1.2f, .8f); Vector2 was_ = new Vector2(cx, cy); yield return During(.72f, k => { var p = On(k); vx = (p.x - was_.x) * 60; vy = (p.y - was_.y) * 60; was_ = p; At(p.x, p.y); dive = Atan2(vy, Abs(vx)); if (dive == 0) dive = .01f; if (Rnd() < .6f) Whisk(cx, cy + Rand(-30, 30), vx * .4f, vy * .4f, .8f, .35f); }); dive = vx = vy = fold = 0; side = -side;
+                b_.x = Clamp(b_.x, L0 + 170, L1 - 170); b_.y = Clamp(b_.y, top + 40, groundY - Sit); float T = Tl(r == 1 ? .54f : .6f); for (int i = 0; i < 12; i++) { var p = On(i / 12f); var q = On((i + 1) / 12f); WarnLine(p.x, p.y, q.x, q.y, 84, T + i * .055f); } tele = T; spread = 1; Sfx("screech"); yield return T;
+                spread = 0; fold = .7f; Sfx("dash", 1.2f, .8f); Vector2 was_ = new Vector2(cx, cy); yield return During(.72f, k => { var p = On(k); vx = (p.x - was_.x) * 60; vy = (p.y - was_.y) * 60; was_ = p; At(p.x, p.y); dive = Atan2(vy, Abs(vx)); if (dive == 0) dive = .01f; if (Rnd() < .6f) Whisk(cx, cy + Rand(-30, 30), vx * .4f, vy * .4f, .8f, .35f); }); dive = vx = vy = fold = 0; side = -side; Drafts(2);
             }
             tx = cx; ty = cy; yield return .15f;
         }
         IEnumerator Spokes()
         {   // from the hub, arms of feathers turning with the wind: go round between two of them
-            turn++; yield return FlyTo(Hub.x, Hub.y, .6f); drift = false; spread = 1; beak = .8f; tele = .8f; Sfx("rustle", 1.3f); WarnCircle(cx, cy, 100, .8f); storm = new Storm { tele = .8f / speedMul, dur = 3.2f, dir = ringDir, a = Atan2(bead.cy - cy, bead.cx - cx) + PI / 3 }; flapRate = 18; Sfx("howl"); for (int i = 0; i < 600 && storm != null; i++) { if (i == 50) beak = 0; float q = Mathf.Clamp01(i / 60f), o = i / 60f * 1.5f * ringDir; At(Lerp(cx, Hub.x + Sin(o) * 190, .08f * q), Lerp(cy, Hub.y + Sin(o * 2) * 44, .08f * q)); yield return null; } storm = null; flapRate = 7; spread = 0; drift = true; yield return .25f;
+            turn++; yield return FlyTo(Hub.x, Hub.y, .6f); drift = false; spread = 1; beak = .8f; tele = .8f; Sfx("rustle", 1.3f); WarnCircle(cx, cy, 100, .8f); storm = new Storm { tele = .8f / speedMul, dur = 3.2f, dir = ringDir, a = Atan2(bead.cy - cy, bead.cx - cx) + PI / 3 }; flapRate = 18; Sfx("howl"); for (int i = 0; i < 600 && storm != null; i++) { if (i == 50) beak = 0; if (i is 80 or 150) Strike(bead.cx + bead.m.vx * .4f, .75f); float q = Mathf.Clamp01(i / 60f), o = i / 60f * 1.5f * ringDir; At(Lerp(cx, Hub.x + Sin(o) * 190, .08f * q), Lerp(cy, Hub.y + Sin(o * 2) * 44, .08f * q)); yield return null; } storm = null; flapRate = 7; spread = 0; drift = true; yield return .25f;
         }
         IEnumerator Lull()
         {   // the wind stops. Everything that was up comes down, and so does it. Then it blows the other way

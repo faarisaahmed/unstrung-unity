@@ -65,7 +65,7 @@ namespace Unstrung
         protected override Box BodyBox() => b;
         public override void Hurt(float dmg, int dir, string src)
         {
-            if (!hittable || mode != "fight") return; Knight best = null; float bd = 1e9f; foreach (var k in Active()) { float d = Hypot(k.x - bead.cx, k.y - bead.cy); if (d < bd) { bd = d; best = k; } } if (best == null) foreach (var k in K) { float d = Hypot(k.x - bead.cx, k.y - bead.cy); if (d < bd) { bd = d; best = k; } } if (best == null || src == "pound" && bd > 120) return;
+            if (!hittable || mode != "fight") return; Knight best = null; float bd = 1e9f; foreach (var k in Active()) { float d = Hypot(k.x - bead.cx, k.y - bead.cy); if (d < bd) { bd = d; best = k; } } if (best == null) foreach (var k in K) { float d = Hypot(k.x - bead.cx, k.y - bead.cy); if (d < bd) { bd = d; best = k; } } if (best == null || src == "pound" && bd > 120) return; dmg *= best.stun || best.winded || best.stuck ? 1.8f : 1.45f;   // a sword that is stuck is the time to strike
             best.flash = .1f; best.vsq += 2.6f; best.turnDmg += dmg; if (best.stagT > 0) best.stagDmg += dmg; else { best.stagDmg = dmg; best.stagT = 2.2f; } fx.Bits(best.x, best.y, 3, best.sash, 260); int was = phase; base.Hurt(dmg, dir, src);
             if (mode == "fight" && phase == was && best.stagDmg >= 60 && !best.stun && !(wheel != null && best.inForm)) { best.stagDmg = 0; EndForm(best); best.Go(Reel(best)); }
         }

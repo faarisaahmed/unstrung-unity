@@ -58,7 +58,7 @@ namespace Unstrung
         public override void Hurt(float dmg, int dir, string src)
         {
             if (!hittable || mode != "fight") return; Twin best = null; float bd = 1e9f; foreach (var t in twins) if (Here(t)) { float d = Hypot(t.cx - bead.cx, t.cy - bead.cy); if (d < bd) { bd = d; best = t; } }
-            if (src == "pound" && wheel == null && bd > 110) return; if (best != null) { best.flash = .1f; best.vsq += 2.6f; if (best.open > .5f) dmg *= 1.4f; } if (widow) dmg *= 1.6f; base.Hurt(dmg, dir, src);
+            if (src == "pound" && wheel == null && bd > 110) return; if (best != null) { best.flash = .1f; best.vsq += 2.6f; if (best.open > .5f) dmg *= 1.4f; } dmg *= widow ? 1.85f : 1.25f; base.Hurt(dmg, dir, src);
         }
         void StepTwin(Twin t, float dt)
         {
@@ -91,20 +91,29 @@ namespace Unstrung
         {
             if (Art_ == null || mouths.Count == 0) return; mar = U.Approach(mar, marTo, 300 * dt); openK = U.Approach(openK, openTo, dt * 2.2f); coldK = U.Approach(coldK, coldTo, dt * .8f); ashfall = U.Approach(ashfall, ashTo, dt * .5f); foreach (var t in twins) if (t == ember && widow) t.outK = U.Approach(t.outK, 1, dt * .9f);
             foreach (var (body, fire, lid, lamp, X) in mouths) { float hot = openK * (1 - coldK), drop = openK * openK; fire.transform.localScale = new Vector3(Mathf.FloorToInt(age * 9 + X) % 2 == 0 ? 1 : -1, Max(.02f, hot * (.92f + .08f * Sin(age * 13 + X))), 1); fire.enabled = hot > .03f; lid.transform.position = U.W(X, GY + 4 + (coldK > .5f ? 0 : drop * 150)); lid.transform.rotation = Quaternion.Euler(0, 0, drop * (X < Mid ? 7 : -7)); lid.enabled = drop < .98f; lid.color = Color.white.A(Mathf.Clamp01(4 - drop * 4)); body.color = Color.Lerp(Color.white, new Color(.5f, .52f, .62f), coldK); lamp.intensity = hot * (1.3f + .12f * Sin(age * 11 + X)); if (hot > .5f && Rnd() < .2f) fx.Spark(X + Rand(-50, 50), GY - 20, 1, Hot, 200, -1.57f, .8f, .12f, .8f); }
-            if (slag > 0) { float a_ = arena.x + slag * 32 + 40, z_ = arena.x + arena.w - slag * 32 - 64; if (bead.safe.x < a_ || bead.safe.x > z_) bead.safe = new Vector2(Clamp(bead.safe.x, a_, z_), GY - 24); } if (slag > 0 && coldK < .5f && Rnd() < .25f) { bool l = Rnd() < .5f; float W = slag * 32; fx.Spark(l ? arena.x + Rand(6, W - 6) : arena.x + arena.w - Rand(6, W - 6), GY + 6, 1, Hot, 220, -1.57f, .5f, .13f, .6f); }
+            Laters(dt); Burn(dt); if (slag > 0 && coldK < .5f && Rnd() < .25f) { bool l = Rnd() < .5f; float W = slag * 32; fx.Spark(l ? arena.x + Rand(6, W - 6) : arena.x + arena.w - Rand(6, W - 6), GY + 6, 1, Hot, 220, -1.57f, .5f, .13f, .6f); }
             var cam = g.cam.cam.transform.position; for (int i = 0; i < flakes.Count; i++) { var f = flakes[i]; bool on = i < ashfall * flakes.Count; if (f.enabled != on) f.enabled = on; if (!on) continue; float k = .6f + i % 4 * .16f, lx = Mathf.Repeat(i * 7.31f + Sin(age * .7f + i) * .8f - cam.x * .3f, 40) - 20, ly = Mathf.Repeat(i * 3.77f - age * (1 + k), 24) - 12; f.transform.position = new Vector3(cam.x + lx, cam.y + ly, 0); f.transform.rotation = Quaternion.Euler(0, 0, age * 40 * k + i * 50); f.transform.localScale = Vector3.one * (.4f + .5f * k); f.color = Color.white.A(.75f); }
             bool hp_ = hoopAt.HasValue; if (hoop.enabled != hp_) hoop.enabled = hoopBand.enabled = hp_; if (hp_) { var p = U.W(hoopAt.Value.x, hoopAt.Value.y); hoop.transform.position = hoopBand.transform.position = hoopLamp.transform.position = p; hoop.transform.rotation = Quaternion.Euler(0, 0, hoopA * .8f); hoopBand.transform.rotation = Quaternion.Euler(0, 0, hoopA); hoop.transform.localScale = Vector3.one * (.74f + .03f * Sin(age * 25)); hoopBand.transform.localScale = Vector3.one * .82f; } hoopLamp.intensity = hp_ ? 1.5f : 0;
         }
+        /// The slag burns by this and not by its cells: whoever touches it is put back on cold floor well inside, pays at most once a second, and nothing at all can touch them for the first second there.
+        float cool = 9; bool put;
+        void Burn(float dt)
+        {
+            cool += dt; var q = bead.m.b; int n = Mathf.Max(slag, slagTo); if (mode == "fight") { float a_ = arena.x + n * 32 + 80, z_ = arena.x + arena.w - n * 32 - 80 - q.w; if (bead.safe.x < a_ || bead.safe.x > z_) bead.safe = new Vector2(Clamp(bead.safe.x, a_, z_), GY - q.h); }
+            if (g.Busy) { put = true; return; } if (put) { put = false; cool = 0; if (mode == "fight") bead.invuln = Max(bead.invuln, 1.1f); } if (bead.invuln > invulnWas + .4f) cool = 0; invulnWas = bead.invuln;
+            if (slag == 0 || mode != "fight" || bead.dead || bead.m.can.shell || q.y + q.h < GY - 14) return; float l = arena.x + slag * 32, r = arena.x + arena.w - slag * 32; if (q.x + 5 >= l && q.x + q.w - 5 <= r) return; if (cool < 1.05f) g.PinReset(); else bead.Hurt(1, bead.cx, true);
+        }
+        float invulnWas; int slagTo;
         /// The light each part of the fight is played in.
         void Light(float sec = 1) { if (widow) Mood("#7d92d8", .56f, sec, .08f); else if (phase >= 3) Mood("#ff8a6a", .84f, sec, .05f); else if (phase == 2) Mood("#ffb68a", .95f, sec, .05f); else Mood("#ffffff", 1, sec); }
         /// The lids drop and slag runs in at both ends, n cells wide: what is left between is where they fight.
         IEnumerator Slag(int n)
         {
-            float W = n * 32; Warn(arena.x, GY - 30, W, 34, 1.3f); Warn(arena.x + arena.w - W, GY - 30, W, 34, 1.3f); Sfx("warn"); marTo = W + 10; yield return .5f; openTo = 1; Sfx("slam"); Sfx("gateOpen"); Shake(7, .4f); foreach (var m in mouths) fx.Spark(m.x, GY - 60, 26, Hot, 460, -1.57f, 2.4f, .18f, .7f); yield return .8f;
+            slagTo = n; float W = n * 32; Warn(arena.x, GY - 30, W, 34, 1.3f); Warn(arena.x + arena.w - W, GY - 30, W, 34, 1.3f); Sfx("warn"); marTo = W + 10; yield return .5f; openTo = 1; Sfx("slam"); Sfx("gateOpen"); Shake(7, .4f); foreach (var m in mouths) fx.Spark(m.x, GY - 60, 26, Hot, 460, -1.57f, 2.4f, .18f, .7f); yield return .8f;
             int a = Tile(arena.x + 1), b_ = Tile(arena.x + arena.w - 1), from = slag; slag = n; for (int i = from; i < n; i++) { if (room.At(a + i, FloorTy) == '#') { Carve(a + i, FloorTy, 1, 1, '!'); Pool(a + i); } if (room.At(b_ - i, FloorTy) == '#') { Carve(b_ - i, FloorTy, 1, 1, '!'); Pool(b_ - i); } if (i % 2 > 0) yield return .06f; } Sfx("burst", 1.1f, .7f); Shake(4, .3f);
         }
         readonly List<SpriteRenderer> pools = new List<SpriteRenderer>(); void Pool(int tx_) { var r = Art.Put(g.actors, Art_ + "slag" + (1 + tx_ % 2) + ".flame", Art.FrontGrass + 1, U.W(tx_ * 32 + 16, GY + 2), 1, 0, false); stage.Add(r.gameObject); pools.Add(r); }
-        void Cool() { foreach (var r in pools) if (r) Kit.Kill(r.gameObject); pools.Clear(); if (slag == 0) return; int a = Tile(arena.x + 1), b_ = Tile(arena.x + arena.w - 1); for (int i = 0; i < slag; i++) { if (room.At(a + i, FloorTy) == '!') Carve(a + i, FloorTy, 1, 1, '#'); if (room.At(b_ - i, FloorTy) == '!') Carve(b_ - i, FloorTy, 1, 1, '#'); } fx.Fluff(arena.x + slag * 16, GY, 14, Grey, 200); fx.Fluff(arena.x + arena.w - slag * 16, GY, 14, Grey, 200); slag = 0; marTo = 0; }
+        void Cool() { foreach (var r in pools) if (r) Kit.Kill(r.gameObject); pools.Clear(); if (slag == 0) return; int a = Tile(arena.x + 1), b_ = Tile(arena.x + arena.w - 1); for (int i = 0; i < slag; i++) { if (room.At(a + i, FloorTy) == '!') Carve(a + i, FloorTy, 1, 1, '#'); if (room.At(b_ - i, FloorTy) == '!') Carve(b_ - i, FloorTy, 1, 1, '#'); } fx.Fluff(arena.x + slag * 16, GY, 14, Grey, 200); fx.Fluff(arena.x + arena.w - slag * 16, GY, 14, Grey, 200); slag = slagTo = 0; marTo = 0; }
 
         // ================================================================= the entrance
         bool lit_; protected override void Idle(float dt)
@@ -141,7 +150,7 @@ namespace Unstrung
             if (wheel != null) { wheel.ang += wheel.vx / WheelR * dt; if (Rnd() < .8f) fx.Spark(wheel.x + Rand(-WheelR, WheelR), wheel.y + Rand(-WheelR, WheelR), 1, Rnd() < .6f ? Hot : Grey, 160, -1.57f, 1.4f, .16f, .5f); }
             if (ember.pose == "sun" && ember.pz[5] > .5f) hits.Add(new Box(ember.cx - 52, ember.cy - 52, 104, 104)); foreach (var t in twins) if (Here(t) && Rnd() < .25f) fx.Spark(t.cx + Rand(-12, 12), t.y + (t.ash ? 10 : -14), 1, t.ash && Rnd() < .5f ? Grey : Hot, 90, -1.57f, .7f, .09f, .7f);
         }
-        void Rest() { hoopAt = null; foreach (var t in twins) { t.Go(null); t.shadeTo = 0; t.sizeTo = 1; if (widow && t == ember) { t.pose = "fall"; continue; } t.hidden = t.air = t.trailOn = false; t.hover = t.rot = t.prot = t.open = t.tele = 0; t.pose = "idle"; t.bladeTo = float.NaN; } laneT = 0; marks.Clear(); }
+        void Rest() { hoopAt = null; foreach (var t in twins) { t.Go(null); t.shadeTo = 0; t.sizeTo = 1; if (widow && t == ember) { t.pose = "fall"; continue; } t.hidden = t.air = t.trailOn = false; t.hover = t.rot = t.prot = t.open = t.tele = 0; t.pose = "idle"; t.bladeTo = float.NaN; } laneT = 0; marks.Clear(); later.Clear(); }
         protected override void OnInterrupt() { if (wheel != null) Split(); Rest(); foreach (var e in g.ents) if (e is Shot z && z.o.Area && !z.friendly) z.dead = true; foreach (var d in decals) d.t = Max(d.t, d.max - .1f); }
         protected override void OnRecover() => Rest();
         protected override void OnDeath() { if (wheel != null) Split(); Rest(); ashTo = 1; Mood("#a8aac0", .5f, 2); ash.facing = Sign(ember.cx - ash.cx); if (ash.facing == 0) ash.facing = 1; ember.facing = -ash.facing; }
@@ -162,7 +171,7 @@ namespace Unstrung
         // ================================================================= moves
         protected override IEnumerable<Attack> Attacks()
         {
-            float d = Abs(ash.cx - bead.cx); if (widow) { int q_ = turn % 5; yield return new Attack("lone", Lone, q_ is 0 or 2 ? 1 : 0); yield return new Attack("hoop", Hoop, q_ is 1 or 3 ? 1 : 0); yield return new Attack("pyre", Pyre, q_ == 4 ? 1 : 0); yield break; }
+            float d = Abs(ash.cx - bead.cx); if (widow) { int q_ = turn % 5; yield return new Attack("stride", Stride, q_ is 0 or 2 ? 1 : 0); yield return new Attack("hoop", Hoop, q_ == 1 ? 1 : 0); yield return new Attack("lone", Lone, q_ == 3 ? 1 : 0); yield return new Attack("pyre", Pyre, q_ == 4 ? 1 : 0); yield break; }
             yield return new Attack("shadow", Shadowplay, 2.4f, () => phase >= 2); yield return new Attack("herd", Herd, 2.6f); yield return new Attack("pincer", Pincer, 2.6f); yield return new Attack("crossfire", Crossfire, 2); yield return new Attack("waltz", Waltz, d < 280 ? 3.2f : .5f);
             yield return new Attack("catapult", Catapult, 2.2f, () => phase >= 2); yield return new Attack("wheel", FireWheel, 1.8f, () => phase >= 2); yield return new Attack("sunrise", Sunrise, 1, () => phase >= 3);
         }
@@ -193,6 +202,13 @@ namespace Unstrung
 
         /// She drops coals round Bead while he is busy: first a mark on the floor, then the coal.
         void Coals(int n, float T = .95f) { var from = Bowl(ember); for (int i = 0; i < n; i++) { float X = Clamp(bead.cx + (i - (n - 1) / 2f) * 170, Lo + 30, Hi - 30); WarnFloor(X - 30, 60, T * speedMul, 18); Lob(from, X, T, 1000); } Sfx("throw"); fx.Spark(from.x, from.y, 8, Hot, 260); }
+        /// Fire that comes up where Bead is going: chalk first, T seconds, then n pillars. There is room to stand between them.
+        void Follow(int n, float gap = 112, float T = .5f, bool again = true)
+        {
+            if (again && phase >= 2) later.Add((.42f / speedMul, () => Follow(2, 120, .5f, false)));
+            float X0 = Clamp(bead.cx + bead.m.vx * T, Lo + 40, Hi - 40); for (int i = 0; i < n; i++) { float X = X0 + (i - (n - 1) / 2f) * gap; if (X < Lo + 16 || X > Hi - 16) continue; Warn(X - 24, GY - 190, 48, 190, T); later.Add((T / speedMul, () => { Pillar(X, .34f); })); } later.Add((T / speedMul, () => Sfx("burst", .5f, 1.2f)));
+        }
+        readonly List<(float t, Action fn)> later = new List<(float, Action)>(); void Laters(float dt) { if (mode != "fight") { later.Clear(); return; } for (int i = 0; i < later.Count; i++) { var q = later[i]; q.t -= dt; if (q.t > 0) { later[i] = q; continue; } later.RemoveAt(i--); q.fn(); } }
         /// No breath between this one and the next.
         bool On_(string a, float k) { if (Rnd() > k + phase * .1f) return false; Chain(a); return true; }
 
@@ -201,9 +217,9 @@ namespace Unstrung
             int rounds = phase >= 2 ? 2 : 1; const float PW = 130; ember.Say("raise", .5f); Face(ember); Sfx("charge"); ash.Go(Away(ash, 260)); yield return .4f; float pocket = Clamp(bead.cx, Lo + 90, Hi - 90);
             for (int r = 0; r < rounds; r++)
             {
-                var xs = new List<float>(); for (float X = Lo + 30; X < Hi - 20; X += 84) if (Abs(X - pocket) > PW / 2 + 22) xs.Add(X); float ex = ember.cx; float Dly(float X) => Abs(X - ex) / 3000; ember.Say("raise", .7f); if (r > 0 && phase >= 3) Coals(1, 1.1f); foreach (var X in xs) Warn(X - 22, GY - 230, 44, 230, .7f + Dly(X)); WarnFloor(pocket - PW / 2, PW, .7f, 8, Safe); yield return .7f;
+                var xs = new List<float>(); for (float X = Lo + 30; X < Hi - 20; X += 84) if (Abs(X - pocket) > PW / 2 + 22) xs.Add(X); float ex = ember.cx; float Dly(float X) => Abs(X - ex) / 3000; ember.Say("raise", .7f); if (r > 0) Coals(1, 1.1f); foreach (var X in xs) Warn(X - 22, GY - 230, 44, 230, .7f + Dly(X)); WarnFloor(pocket - PW / 2, PW, .7f, 8, Safe); yield return .7f;
                 xs.Sort((p, q) => Dly(p).CompareTo(Dly(q))); float t0 = 0; Sfx("burst", 1.2f); Shake(4, .3f); foreach (var X in xs) { float wt = Dly(X) - t0; if (wt > 1 / 60f) { yield return wt; t0 = Dly(X); } Pillar(X, .8f - t0); }
-                if (r == rounds - 1) ash.Go(PerchDive(pocket, .7f)); yield return .62f; pocket = Clamp(pocket + Pick(-1, 1) * Rand(200, 300), Lo + 90, Hi - 90);
+                if (r == rounds - 1) { ash.Go(PerchDive(pocket, .7f)); yield return .3f; Follow(3, 120); yield return .32f; } else yield return .62f; pocket = Clamp(pocket + Pick(-1, 1) * Rand(200, 300), Lo + 90, Hi - 90);
             }
             ember.pose = "idle"; yield return Join(); if (On_("waltz", .25f)) yield break; ember.pose = "tired"; yield return Open(ember, Rec(.5f)); ember.pose = "idle";
         }
@@ -224,8 +240,8 @@ namespace Unstrung
             var a = ash; var e = ember; int side = a.cx < bead.cx ? -1 : 1; a.Go(Away(a, 330, side)); e.Go(Away(e, 380, -side)); yield return Join(); Face(a); Face(e); side = -a.facing; if (e.facing == a.facing) { e.Go(Leap(e, a.cx < Lo + arena.w / 2 ? Hi - 90 : Lo + 90, 130, .5f)); yield return Join(); Face(e); }
             bool flip = phase >= 2 && Rnd() < .5f; float L = Abs(bead.cx - a.cx) + 260, lowT = flip ? 1.25f : .55f, highT = flip ? .6f : 1.5f, lo = Max(Lo, side < 0 ? a.cx : a.cx - L - a.w), hi = Min(Hi, side < 0 ? a.cx + L + a.w : a.cx); const float LH = 52; float ly = GY - 132, dir = e.facing, l0 = dir < 0 ? Lo : e.cx, l1 = dir < 0 ? e.cx : Hi;
             a.Say("crouch", lowT); e.Say("cast", highT); Sfx("charge"); Warn(lo, GY - 46, hi - lo, 46, lowT); Warn(l0, ly, l1 - l0, LH, highT, Orange);
-            IEnumerator Low() { yield return lowT; Sfx("dash", 1.2f); yield return Dash(a, -side, 1100, L, true); }
-            IEnumerator High() { yield return highT; Sfx("burst", 1.2f); Shake(3); Zone(l0, ly, l1 - l0, LH, .5f); laneT = laneMax = .5f; lane.SetPosition(0, U.W(e.cx + dir * 34, ly + LH / 2)); lane.SetPosition(1, U.W(dir < 0 ? Lo - 8 : Hi + 8, ly + LH / 2)); yield return .55f; }
+            IEnumerator Low() { yield return lowT; Sfx("dash", 1.2f); Follow(3); yield return Dash(a, -side, 1100, L, true); }
+            IEnumerator High() { yield return highT; Sfx("burst", 1.2f); Shake(3); Zone(l0, ly, l1 - l0, LH, .5f); laneT = laneMax = .5f; if (flip) Follow(2, 150, .6f); lane.SetPosition(0, U.W(e.cx + dir * 34, ly + LH / 2)); lane.SetPosition(1, U.W(dir < 0 ? Lo - 8 : Hi + 8, ly + LH / 2)); yield return .55f; }
             a.Go(Low()); e.Go(High()); yield return Join(); a.pose = "skid"; e.pose = "idle"; if (On_("waltz", .2f)) { yield return .1f; yield break; } yield return Open(a, Rec(.8f)); a.pose = "idle";
         }
 
@@ -238,7 +254,7 @@ namespace Unstrung
                 Face(a); Face(e); e.Say("cast", .45f); Sfx("charge"); var xs = new float[3]; for (int i = 0; i < 3; i++) { xs[i] = Clamp(bead.cx + (i - 1) * 150, Lo + 30, Hi - 30); WarnFloor(xs[i] - 28, 56, .45f + speedMul, 18); } yield return .45f;
                 Sfx("throw"); var from = Bowl(e); foreach (var X in xs) Lob(from, X, 1, 900); fx.Spark(from.x, from.y, 8, Hot, 260); e.pose = "cling"; yield return .35f;
                 Face(a); a.Say("throw", .42f); Sfx("warn"); float oy = a.y + 42, ang = Atan2(bead.cy - oy, bead.cx - a.cx); var end = RayEnd(a.cx, oy, ang); WarnLine(a.cx, oy, end.x, end.y, 26, .42f); yield return .42f;
-                Sfx("slash"); a.pose = "thrown"; foreach (float o in new[] { -.12f, 0, .12f }) Own(Fire(a.cx + a.facing * 30, oy, Cos(ang + o) * 720, Sin(ang + o) * 720, new Opt { art = Art_ + "match", color = "#ff8a30", r = 7, life = 2.5f }), 2.6f); yield return .22f; a.pose = "idle"; yield return .23f;
+                Sfx("slash"); a.pose = "thrown"; foreach (float o in new[] { -.12f, 0, .12f }) Own(Fire(a.cx + a.facing * 30, oy, Cos(ang + o) * 720, Sin(ang + o) * 720, new Opt { art = Art_ + "match", color = "#ff8a30", r = 7, life = 2.5f }), 2.6f); yield return .12f; Follow(3); yield return .1f; a.pose = "idle"; yield return .23f;
             }
             yield return Leap(e, e.cx, 20, .4f); if (On_("pincer", .2f)) yield break; e.pose = "tired"; yield return Open(e, Rec(.8f)); e.pose = "idle";   // her heat gives out
         }
@@ -251,7 +267,7 @@ namespace Unstrung
             float x2 = Front(0, 160); Warn(x2, GY - 260, 160, 200, .36f); a.tele = .36f; yield return .36f; a.pose = "slash2"; Sfx("slash", 1, 1.15f); a.vsq -= 3; Zone(x2, GY - 260, 160, 200, .12f); fx.Slash(a.cx + f * 78, GY - 170, -PI / 2, 190, Hot, .18f, f < 0);
             if (phase >= 1) { int s = Sign(bead.cx - a.cx); if (s == 0) s = 1; float back = Clamp(bead.cx + s * 140, Lo + 30, Hi - 30); WarnFloor(back - 30, 60, .8f * speedMul, 18); Face(e); e.pose = "cast"; Lob(Bowl(e), back, .8f, 1000); Sfx("throw"); }
             yield return .2f; Face(a); a.Say("crouch", .7f); Sfx("warn"); const float LL = 270, Reach = 150; int dir = a.facing; WarnLine(a.cx, GY - 34, a.cx + dir * (LL + Reach), GY - 34, 46, .7f); yield return .7f;
-            a.pose = "thrust"; Sfx("thrust", 1.2f); a.trailOn = true; float x0 = a.x; for (float t = 0; t < .2f; t += 1 / 60f) { a.x = Clamp(x0 + dir * LL * Min(1, t / .14f), Lo, Hi - a.w); hits.Add(new Box(dir > 0 ? a.cx : a.cx - Reach, GY - 58, Reach, 48)); yield return null; }
+            a.pose = "thrust"; Sfx("thrust", 1.2f); Follow(3); a.trailOn = true; float x0 = a.x; for (float t = 0; t < .2f; t += 1 / 60f) { a.x = Clamp(x0 + dir * LL * Min(1, t / .14f), Lo, Hi - a.w); hits.Add(new Box(dir > 0 ? a.cx : a.cx - Reach, GY - 58, Reach, 48)); yield return null; }
             a.trailOn = false; e.pose = "idle"; yield return .12f; a.pose = "stuck"; Sfx("clink"); fx.Spark(a.cx + dir * 34, GY - 4, 8, Hot, 300, -1.57f, 1.6f); yield return Open(a, Rec(.9f)); a.pose = "idle";
         }
 
@@ -264,7 +280,7 @@ namespace Unstrung
             {
                 float tx = Clamp(bead.cx, Lo + 40, Hi - 40); Warn(tx - 40, arena.y, 80, GY - arena.y, .8f); WarnFloor(tx - 60, 120, .85f, 50); Sfx("warn"); yield return .8f; a.hidden = false; a.cx = tx; a.y = arena.y; a.px = a.x; a.py = a.y; a.path.Clear(); a.pose = "dive"; a.pz = (float[])AshPose["dive"].Clone(); a.bladeTo = -88; a.pz[8] = -88; a.trailOn = true; Face(a);
                 for (int i = 0; i < 90; i++) { a.y += 1600 * F; hits.Add(a.Body); if (a.y + a.h >= GY) break; yield return null; }
-                Land(9, 60, 50); Sfx("explode"); fx.Ring(a.cx, GY - 10, 20, 200, .4f, Hot); foreach (int d in new[] { -1, 1 }) Shockwave(a.cx + d * 14, d, 380, 30, new Opt { life = .55f, color = "#ff9a4a" });
+                Land(9, 60, 50); Follow(4, 116); Sfx("explode"); fx.Ring(a.cx, GY - 10, 20, 200, .4f, Hot); foreach (int d in new[] { -1, 1 }) Shockwave(a.cx + d * 14, d, 380, 30, new Opt { life = .55f, color = "#ff9a4a" });
                 if (k < falls - 1) { yield return .35f; Sfx("leap"); a.air = a.trailOn = true; a.pose = "tumble"; yield return Up(.35f); }
             }
             yield return Join(); yield return Open(a, Rec(.9f)); a.pose = e.pose = "idle";
@@ -305,7 +321,7 @@ namespace Unstrung
                 if (r > 0) { yield return Fade(a, bead.cx + Pick(-1, 1) * 260, 2.3f, 1300); }
                 Face(a); int f = a.facing; float l = f > 0 ? a.cx - 40 : a.cx - Big_; float wd = Big_ + 40; float x0 = Max(arena.x, l), x1 = Min(arena.x + arena.w, l + wd); a.Say("windup", .62f); Warn(x0, GY - 66, x1 - x0, 66, .62f); Sfx("warn"); yield return .62f; a.pose = "slash1"; Sfx("slash", 1.3f, .7f); Shake(5, .2f); Zone(x0, GY - 66, x1 - x0, 66, .13f); fx.Slash(a.cx + f * 200, GY - 40, f > 0 ? 0 : PI, 380, Hot); fx.Spark(a.cx + f * 300, GY - 6, 14, Hot, 420, -1.57f, 2.2f); yield return .22f;
                 Warn(x0, GY - 330, x1 - x0, 236, .5f); a.tele = .5f; yield return .5f; a.pose = "slash2"; Sfx("slash", 1.3f, .85f); Shake(4, .15f); Zone(x0, GY - 330, x1 - x0, 236, .13f); Coals(phase); fx.Slash(a.cx + f * 190, GY - 220, -PI / 2, 380, Hot, .18f, f < 0); yield return .5f;
-                float X = Clamp(bead.cx, Lo + 60, Hi - 60); a.cx = Clamp(X - f * 210, Lo + 30, Hi - 30); Face(a); a.Say("windup", .7f); Warn(X - 64, arena.y, 128, GY - arena.y, .7f); Sfx("charge", 1.2f); yield return .7f; a.pose = "slash1"; a.pz[8] = 80; Sfx("slam", 1.3f); Sfx("slash", 1.2f, .6f); Shake(9, .3f); g.cam.Kick(0, 7); Zone(X - 64, arena.y, 128, GY - arena.y, .14f); fx.Slash(X, GY - 130, PI / 2, 420, Hot); fx.Spark(X, GY - 6, 24, Hot, 560, -1.57f, 2.4f); fx.Dust(X, GY, 14, look.dust, 260); yield return .3f;
+                float X = Clamp(bead.cx, Lo + 60, Hi - 60); a.cx = Clamp(X - f * 210, Lo + 30, Hi - 30); Face(a); a.Say("windup", .7f); Warn(X - 64, arena.y, 128, GY - arena.y, .7f); Sfx("charge", 1.2f); yield return .7f; a.pose = "slash1"; a.pz[8] = 80; Sfx("slam", 1.3f); Sfx("slash", 1.2f, .6f); Shake(9, .3f); g.cam.Kick(0, 7); Zone(X - 64, arena.y, 128, GY - arena.y, .14f); Follow(4, 116); fx.Slash(X, GY - 130, PI / 2, 420, Hot); fx.Spark(X, GY - 6, 24, Hot, 560, -1.57f, 2.4f); fx.Dust(X, GY, 14, look.dust, 260); yield return .3f;
             }
             // his own size again, and nothing to stand on
             Light(.5f); a.sizeTo = 1; a.shadeTo = 0; a.air = true; a.pose = "tumble"; a.y = GY - a.h - 130; Sfx("drop"); e.Go(Leap(e, e.cx, 20, .45f)); float y0 = a.y; for (float t = 0; t < .3f; t += 1 / 60f) { a.y = Lerp(y0, GY - a.h, t * t / .09f); yield return null; } a.air = false; a.y = GY - a.h; a.vsq += 6; Sfx("land", 1.2f); Shake(4); a.pose = "stuck"; e.pose = "tired"; a.open = e.open = 1; yield return Join(); a.open = e.open = 1; e.pose = "tired"; yield return Rec(1.35f); a.open = e.open = 0; a.pose = e.pose = "idle";
@@ -321,31 +337,64 @@ namespace Unstrung
             }
             yield return Fade(a, bead.cx + side * 60, 1, 1200); yield return .3f; a.shadeTo = 0; yield return PerchDive(Clamp(bead.cx, Lo + 50, Hi - 50), .55f); if (phase >= 4) yield return Open(a, .35f); a.pose = "idle";
         }
-        IEnumerator Hoop()
-        {   // her ring, alight: along the floor to the far wall and back into his hand. It is the only light in the room
-            turn++; var a = ash; int side = bead.cx < Mid ? 1 : -1; yield return Fade(a, side > 0 ? Hi - 90 : Lo + 90, 1, 1700); a.shadeTo = 0; int d = -side; a.facing = d; for (int r = 0; r < 2; r++)
+        /// Gone into the dark in one place, there in another: a furnace mouth, a wall, the roof.
+        IEnumerator Slip(float X, float feet)
+        {
+            var a = ash; a.shadeTo = 1; a.pose = "crouch"; a.air = true; a.trailOn = false; fx.Fluff(a.cx, a.cy, 7, Grey, 240); Sfx("rustle", .8f, .9f); float x0 = a.x; for (float t = 0; t < .13f; t += 1 / 60f) { a.x = Clamp(a.x - a.facing * 5, Lo, Hi - a.w); yield return null; }
+            a.hidden = true; yield return .05f; a.cx = Clamp(X, Lo + 26, Hi - 26); a.y = feet - a.h; a.px = a.x; a.py = a.y; a.rot = a.prot = 0; a.path.Clear(); a.hidden = false; a.shade = 1; a.shadeTo = 0; a.air = feet < GY - 2; a.vy = 0; Face(a); fx.Fluff(a.cx, a.cy, 6, Grey, 200); fx.Spark(a.cx, a.cy, 8, Hot, 260);
+        }
+        /// Drawing back while the chalk is on the floor.
+        IEnumerator Coil(string pose, float T, float back = 46) { var a = ash; a.Say(pose, T); float d = -a.facing * back; for (float t = 0; t < T / speedMul; t += 1 / 60f) { a.x = Clamp(a.x + d / T * F, Lo, Hi - a.w); yield return null; } }
+        IEnumerator Stride()
+        {   // out of one furnace mouth and into the other, off the walls, out of the roof. He is never where he struck from
+            turn++; var a = ash; var seq = Pick(new[] { 0, 0, 2, 1, 3 }, new[] { 1, 0, 3, 0, 2 }, new[] { 0, 1, 2, 0, 3 }); int side = bead.cx < Mid ? 1 : -1; float left = arena.x + 84, right = arena.x + arena.w - 84;
+            for (int i = 0; i < seq.Length; i++)
             {
-                if (r == 1) { yield return Fade(a, d > 0 ? Hi - 90 : Lo + 90, 1, 1900); a.shadeTo = 0; d = -d; a.facing = d; }   // the second from the other end
-                float x0 = a.cx + d * 50, x1 = d > 0 ? Hi - 50 : Lo + 50, hop = r * 150; a.Say("throw", .6f); Sfx("charge");
-                Vector2 P(float X) { float k = Mathf.Clamp01((X - x0) / (x1 - x0)); return new Vector2(X, GY - 46 - Abs(Sin(k * PI * 2.5f)) * hop); }
-                if (hop < 1) Warn(Min(x0, x1), GY - 90, Abs(x1 - x0), 90, .62f); else for (int i = 0; i < 14; i++) { var p = P(Lerp(x0, x1, i / 14f)); var q = P(Lerp(x0, x1, (i + 1) / 14f)); WarnLine(p.x, p.y, q.x, q.y, 80, .62f); }
-                yield return .62f; a.pose = "thrown"; Sfx("throw", 1.2f, .7f); float X_ = x0; hoopA = 0; for (int leg = 0; leg < 2 - r; leg++)
+                float T = i == 3 ? .7f : .46f; side = -side; float X = side < 0 ? left : right;
+                switch (seq[i])
                 {
-                    float to = leg == 0 ? x1 : x0; int m = Sign(to - X_); if (leg == 1) { a.pose = "catch"; Sfx("clink", 1.2f, .7f); Shake(5, .2f); fx.Spark(X_, GY - 40, 16, Hot, 420); for (int i = 0; i < 24; i++) { hoopA += m * 4; hoopAt = P(X_); if (i == 4) { if (hop < 1) Warn(Min(x0, x1), GY - 90, Abs(x1 - x0), 90, .4f); else for (int q = 0; q < 14; q++) { var p1 = P(Lerp(x0, x1, q / 14f)); var p2 = P(Lerp(x0, x1, (q + 1) / 14f)); WarnLine(p1.x, p1.y, p2.x, p2.y, 80, .4f); } } yield return null; } yield return .08f; }
-                    for (int i = 0; i < 300 && (to - X_) * m > 0; i++) { X_ += m * 1080 * F; hoopA -= m * 15; var p = P(X_); hoopAt = p; hits.Add(new Box(p.x - 34, p.y - 36, 68, 74)); if (Rnd() < .7f) fx.Spark(p.x, p.y + 30, 1, Hot, 240, m > 0 ? PI + .5f : -.5f, .8f, .15f, .4f); yield return null; }
+                    case 0:   // low, out of the mouth of a furnace: jump it
+                        if (Abs(bead.cx - X) < 150) { side = -side; X = side < 0 ? left : right; } yield return Slip(X, GY); { int d = -side; a.facing = d; float L = Min(Abs(bead.cx - X) + 330, Hi - Lo - 120), l = d > 0 ? X : X - L; Warn(l, GY - 50, L, 50, T); Sfx("clink", 1, 1.2f); yield return Coil("crouch", T, 30); Sfx("dash", 1.2f); yield return Dash(a, d, 1500, L, true); } break;
+                    case 1:   // off the wall, straight at Bead
+                        yield return Slip(side < 0 ? Lo + 30 : Hi - 30, GY - 210); { a.pose = "aim"; float tx = Clamp(bead.cx, Lo + 50, Hi - 50), ty = GY - a.h / 2; if (Abs(tx - a.cx) > 640) tx = a.cx + Sign(tx - a.cx) * 640; a.bladeTo = -Atan2(ty - a.cy, Abs(tx - a.cx)) * Mathf.Rad2Deg; WarnLine(a.cx, a.cy, tx, ty, 46, T); WarnFloor(tx - 50, 100, T + .1f, 40); Sfx("warn"); a.Say("aim", T); yield return T; yield return Plunge(tx, ty, 1500); } break;
+                    case 2:   // across the room at the height of a jump: stay down
+                        yield return Slip(side < 0 ? Lo + 30 : Hi - 30, GY - 104); { int d = -side; a.facing = d; float l = Lo, W = Hi - Lo; Warn(l, GY - 164, W, 64, T + .04f); Sfx("warn"); yield return Coil("crouch", T + .04f, 8); Sfx("dash", 1.3f, 1.2f); yield return Dash(a, d, 1650, W, true); } break;
+                    default:   // out of the roof
+                        { float tx = Clamp(bead.cx + bead.m.vx * .18f, Lo + 50, Hi - 50); yield return Slip(tx, Max(arena.y + 150, GY - 400)); Warn(tx - 38, a.y + 40, 76, GY - a.y - 40, T + .06f); WarnFloor(tx - 60, 120, T + .16f, 46); a.bladeTo = -88; a.Say("aim", T); Sfx("warn"); yield return T + .06f; yield return Plunge(tx, GY - a.h / 2, 1700); foreach (int d in new[] { -1, 1 }) Shockwave(a.cx + d * 14, d, 400, 30, new Opt { life = .5f, color = "#ff9a4a" }); } break;
                 }
-                hoopAt = null; Sfx("clink", 1.2f); a.vsq += 3; a.pose = "idle"; if (r == 0) yield return .2f; else { fx.Spark(x1, GY - 46, 18, Hot, 420); yield return Fade(a, x1 - d * 30, 1, 1900); a.shadeTo = 0; a.facing = -d; }
+                if (seq[i] != 2) Follow(3); yield return i == 2 ? .2f : .06f;
             }
-            yield return Open(a, 1f); a.pose = "idle";
+            a.pose = "stuck"; yield return Open(a, 1.15f); a.pose = "idle";
+        }
+        IEnumerator Plunge(float tx, float ty, float sp)
+        {
+            var a = ash; Sfx("dash"); float dx = tx - a.cx, dy = ty - a.cy, d = Max(1, Hypot(dx, dy)); a.pose = "dive"; a.trailOn = true; a.air = true; for (int i = 0; i < 90; i++) { float q = sp * F; a.x += dx / d * q; a.y += dy / d * q; hits.Add(a.Body); if (a.y + a.h >= GY) break; a.x = Clamp(a.x, Lo, Hi - a.w); yield return null; } Land(6, 50, 40);
+        }
+        IEnumerator Hoop()
+        {   // her ring, alight. He throws it down the hall, runs along the wall beside it as a shadow, and is there to catch it: low, low, then in great hops with him behind it
+            turn++; var a = ash; int side = bead.cx < Mid ? 1 : -1; yield return Fade(a, side > 0 ? Hi - 80 : Lo + 80, 1, 1900); a.shadeTo = 0; int d = -side; for (int r = 0; r < 3; r++)
+            {
+                a.facing = d; float x0 = a.cx + d * 50, x1 = d > 0 ? Hi - 50 : Lo + 50, hop = r == 2 ? 150 : 0, T = r == 0 ? .62f : .55f; Sfx("charge");
+                Vector2 P(float X) { float k = Mathf.Clamp01((X - x0) / (x1 - x0)); return new Vector2(X, GY - 46 - Abs(Sin(k * PI * 2.5f)) * hop); }
+                if (hop < 1) Warn(Min(x0, x1), GY - 90, Abs(x1 - x0), 90, T); else for (int i = 0; i < 14; i++) { var p = P(Lerp(x0, x1, i / 14f)); var q = P(Lerp(x0, x1, (i + 1) / 14f)); WarnLine(p.x, p.y, q.x, q.y, 80, T); }
+                a.Say("throw", T); for (float t = 0; t < T / speedMul; t += 1 / 60f) { if (r > 0) { hoopA += d * 5; hoopAt = P(x0); } a.x = Clamp(a.x - d * 40 * F, Lo, Hi - a.w); yield return null; } a.pose = "thrown"; Sfx("throw", 1.2f, .7f); if (r == 0) hoopA = 0; float X_ = x0; bool gone = false;
+                for (int i = 0; i < 300 && (x1 - X_) * d > 0; i++)
+                {
+                    if (i == 30 && r < 2) Follow(3); if (!gone && i == 8) { gone = true; if (r < 2) a.Go(Fade(a, d > 0 ? Hi - 80 : Lo + 80, 1, 1250)); } X_ += d * 1080 * F; hoopA -= d * 15; var p = P(X_); hoopAt = p; hits.Add(new Box(p.x - 34, p.y - 36, 68, 74)); if (Rnd() < .7f) fx.Spark(p.x, p.y + 30, 1, Hot, 240, d > 0 ? PI + .5f : -.5f, .8f, .15f, .4f); yield return null;
+                }
+                fx.Spark(x1, GY - 46, 18, Hot, 420); Sfx("clink", 1.2f); Shake(4, .2f); while (a.co.Count > 0) yield return null; a.shadeTo = 0; a.vsq += 3; if (r < 2) a.pose = "catch"; d = -d; if (r < 2) yield return .08f;
+            }
+            hoopAt = null; yield return PerchDive(Clamp(bead.cx, Lo + 50, Hi - 50), .5f); a.pose = "idle";
         }
         IEnumerator Pyre()
-        {   // the blade in the floor, and what is left of her fire runs out from it both ways, twice, the second time where the first was not
-            turn++; var a = ash; yield return Fade(a, Clamp(Mid + (bead.cx < Mid ? 120 : -120), Lo + 90, Hi - 90), 1, 1500); a.shadeTo = 0; Face(a); a.Say("windup", .5f); Sfx("charge", 1.2f); yield return .5f; Land(8, 60, 50); Sfx("burst", 1.2f);
-            for (int w_ = 0; w_ < 3; w_++)
+        {   // the blade in the floor, and what is left of her fire runs out from it both ways. Then out of the floor, and down again somewhere else
+            turn++; var a = ash; float from = bead.cx < Mid ? 1 : -1; for (int w_ = 0; w_ < 3; w_++)
             {
-                var xs = new List<float>(); float off = w_ % 2 > 0 ? 160 : 85; for (int k = 0; k < 12; k++) foreach (int d in new[] { -1, 1 }) { float X = a.cx + d * (off + k * 150); if (X > Lo + 16 && X < Hi - 16) xs.Add(X); } float T = w_ == 0 ? .75f : .6f; foreach (float X in xs) Warn(X - 24, GY - 230, 48, 230, T + Abs(X - a.cx) / 2600); a.tele = T; yield return T; Sfx("burst"); Shake(5, .25f); xs.Sort((p, q) => Abs(p - a.cx).CompareTo(Abs(q - a.cx))); float t0 = 0; foreach (float X in xs) { float wt = Abs(X - a.cx) / 2600 - t0; if (wt > 1 / 60f) { yield return wt; t0 += wt; } Pillar(X, .4f); } yield return .25f;
+                float at = Clamp(Mid + from * (w_ == 0 ? 130 : w_ == 1 ? -260 : 40), Lo + 90, Hi - 90), T = w_ == 0 ? .8f : .7f; var xs = new List<float>(); for (int k = 0; k < 12; k++) foreach (int d in new[] { -1, 1 }) { float X = at + d * (85 + k * 150); if (X > Lo + 16 && X < Hi - 16) xs.Add(X); }
+                Sfx("charge", 1.1f); foreach (float X in xs) Warn(X - 24, GY - 230, 48, 230, T + Abs(X - at) / 2600); WarnFloor(at - 60, 120, T, 50); yield return Slip(at, Max(arena.y + 170, GY - 330)); a.bladeTo = -88; a.Say("aim", T); yield return Max(.05f, T - .18f * speedMul - .16f); yield return Plunge(at, GY - a.h / 2, 2000); Land(8, 60, 50); Sfx("burst", 1.2f);
+                xs.Sort((p, q) => Abs(p - at).CompareTo(Abs(q - at))); float t0 = 0; foreach (float X in xs) { float wt = Abs(X - at) / 2600 - t0; if (wt > 1 / 60f) { yield return wt; t0 += wt; } Pillar(X, .4f); } yield return .1f;
             }
-            a.pose = "stuck"; yield return Open(a, 2f); a.pose = "idle";
+            a.pose = "stuck"; yield return Open(a, 1.8f); a.pose = "idle";
         }
 
         // ================================================================= phases
