@@ -49,17 +49,16 @@ namespace Unstrung.EditorTools
     }
     class ImportRules : AssetPostprocessor
     {
-        /// Another number for Windows, so pictures already made for the Mac are made again for it (Unity would reuse them).
-        public override uint GetVersion() => EditorUserBuildSettings.activeBuildTarget == BuildTarget.StandaloneWindows64 ? 1006u : 6u;
+        public override uint GetVersion() => 7;
         void OnPreprocessTexture()
         {
             if (assetPath.Contains("Unstrung/Resources/Art/")) { var a = (TextureImporter)assetImporter; string n = System.IO.Path.GetFileNameWithoutExtension(assetPath); bool both = n == "fill" || assetPath.Contains("tile/deep") || assetPath.Contains("tile/molten") || assetPath.Contains("tile/iceslab") || assetPath.Contains("tile/draft"), strip = both || n is "top" or "side" or "under" or "far" or "mid" or "near" || assetPath.Contains("thread/") || assetPath.Contains("tile/plank") || assetPath.Contains("tile/pins") || assetPath.Contains("tile/surface") || assetPath.Contains("tile/icetop") || assetPath.Contains("tile/iceedge"); a.textureType = TextureImporterType.Default; a.sRGBTexture = true; a.alphaIsTransparency = true; a.npotScale = TextureImporterNPOTScale.None; a.mipmapEnabled = true; a.wrapModeU = strip ? TextureWrapMode.Repeat : TextureWrapMode.Clamp; a.wrapModeV = both ? TextureWrapMode.Repeat : TextureWrapMode.Clamp; a.maxTextureSize = 4096; a.textureCompression = TextureImporterCompression.Uncompressed; a.filterMode = FilterMode.Trilinear; return; } if (!assetPath.Contains("Unstrung/Resources/Textures")) return; var t = (TextureImporter)assetImporter; t.textureType = TextureImporterType.Default; t.sRGBTexture = false; t.wrapMode = TextureWrapMode.Repeat; t.mipmapEnabled = true; t.anisoLevel = 8; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; }
-        /// Unity will not shrink pictures of odd sizes by itself. ASTC can, and every Apple chip reads it: a fifth of the size, no visible loss.
-        /// PC graphics cards read BC7 instead, which wants sides that divide by four: nudge those by a pixel or two, and leave the tiny ones as they are.
+        /// BC7: a quarter of the size, no visible loss, and every PC and every Mac reads it. (ASTC turns to noise on anything but Apple chips.)
+        /// It wants sides that divide by four, and Unity will not see to that by itself: nudge them by a pixel or two, and leave the tiny ones as they are.
         void OnPostprocessTexture(Texture2D t)
         {
-            if (!assetPath.Contains("Unstrung/Resources/Art/")) return; if (context.selectedBuildTarget != BuildTarget.StandaloneWindows64) { EditorUtility.CompressTexture(t, TextureFormat.ASTC_5x5, TextureCompressionQuality.Normal); return; }
-            int w = t.width, h = t.height, W = (w + 2) / 4 * 4, H = (h + 2) / 4 * 4; if (W != w || H != h) { if (w * h < 128 * 128) return; var px = Resize(t.GetPixels32(), w, h, W, H); t.Reinitialize(W, H, TextureFormat.RGBA32, true); t.SetPixels32(px); t.Apply(true); }
+            if (!assetPath.Contains("Unstrung/Resources/Art/")) return; int w = t.width, h = t.height, W = (w + 2) / 4 * 4, H = (h + 2) / 4 * 4;
+            if (W != w || H != h) { if (w * h < 128 * 128) return; var px = Resize(t.GetPixels32(), w, h, W, H); t.Reinitialize(W, H, TextureFormat.RGBA32, true); t.SetPixels32(px); t.Apply(true); }
             EditorUtility.CompressTexture(t, TextureFormat.BC7, TextureCompressionQuality.Normal);
         }
         static Color32[] Resize(Color32[] a, int w, int h, int W, int H)
