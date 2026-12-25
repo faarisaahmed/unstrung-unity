@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Makes both downloads from finished builds: release.sh <version> <folder with mac/ and windows/> <out folder>
 # The builds come from Setup.ReleaseMac and Setup.ReleaseWindows (run Unity with -executeMethod Unstrung.EditorTools.Setup.ReleaseMac).
-# Building from a copy of the project keeps the open one as it is.
+# Build from a copy of the project (Assets, Packages, ProjectSettings, Library), after running prepare.py on the copy.
 # Needs makensis (brew install makensis) and Python with dmgbuild and pillow (set PY to that python).
 set -e
 V=$1 B=${2:A} O=${3:A} H=${0:A:h}; PY=${PY:-python3}; mkdir -p $O; A=$(mktemp -d)
