@@ -27,7 +27,7 @@
 {"id":"selene","name":"Selene","epithet":"The Unstrung Moon","area":"cradle","hp":3900,"polish":4,"reward":[]}
 {"id":"hollowthread","name":"The Hollow Thread","epithet":"What Was Always Missing","area":"cradle","hp":1900,"polish":4,"reward":[]}
 {"id":"unraveller","name":"The Unraveller","epithet":"End of Every Thread","area":"unwoven","hp":2150,"polish":4,"optional":true,"reward":[{"item":"key","id":"voidThread"},{"item":"knot","id":"voidknot"}]}
-{"id":"lintking","name":"The Lint King","epithet":"Sovereign of Fluff","area":"dunes","hp":1450,"polish":2,"optional":true,"reward":[{"item":"knot","id":"lintcrown"},{"item":"ring"}]}
+{"id":"lintking","name":"The Lint King","epithet":"Sovereign of Fluff","area":"dunes","hp":980,"polish":2,"optional":true,"reward":[{"item":"knot","id":"lintcrown"},{"item":"ring"}]}
 {"id":"hoarder","name":"Glint Hoarder","epithet":"Who Kept Everything","area":"dunes","hp":1550,"polish":2,"optional":true,"reward":[{"item":"glints","value":1500},{"item":"knot","id":"greedknot"}]}
-{"id":"rollmasters","name":"The Rollmaster Trio","epithet":"Whirl, Carom, Vortice","area":"town","hp":1400,"polish":2,"optional":true,"reward":[{"item":"notch"},{"item":"knot","id":"steadyknot"}]}
+{"id":"rollmasters","name":"The Rollmaster Trio","epithet":"Whirl, Carom, Vortice","area":"town","hp":1180,"polish":2,"optional":true,"reward":[{"item":"notch"},{"item":"knot","id":"steadyknot"}]}
 {"id":"firstbead","name":"The First Bead","epithet":"Before the Strand","area":"echoes","hp":3000,"polish":4,"optional":true,"reward":[]}

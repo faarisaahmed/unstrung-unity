@@ -193,4 +193,45 @@
     bone('thigh2', .3, 2.5, .5, 1.25), bone('shin2', .5, 1.25, 1.05, .2), at('shoe2', 1.05, .22), at('torso', .15, 2.5, { r: 3 }), at('hole', .15, 2.5), at('heart.glow', .1, 3.3, { m: 'pulse', a: .14, s: 7 }), at('heart', .1, 3.3, { m: 'pulse', a: .1, s: 7 }), bone('thigh', .02, 2.5, -.58, 1.35), bone('shin', -.58, 1.35, -.82, .12), at('shoe', -.82, .16),
     at('flap', .5, 4.05), at('mask', -.05, 4.46), at('eyes.glow', -.36, 5.2, { k: .8 }), at('eye1', -.52, 5.2, { m: 'eye', a: .03 }), at('eye2', -.04, 5.28, { m: 'eye', a: .03 }), at('crown', .06, 5.84, { r: -13 }), at('needle', -2.1, 2.4, { r: -20 }), bone('uarm', .35, 3.82, -.5, 2.8), bone('farm', -.5, 2.8, -1.95, 2.42), at('hand', -2.1, 2.4, { r: -20 }), at('pad', .4, 4), at('ball', 0, 1.94), at('slit', -.4, 2.1)].map(p => ({ m: 'none', ...p })));
   sprite('face/lintking', 300, 300, 200, .5, .5, c => { const s = ell(150, 150, 139, 139); clipTo(c, s, () => { const put = (f, x, y, k, a = 0) => { c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); f(c); c.restore(); }; G(c, ell(150, 150, 150, 150), SMOKE, { w: 0, size: 34, tone: (x, y) => .36 - (x + y - 300) / 1500, flow: (x, y) => Math.atan2(y - 260, x - 60) + 1.5, sh: .3 }); put(cc => { cc.translate(-230, -520); SPR[B + '.collar'].fn(cc); }, 168, 282, .62); put(mask, 150, 244, .84); put(cc => { eyeAt(cc, -56, -98, 21, 22, .5); eyeAt(cc, 4, -106, 28, 25, .12); }, 150, 244, .84); put(cc => { cc.translate(-190, -420); crown(cc); }, 156, 106, .5, .2); put(cc => { cc.translate(-170, -90); SPR[B + '.pad'].fn(cc); }, 206, 282, .8); }); outline(c, s, 9); }, 5);
+  // ============================================================== his hall
+  // the heap he sleeps in: a hill of sweepings with things lost in it. Pivot: middle of its foot
+  sprite(B + '.heap', 1500, 760, P, .5, 1 - 716 / 760, c => {
+    pin(c, 1130, 420, 1250, 176, BTN[0], 24, 11); pin(c, 420, 440, 318, 214, K.BLUE, 22, 11);
+    fill(c, ell(820, 380, 170, 150), SMOKE[1]); mass(c, [
+      { p: [[760, 700], [770, 560], [780, 420], [790, 330]], w: [420, 440, 330, 120], t0: .16, t1: .3, locks: 0, fold: 0 },
+      { p: [[760, 640], [1000, 610], [1200, 560], [1340, 610], [1450, 690]], w: [200, 330, 270, 160, 8], t0: .24, t1: .46, dye: 3, locks: 8 },
+      { p: [[760, 640], [520, 600], [320, 560], [170, 620], [60, 696]], w: [200, 340, 280, 160, 8], t0: .4, t1: .7, dye: 3, locks: 8 },
+      { p: [[980, 640], [1060, 470], [1010, 330], [890, 250], [800, 260]], w: [240, 330, 270, 160, 8], t0: .26, t1: .5, dye: 2, locks: 6 },
+      { p: [[520, 650], [470, 490], [540, 330], [690, 220], [830, 196], [900, 250]], w: [240, 340, 330, 220, 110, 8], t0: .46, t1: .86, dye: 4, locks: 7 },
+      { p: [[620, 690], [700, 560], [840, 500], [960, 540], [1000, 640]], w: [200, 280, 250, 170, 8], t0: .44, t1: .74, dye: 4, locks: 5 },
+    ], 71);
+    K.btn(c, 372, 600, 46, K.BLUE, { th: '#f3dcb8', seed: 3 }); K.btn(c, 1180, 612, 40, BTN[0], { th: '#ffd9b0', seed: 5 }); K.btn(c, 850, 640, 34, GOLD, { th: '#7a2034', seed: 6 });
+    const comb = K.poly([[590, 420], [720, 380], [730, 410], [600, 452]]); G(c, comb, GOLD, { w: 9, size: 10 }); for (let i = 0; i < 8; i++) ink(c, [[606 + i * 16, 446 - i * 5], [614 + i * 16, 492 - i * 5]], 8, { t0: 0, t1: .2 });
+    yarn(c, spline([[930, 420], [1010, 460], [1080, 430], [1130, 500], [1090, 560]]), 12, '#c23a3a', { t1: .5 });
+  }, 7);
+  // a cloud of it, thick enough to stand on. Pivot: the middle of its top
+  sprite(B + '.cloud', 1000, 420, P, .5, 1 - 120 / 420, c => {
+    mass(c, [
+      { p: [[500, 250], [690, 270], [850, 220], [930, 130], [890, 70]], w: [150, 190, 150, 80, 6], t0: .3, t1: .6, dye: 2, locks: 5 },
+      { p: [[500, 240], [310, 270], [150, 230], [70, 150], [110, 90]], w: [150, 190, 150, 80, 6], t0: .5, t1: .84, dye: 2, locks: 5 },
+      { p: [[330, 220], [440, 310], [590, 340], [720, 300], [760, 250]], w: [120, 170, 150, 90, 6], t0: .3, t1: .4, dye: 2, locks: 4 },
+      { p: [[210, 180], [360, 176], [520, 178], [680, 176], [810, 184]], w: [70, 130, 140, 120, 8], t0: .66, t1: .8, dye: 3, locks: 4, fold: .8 },
+    ], 81);
+    K.btn(c, 640, 262, 26, K.BLUE, { th: '#f3dcb8', seed: 4 });
+  }, 6);
+  // the long red carpet, seen from the side: a band that repeats. And its roll
+  const RUG = ['#2a0716', '#5c1128', '#97203a', '#c63d49', '#e98274'];
+  tiled(B + '.carpet', 512, 74, 150, .5, .5, (c, W, H, T) => { const X = []; for (let x = -40; x <= W + 240; x += 6) X.push(x); const top = x => 14 + wave(x, W, 3, 5, 4, 20) * 5, s = [...X.map(x => [x, top(x)]), ...X.slice().reverse().map(x => [x, 58 + wave(x, W, 4, 7, 4, 20) * 4])]; paint(c, s, { cols: RUG, size: 15, seed: 3, tone: (x, y) => .82 - (y - 10) / 80, flow: () => .03 }); ink(c, X.map(x => [x, top(x) + 15]), 9, { col: GOLD[3], t0: 0, t1: 0 }); for (let i = 0; i < 8; i++) T(i * 64 + 20, x => { fill(c, [[x, 36], [x + 14, 44], [x, 52], [x - 14, 44]], GOLD[4]); ink(c, [[x + 24, 60], [x + 22, 71]], 5, { col: GOLD[2], t0: 0, t1: .3 }); ink(c, [[x + 38, 60], [x + 39, 72]], 5, { col: GOLD[3], t0: 0, t1: .3 }); }); ink(c, X.map(x => [x, top(x)]), 9, { t0: 0, t1: 0 }); ink(c, X.map(x => [x, 58 + wave(x, W, 4, 7, 4, 20) * 4]), 9, { t0: 0, t1: 0 }); }, 4);
+  sprite(B + '.rugroll', 340, 340, P, .5, .5, c => { G(c, ell(170, 170, 150, 148), RUG, { round: 1, w: 12, size: 20, seed: 4 }); const q = []; for (let i = 0; i < 70; i++) { const a = i * .34, R = 138 - i * 1.85; q.push([170 + Math.cos(a) * R, 170 + Math.sin(a) * R]); } ink(c, spline(q), 15, { col: GOLD[3], t0: 0, t1: .2 }); ink(c, spline(q.map(([x, y]) => [x + 5, y + 7])), 9, { t0: 0, t1: .2 }); fill(c, ell(170, 170, 12, 12), INK); K.hi(c, [[66, 120], [90, 80], [130, 52]], 9, '#ffd0b8'); }, 4);
+  // rolled carpets standing on end, the pillars of the hall. Pivot: foot
+  const pillar = (cols, trim, sd) => c => { const t = tube([[165, 2210], [168, 1500], [162, 800], [166, 120]], [214, 206, 208, 200], { flat: 1, step: 14 }); limb(c, t, cols, { t0: .4, t1: .56, w: 13, size: 26, seed: sd, sh: .45, cut: .2, form: .4, in: () => {
+      for (let y = 210; y < 2200; y += 236) { const z = K.poly([[165, y], [250, y + 104], [165, y + 208], [80, y + 104]], 1.5, sd, 16); fill(c, z, trim[1], .85); outline(c, z, 6, { seed: y }); fill(c, K.poly([[165, y + 52], [206, y + 104], [165, y + 156], [124, y + 104]], 1.5, sd, 16), trim[0], .9); for (const s of [-1, 1]) fill(c, ell(165 + s * 78, y + 222, 11, 11), trim[1], .8); }
+      ink(c, spline([[222, 120], [226, 900], [218, 1500], [224, 2210]]), 12, { col: '#120a20', a: .6, t0: 0, t1: 0 }); } });
+    G(c, ell(166, 110, 101, 62), cols, { round: 1, w: 12, size: 14 }); const q = []; for (let i = 0; i < 40; i++) { const a = i * .4, R = 1 - i / 44; q.push([166 + Math.cos(a) * 88 * R, 110 + Math.sin(a) * 52 * R]); } ink(c, spline(q), 9, { col: trim[1], t0: 0, t1: .2 });
+    for (const y of [620, 1560]) { const b = spline([[54, y - 8], [110, y + 18], [220, y + 18], [276, y - 8]]); ink(c, b, 44, { t0: 0, t1: 0 }); ink(c, b, 28, { col: GOLD[3], t0: 0, t1: 0 }); K.stitch(c, b, 16, 8, 6, GOLD[1], 0); yarn(c, spline([[120, y + 20], [96, y + 90], [118, y + 150]]), 15, GOLD[3], { t1: .4 }); yarn(c, spline([[136, y + 20], [146, y + 80], [136, y + 128]]), 13, GOLD[2], { t1: .4 }); } };
+  sprite(B + '.pillar', 330, 2250, P, .5, 1 - 2215 / 2250, pillar(RUG, ['#f0c866', '#3f0d26'], 4), 5);
+  sprite(B + '.pillar2', 330, 2250, P, .5, 1 - 2215 / 2250, pillar(['#130b2a', '#2b2257', '#4d4391', '#7f78bd', '#bdb8e0'], ['#e8a0a8', '#f3d9a0'], 9), 5);
+  // the drift: what lay under the carpet, knee deep. A band that repeats
+  tiled(B + '.drift', 768, 190, P, .5, .5, (c, W, H, T) => { const r = Rng(9), top = x => 62 - Math.abs(Math.sin(x / W * 9.4248)) * 26 - Math.abs(Math.sin(x / W * 15.708 + 1)) * 14, X = []; for (let x = -190; x <= W + 236; x += 6) X.push(x); const s = [...X.map(x => [x, top(x)]), [W + 236, 186], [-190, 186]]; paint(c, s, { cols: SMOKE, size: 28, seed: 6, tone: (x, y) => .95 - (y - 20) / 190 + wave(x, W, 8, 5, 4, 14) * .12, flow: x => .1 + wave(x, W, 5, 3, 4, 30) * .8 }); for (let i = 0; i < 90; i++) { const x0 = r.r(0, W), k = r.r(0, 1), L = r.r(30, 90), a = r.r(-.5, .5); T(x0, x => { const y = lerp(top(x) + 8, 170, k); ink(c, spline([[x, y], [x + L * .5, y - 9 + a * 12], [x + L, y + a * 20]]), r.r(3, 7), { col: i % 11 === 0 ? DYE[i % 5] : i % 3 ? SMOKE[5] : SMOKE[2], a: .7, seed: i }); }); } ink(c, X.map(x => [x, top(x)]), 11, { t0: 0, t1: 0 }); for (let i = 0; i < 34; i++) { const x0 = r.r(0, W), L = r.r(16, 34), a = r.r(-.5, .5); T(x0, x => hair(c, x, top(x), -1.5 + a, L, 7, i % 4 ? INK : DYE[i % 5], i)); } }, 5);
+
 }
