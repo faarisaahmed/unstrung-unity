@@ -418,7 +418,7 @@ namespace Unstrung
             }
             else
             {   // she bites through her own thread, drops, and the web starts to come in from the sides
-                tSac = tCrack = 1; pose = "close"; Hold(cy - 240); yield return .55f; cut = true; Loose(); Sfx("slash", 1.4f); Shake(10, .5f); g.SlowMo(.3f, .35f); fx.Bits(cx, cy - 262, 26, Palette.Red, 380); fx.Bits(cx + 20, cy - 40, 16, Palette.Bone, 380); Mood("#8a78ff", .2f, .3f); pose = "spread"; yield return Slump(.32f); Shake(12, .5f); Sfx("slam", 1.4f, .7f); foreach (var a in arms) { a.held = false; } yield return .25f; foreach (var t in treads) { fx.Bits(t.X, t.solid.box.y, 14, Palette.Bone, 320); Drop(t); } treads.Clear();
+                tSac = tCrack = 1; pose = "close"; Hold(cy - 240); yield return .55f; Theme("boss_weaver_2"); cut = true; Loose(); Sfx("slash", 1.4f); Shake(10, .5f); g.SlowMo(.3f, .35f); fx.Bits(cx, cy - 262, 26, Palette.Red, 380); fx.Bits(cx + 20, cy - 40, 16, Palette.Bone, 380); Mood("#8a78ff", .2f, .3f); pose = "spread"; yield return Slump(.32f); Shake(12, .5f); Sfx("slam", 1.4f, .7f); foreach (var a in arms) { a.held = false; } yield return .25f; foreach (var t in treads) { fx.Bits(t.X, t.solid.box.y, 14, Palette.Bone, 320); Drop(t); } treads.Clear();
                 hunchUp = true; yield return Mount("floor", cx, .3f); hunchUp = false; tele = .8f; insetTo = 150; Sfx("bossRoar", 1.2f, .8f); Sfx("unravel", 1, .7f); Shake(8, 1); Day(); yield return .9f; Chain("cocoon");
             }
             pose = "idle"; hittable = true; noStagger = false; yield return .15f;

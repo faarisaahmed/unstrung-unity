@@ -7,6 +7,7 @@ TinySOL 6.0 -- single notes by orchestral soloists, recorded at Ircam (violin, v
     Changed: played, slurred, given vibrato and mixed into arrangements.
 Versilian Community Sample Library (VCSL) and VSCO 2 Community Edition, further instruments -- upright pianos, kalimbas, marimba, vibraphone, dan tranh, organ, frame drums, timpani, section strings
     Versilian Studios and contributors.  CC0 1.0   https://github.com/sgossner/VCSL   https://github.com/sgossner/VSCO-2-CE
+    For the late bosses' own themes also: VSCO 2 CE and VSCO 1 percussion (anvil, brake drum, triangles, tambourine, sleigh bells, bell tree, guiro, claves, slapstick, slit drums, cymbals, gong), short winds, muted trumpet, xylophone; VCSL ratchet.  CC0 1.0
 
 STILL USED
 Karoryfer Samples and bigcat Instruments, solo cello by Kamila Borowiak (short and plucked notes, knocks on the body)

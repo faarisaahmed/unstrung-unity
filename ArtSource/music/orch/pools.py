@@ -111,7 +111,7 @@ def pc(*pats):   # drums: files relative to the libraries, each with the shelf (
             else: dy = DY.get(v, .5)
             out.append((p, key, dy, 'rr'))
     return out
-D1 = 'VSCO2CE/Percussion/'; D2 = 'VCSL/Membranophones/Struck Membranophones/'
+D1 = 'VSCO2CE/Percussion/'; D3 = 'VSCO2CE/VSCO 1 Percussion/'; D2 = 'VCSL/Membranophones/Struck Membranophones/'
 POOLS.update({
     'bd': ('drum', lambda: pc((36, D1 + 'BDrumNewhit_v*'), (38, D2 + 'Bass Drum 2/bassdrum_hit_*'))),
     'fd': ('drum', lambda: pc((36, D2 + 'Frame Drum/HDrumL_Hit_*'), (37, D2 + 'Frame Drum/HDrumL_HitMuted_*'), (38, D2 + 'Frame Drum/HDrumL_Hand_*'), (40, D2 + 'Frame Drum/HDrumS_Hit_*'), (41, D2 + 'Frame Drum/HDrumS_HitMuted_*'), (42, D2 + 'Frame Drum/HDrumS_Hand_*'))),
@@ -123,6 +123,12 @@ POOLS.update({
     'gong': ('drum', lambda: pc((36, D1 + 'gongHit_*'))),
     'stuk': ('drum', lambda: [(p, 36 + i % 4, .5, 'rr') for i, p in enumerate(sorted(glob.glob(os.path.join(KS, 'noises', 'stuk*'))))]),
     'conga': ('drum', lambda: pc((36, D1 + 'Conga-HitN_v*'), (38, D1 + 'Conga-Tap1_v*'))),
+    # for the late bosses' themes: smiths' iron, coins, bones and scratches
+    'anv': ('drum', lambda: pc((36, D1 + 'Anvil_Hit1_v*'))), 'brk': ('drum', lambda: pc((36, D1 + 'BrakeDrum1_Hammer_v*'))), 'tri': ('drum', lambda: pc((36, D1 + 'Triangle3-Hit_v*'), (37, D1 + 'Triangle6-Hit_v*'), (38, D1 + 'Triangle6-HitM_v*'))),
+    'crash': ('drum', lambda: pc((36, D1 + 'cymbal-crash1_*'))), 'belt': ('drum', lambda: pc((36, D1 + 'BellTree_Stroke*'))), 'clav': ('drum', lambda: pc((36, D1 + 'Claves1_Hit_v*'))), 'cow': ('drum', lambda: pc((36, D1 + 'Cowbell1_Hit_v*'))), 'rub': ('drum', lambda: pc((36, D1 + 'bassdrum_rub*'))),
+    'guiro': ('drum', lambda: pc((36, D1 + 'Guiro-Hit_v*'), (38, D1 + 'Guiro-Fast_v*'))), 'ratch': ('drum', lambda: pc((36, 'VCSL/Idiophones/Struck Idiophones/Ratchet/Ratchet*_Crank_*'))), 'tamb': ('drum', lambda: pc((36, D1 + 'Tamb1-Hit_v*'), (38, D1 + 'Tamb1-Shake_v*'))), 'slap': ('drum', lambda: pc((36, D3 + 'varWood/slapstick[123].wav'))),
+    'sleigh': ('drum', lambda: pc((36, D1 + 'Sleighbells_Hit_v*'))), 'slit': ('drum', lambda: pc((36, D3 + 'varWood/log_drum/slitdrum0_*'), (38, D3 + 'varWood/log_drum/slitdrum1_*'), (40, D3 + 'varWood/log_drum/slitdrum2_*'), (42, D3 + 'varWood/log_drum/slitdrum3_*'))), 'msn': ('drum', lambda: pc((36, D1 + 'Snare2-HitSN_v*'))), 'ten': ('drum', lambda: pc((36, D3 + 'drums/tenor/tenor_lower/*'), (40, D3 + 'drums/tenor/tenor_higher/*'))), 'fing': ('drum', lambda: pc((36, D3 + 'varMetal/various/Fing_Cymb.wav'))),
+    'bns': ('short', lambda: sfz(VS + 'BassoonStac.sfz')), 'cls': ('short', lambda: sfz(VS + 'ClarinetStac.sfz')), 'obs': ('short', lambda: sfz(VS + 'OboeStac.sfz')), 'fls': ('short', lambda: sfz(VS + 'FluteStac.sfz')), 'xyl': ('ring', lambda: sfz(VS + 'Xylophone.sfz')), 'tpm': ('sus', lambda: sfz(VS + 'TrumpetStraightMuteSus.sfz')),
     'log': ('drum', lambda: pc((36, D1 + 'LogDrumHi_MedM_v*'), (34, D1 + 'LogDrumLo_*'))),
 })
 _P = {}

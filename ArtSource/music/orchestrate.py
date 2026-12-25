@@ -13,19 +13,25 @@ SR = 48000; TUNES = json.load(open(os.path.join(HERE, 'tunes.json')))
 # where each instrument sings best (not merely where it can play)
 RANGE = dict(vc=(36, 76), va=(48, 82), vn=(55, 91), fl=(60, 95), ob=(59, 87), cl=(50, 87), bn=(35, 70), rec=(60, 86), recb=(53, 77), hn=(41, 73), hns=(41, 74), hn1=(41, 73), tp=(54, 84), tb=(36, 69), tu=(29, 58), v1=(55, 93), v2=(55, 88), vas=(48, 82), vcs=(36, 74), cbs=(28, 50),
              chf=(65, 86), chm=(41, 67), psalb=(69, 91), glass=(70, 90), vibb=(55, 89), org=(36, 96), orgp=(29, 66), tv=(55, 88), tva=(48, 84), tvc=(36, 76), kal=(50, 97), mar=(41, 96), vib=(53, 89), harp=(28, 95), charp=(24, 103), piano=(21, 108), dan=(46, 88), danv=(46, 88), psal=(69, 91), chime=(58, 98), glock=(77, 109), cel=(60, 106), tub=(58, 80),
-             pvc=(36, 60), pva=(48, 74), pvn=(55, 88), pcb=(28, 55), kcp=(36, 74), scb=(28, 55), svc=(36, 70), sva=(48, 84), svn=(55, 88), ssolo=(55, 96), kcs1=(36, 84), kcs2=(36, 84), kcs3=(36, 84), tbs=(34, 66), tus=(29, 58), hnst=(38, 74), tps=(53, 84))
-RING = {'harp', 'charp', 'piano', 'kal', 'mar', 'vib', 'dan', 'danv', 'psal', 'chime', 'glock', 'cel', 'tub', 'kcp'}
+             pvc=(36, 60), pva=(48, 74), pvn=(55, 88), pcb=(28, 55), kcp=(36, 74), scb=(28, 55), svc=(36, 70), sva=(48, 84), svn=(55, 88), ssolo=(55, 96), kcs1=(36, 84), kcs2=(36, 84), kcs3=(36, 84), tbs=(34, 66), tus=(29, 58), hnst=(38, 74), tps=(53, 84), bns=(34, 68), cls=(50, 86), obs=(58, 86), fls=(67, 92), xyl=(65, 105), tpm=(56, 83), vibl=(53, 89), celr=(60, 106))
+RING = {'harp', 'charp', 'piano', 'kal', 'mar', 'vib', 'dan', 'danv', 'psal', 'chime', 'glock', 'cel', 'tub', 'kcp', 'xyl', 'vibl', 'celr'}; SHORT = {'ssolo', 'bns', 'cls', 'obs', 'fls', 'tbs', 'tps', 'hnst', 'kcs1', 'svn', 'sva'}     # SHORT: a tune in little strokes
 def fit(p, d):
     lo, hi = RANGE[d]
     while p < lo: p += 12
     while p > hi: p -= 12
     return p if p >= lo else None
 
+# drums with a name of their own (tunes.json may use them beside k b s c h r x o t T): which desk, which shelf, how much under the line
+EXTRA = dict(gong=[('gong', 36, .02)], crash=[('crash', 36, -.04)], cym=[('cym', 36, -.05)], anv=[('anv', 36, -.02)], brk=[('brk', 36, -.05)], tri=[('tri', 36, -.12)], tri2=[('tri', 37, -.12)], trim=[('tri', 38, -.14)], belt=[('belt', 36, -.06)], clav=[('clav', 36, -.12)], cow=[('cow', 36, -.16)], rub=[('rub', 36, 0)], guiro=[('guiro', 36, -.08)], scratch=[('guiro', 38, -.1)], ratch=[('ratch', 36, -.05)],
+             tamb=[('tamb', 36, -.12)], tams=[('tamb', 38, -.16)], slap=[('slap', 36, -.25)], sleigh=[('sleigh', 36, -.14)], slit=[('slit', 36, -.06)], slit2=[('slit', 38, -.06)], slit3=[('slit', 40, -.08)], slit4=[('slit', 42, -.08)], snr=[('msn', 36, -.08)], ten=[('ten', 36, -.02)], ten2=[('ten', 40, -.06)], fing=[('fing', 36, -.1)], knock=[('stuk', 36, -.16)], knock2=[('stuk', 38, -.2)], log=[('log', 36, -.1)], log2=[('log', 34, -.04)],
+             BD=[('bd', 36, .1), ('bd', 38, .02)], thud=[('bd', 36, -.12)], TIMP=[('timp', 0, .08)], timp=[('timp', 0, -.06)], conga=[('conga', 36, -.06)], tap=[('conga', 38, -.12)])
+
 class Clock:
     """Steps (sixteenths) to seconds. Inside every section the pulse leans forward and holds back like people do, but each section is exactly as long as written."""
     def __init__(s, lens, spb, amount, phrase, id):
-        s.x = [0.]; s.y = [0.]; q = 0
+        s.x = [0.]; s.y = [0.]; q = 0; many = isinstance(spb, list); SPB, PH = spb, phrase
         for i, L in enumerate(lens):
+            if many: spb, phrase = SPB[i], PH[i]
             n = L * 4; u = np.arange(n) / 4 + .125; r = rng(id, 'clock', L, i % 2); ph = (u % phrase) / phrase; bar = (u % (phrase / 4)) / (phrase / 4); last = u >= L - phrase
             w = 1 + amount * (1.0 * smooth((ph - .86) / .14) + .55 * np.exp(-ph / .02) * (u > 1) - .35 * np.sin(np.pi * ph) + .7 * last * smooth((ph - .9) / .1) + .12 * np.cos(2 * np.pi * bar)) + amount * .16 * np.interp(u, np.linspace(0, L, max(3, L // 8)), r.normal(0, 1, max(3, L // 8)))
             c = np.concatenate([[0], np.cumsum(w)]) / w.sum() * L * spb; s.x += list(q + np.arange(1, n + 1) / 4); s.y += list(s.y[-1] + c[1:]); q += L
@@ -40,21 +46,32 @@ class Curve:
 class Score:
     def __init__(s, id):
         s.id = id; T = s.T = TUNES[id]; A = s.A = S[id]; seq, pats = T['seq'], T['pats']; lens = [pats[n]['len'] for n in seq]; unit = 16 if all(l % 16 == 0 for l in lens) else 12 if all(l % 12 == 0 for l in lens) else 4; per = unit // 4
-        s.bar = round(per * 60 * SR / T['bpm']); s.unit = unit; spb = s.bar / SR / unit; s.fierce = id.startswith('boss'); s.loop = not T['once']; k = T['loop'] if s.loop else 0; rub = A['rub']; ph = unit * 4
-        s.I0 = sum(lens[:k]) // unit * s.bar; s.Ls = sum(lens[k:]) // unit * s.bar; s.jobs = {}; s.spb = spb
+        own = any('bars' in p or 'pace' in p for p in pats.values()); unit = pats[seq[0]]['bars'][0][0] if own and 'bars' in pats[seq[0]] else unit; per = unit / 4 if own else per; s.bar = round(per * 60 * SR / T['bpm']); s.unit = unit; spb = s.bar / SR / unit; s.fierce = id.startswith('boss'); s.brass = A.get('brass', 1); s.beats = None; s.loop = not T['once']; k = T['loop'] if s.loop else 0; rub = A['rub']; ph = unit * 4
+        s.I0 = sum(lens[:k]) // unit * s.bar; s.Ls = sum(lens[k:]) // unit * s.bar; s.jobs = {}; s.spb = spb; s.own = own; us = [pats[n]['bars'][0][0] if 'bars' in pats[n] else unit for n in seq]; sp = [60 / T['bpm'] / 4 / pats[n].get('pace', 1) for n in seq]
+        if own: s.I0 = round(sum(a * b for a, b in zip(lens[:k], sp)) * SR); s.Ls = round(sum(a * b for a, b in zip(lens[k:], sp[k:])) * SR)     # sections with their own metre and pace (tunes.json: 'bars', 'pace')
         for seg, ids in (('intro', range(0, k)), ('body', range(k, len(seq)))):
             if not len(ids): continue
-            clk = Clock([lens[i] for i in ids], spb, rub, ph, id); at = 0
-            for si in ids: s.section(seg, si, seq[si], at, lens[si], clk); at += lens[si]
+            clk = Clock([lens[i] for i in ids], [sp[i] for i in ids] if own else spb, rub, [us[i] * 4 for i in ids] if own else ph, id); at = 0; assert abs(clk.y[-1] - (s.I0 if seg == 'intro' else s.Ls) / SR) < .001, (id, seg, clk.y[-1])
+            for si in ids:
+                if own: s.unit, s.spb = us[si], sp[si]
+                s.section(seg, si, seq[si], at, lens[si], clk); at += lens[si]
     def job(s, role, desk, kind, *a): s.jobs.setdefault((role, desk), []).append((kind, *a))
+    def level(s, si): v = s.A['levels']; return v[s.T['seq'][si]] if isinstance(v, dict) else v[min(si, len(v) - 1)]
+    def st(s, q):
+        """How heavy a step is: 3 the bar, 2 its half, 1 a beat, 0 an eighth, -1 between. Tunes with 'bars' say where their beats are: [[length, [beats]], ...], repeated."""
+        if s.beats is None: return 3 if q % s.unit == 0 else 2 if q % (s.unit // 2) == 0 else 1 if q % 4 == 0 else 0 if q % 2 == 0 else -1
+        a = q % sum(n for n, _ in s.beats)
+        for n, b in s.beats:
+            if a < n: return 3 if a == 0 else 2 if a in b else 0 if a % 2 == 0 else -1
+            a -= n
     def section(s, seg, si, name, at, L, clk):
-        T, A = s.T, s.A; pat = T['pats'][name]; lev = A['levels'][min(si, len(A['levels']) - 1)]; sw = T['swing']; s.seg, s.si, s.at, s.L, s.lev, s.clk = seg, si, at, L, lev, clk; s.sec = lambda q: clk(at + q + (sw if int(q) % 2 and q == int(q) else 0)); s.root = sorted((e[0], min(e[2])) for k in pat['tr'] if (A['parts'].get(k) or ('',))[0] in ('bass', 'bassline') for e in pat['tr'][k])
+        T, A = s.T, s.A; pat = T['pats'][name]; s.beats = pat.get('bars'); lev = s.level(si); sw = T['swing']; s.seg, s.si, s.at, s.L, s.lev, s.clk = seg, si, at, L, lev, clk; s.sec = lambda q: clk(at + q + (sw if int(q) % 2 and q == int(q) else 0)); s.root = sorted((e[0], min(e[2])) for k in pat['tr'] if (A['parts'].get(k) or ('',))[0] in ('bass', 'bassline') for e in pat['tr'][k])
         for key, evs in pat['tr'].items():
             if not evs: continue
-            role, how = A['parts'][key]; how = how[min(si, len(how) - 1)] if isinstance(how, list) else how
+            role, how = A['parts'][key]; how = how[min(si, len(how) - 1)] if isinstance(how, list) else how.get(name, how.get('*', '')) if isinstance(how, dict) else how
             if not how: continue
             full = pat.get('lens', {}).get(key) or pat['len']; E = [(e[0] + r * full, e[1], e[2], e[3]) for r in range(max(1, math.ceil(L / full))) for e in evs if e[0] + r * full < L]; E.sort(key=lambda e: e[0]); getattr(s, role)(E, how)
-        if s.fierce and si and A.get('sweep', 1) and lev > A['levels'][min(si, len(A['levels']) - 1) - 1] + .03: s.job('drums', 'cymc', 'peak', seg, clk(at), 37, lev * .38)
+        if s.fierce and si and A.get('sweep', 1) and lev > s.level(si - 1) + .03: s.job('drums', 'cymc', 'peak', seg, clk(at), 37, lev * .38)
 
     # ------------------------------------------------------------------------------------------ tunes
     def arch(s, q):   # four bars breathe as one, and the second four go a little further than the first
@@ -67,13 +84,13 @@ class Score:
         while min(tops) + o < lo and max(tops) + o + 12 <= hi + 2: o += 12     # the whole phrase moves by an octave, never one note of it
         while max(tops) + o > hi and min(tops) + o - 12 >= lo - 2: o -= 12
         big, small = max(tops), min(tops); bl = base + 20 * math.log10(g) / 26; r = rng(s.id, nm, s.si, role)
-        if nm in RING:
+        if nm in RING or nm in SHORT:
             for i, (q, l, ns, v) in enumerate(E):
                 for j, p in enumerate(sorted(ns) if idx == 0 and nm in ('piano', 'harp') else [max(ns)]):
                     k = fit(p + o, nm)
                     if k is None: continue
                     top = p == max(ns); d = s.lev * .8 + .06 + bl + s.arch(q) * 1.2 + (p - small) / max(1, big - small) * .1 - .05 + (v - 1) * .16 + (.03 if q % s.unit == 0 else -.03 if q % 2 else 0) - (0 if top else .14) + r.normal(0, .018)
-                    s.job(role, nm, 'hit', s.seg, s.sec(q) + j * .012 + (.012 if top and len(ns) > 1 else 0), k, d, max(.35, (s.sec(q + l) - s.sec(q)) * (1.25 if nm == 'piano' else 2)), .45 if nm == 'piano' else .7)
+                    s.job(role, nm, 'hit', s.seg, s.sec(q) + j * .012 + (.012 if top and len(ns) > 1 else 0), k, d, max(.35, (s.sec(q + l) - s.sec(q)) * (1.25 if nm == 'piano' else 2)) if nm not in SHORT else None if nm in ('ssolo', 'svn', 'sva') else min(.5, (s.sec(q + l) - s.sec(q)) * .9), .45 if nm == 'piano' else .7 if nm not in SHORT else .1)
             return
         N = []; pts = []; P4 = s.unit * 4; bowed = nm in ('vc', 'va', 'vn', 'v1', 'v2', 'vas', 'vcs'); run = 0.; short = s.spb * 4 < .5
         for i, (q, l, ns, v) in enumerate(E):
@@ -82,7 +99,7 @@ class Score:
             t, e = s.sec(q), s.sec(q + l); pv = E[i - 1] if i else None; nx = E[i + 1] if i + 1 < len(E) else None; joined = bool(pv) and abs(pv[0] + pv[1] - q) < .01 and N; nj = bool(nx) and abs(nx[0] - q - l) < .01
             if not joined or q % P4 == 0 or (q % (P4 // 2) == 0 and pv[1] >= 6 and not s.fierce): jn = 'new'
             elif max(pv[2]) == max(ns) or v > 1.15: jn = 'bow'
-            elif run + (e - t) > (1.5 if short else 2.7) and (q % (s.unit // 2) == 0 or q % 4 == 0): jn = 'bow'
+            elif run + (e - t) > (1.5 if short else 2.7) and (s.st(q) > 0): jn = 'bow'
             else: jn = 'slur'
             if s.fierce and jn == 'slur' and l >= 3 and pv[1] >= 3 and nm not in ('chf', 'chm') and r.random() < .5: jn = 'bow'
             endp = not nj or (q + l) % P4 == 0 or ((q + l) % (P4 // 2) == 0 and l >= 6 and not s.fierce)
@@ -104,8 +121,8 @@ class Score:
                     else: dk, own = nm, None
                     k = fit(p + o, dk)
                     if k is None: continue
-                    x = (q % P) / P; d = s.lev * .78 + .05 + bl + .06 * math.sin(math.pi * x) + (.07 if q % s.unit == 0 else .035 if q % (s.unit // 2) == 0 else 0 if q % 4 == 0 else -.045 if q % 2 == 0 else -.08) + (p - 60) * .0015 + (v - 1) * .14 + r.normal(0, .022)
-                    t = s.sec(q) + j * (.018 if nm != 'pizz' else .006); ring = s.sec((q // s.unit + 1) * s.unit) - s.sec(q); dur = None if nm in ('kal', 'mar', 'psal', 'pizz', 'chime', 'glock', 'cel') else max(.35, ring + .12)
+                    x = (q % P) / P; d = s.lev * .78 + .05 + bl + .06 * math.sin(math.pi * x) + {3: .07, 2: .035, 1: 0, 0: -.045, -1: -.08}[s.st(q)] + (p - 60) * .0015 + (v - 1) * .14 + r.normal(0, .022)
+                    t = s.sec(q) + j * (.018 if nm != 'pizz' else .006); ring = s.sec((q // s.unit + 1) * s.unit) - s.sec(q); dur = None if nm in ('kal', 'mar', 'psal', 'pizz', 'chime', 'glock', 'cel', 'xyl', 'celr') or nm in SHORT else max(.35, ring + .12)
                     s.job(role, dk, 'hit', s.seg, t, k, d, dur, .5)
                     if own: s.job(role, own, 'hit', s.seg, t + .004, k, d - .02, None, .5)
     def bells(s, E, how):
@@ -118,7 +135,7 @@ class Score:
         r = rng(s.id, 'ost', s.si, s.at); P = s.unit * 4
         for i, (q, l, ns, v) in enumerate(E):
             for p in ns:
-                t = s.sec(q); d = s.lev * .82 - .02 + .07 * math.sin(math.pi * (q % P) / P) + (.11 if q % s.unit == 0 else .06 if q % (s.unit // 2) == 0 else .03 if q % 4 == 0 else -.05 if q % 2 == 0 else -.09) + (v - 1) * .18 + r.normal(0, .025); du = min((s.sec(q + l) - t) * .95, .5)
+                t = s.sec(q); d = s.lev * .82 - .02 + .07 * math.sin(math.pi * (q % P) / P) + {3: .11, 2: .06, 1: .03, 0: -.05, -1: -.09}[s.st(q)] + (v - 1) * .18 + r.normal(0, .025); du = min((s.sec(q + l) - t) * .95, .5)
                 if l >= 6: s.job('ost', 'vcs' if p < 58 else 'vas' if p < 66 else 'v2', 'line', s.seg, [dict(t=t, e=t + (s.sec(q + l) - t) * .95, p=p, join='new', last=True, acc=.05)], Curve([(t, d), (t + 1, d)]), 1.); continue
                 if how == 'pluck': dk = [('kcp', 0), ('pvc' if p < 54 else 'pva' if p < 66 else 'pvn', 0)]
                 elif how == 'mar': dk = [('mar', .02), ('kcs1', -.1)] if p < 72 else [('mar', 0)]
@@ -170,7 +187,7 @@ class Score:
             if how == 'full' and j == 0 and False: o = 0
             s.hold(L, dk, o, role, soft=1.6)
         if how == 'full' and len(V) == 3: s.hold(V[2], 'v1', 12, role, soft=1.8, lev=-.12)
-        if s.fierce and s.lev > .8 and avg >= 8 and how != 'org': s.hold(V[0], 'tb', -12 if V[0][0][2] > 52 else 0, role, soft=1.2, lev=-.05)
+        if s.fierce and s.brass and s.lev > .8 and avg >= 8 and how != 'org': s.hold(V[0], 'tb', -12 if V[0][0][2] > 52 else 0, role, soft=1.2, lev=-.05)
     def hold(s, L, dk, o, role, soft=1.5, lev=0., q0=None):
         N = []; pts = []; P = s.unit * 4; r = rng(s.id, dk, s.si, o)
         lo, hi = RANGE[dk]; ps = [x[2] for x in L]
@@ -188,9 +205,17 @@ class Score:
         """Short chords: off-the-string strokes, and the longer ones pressed."""
         for q, l, ns, v in E:
             for j, p in enumerate(sorted(ns)):
-                t = s.sec(q); d = s.lev * .8 + (.06 if q % (s.unit // 2) == 0 else -.03) + (v - 1) * .15; dk = 'svc' if p < 55 else 'sva' if p < 66 else 'svn'
+                t = s.sec(q); d = s.lev * .8 + (.06 if s.st(q) > 1 else -.03) + (v - 1) * .15; dk = 'svc' if p < 55 else 'sva' if p < 66 else 'svn'
                 if l >= 4: s.job('pad', 'vcs' if p < 55 else 'vas' if p < 66 else 'v2', 'line', s.seg, [dict(t=t, e=t + (s.sec(q + l) - t) * .85, p=fit(p, 'vas' if 55 <= p < 66 else 'vcs' if p < 55 else 'v2'), join='new', last=True, acc=.08)], Curve([(t, d), (t + 1, d - .1)]), .7)
                 else: s.job('pad', dk, 'hit', s.seg, t + j * .004, fit(p, dk), d, None, .1); s.job('pad', f'kcs{j % 3 + 1}', 'hit', s.seg, t + j * .003, fit(p, 'kcs1'), d - .05, (s.sec(q + l) - t) * .7, .08)
+    def stab(s, E, how):
+        """Everybody at once, short: tuba and trombones below, horns and trumpets above, the strings with them."""
+        for q, l, ns, v in E:
+            t = s.sec(q); d = s.lev * .84 + (v - 1) * .3; du = min(1.6, (s.sec(q + l) - t) * .9)
+            for j, p in enumerate(sorted(ns)):
+                for dk, k, o in [('tus', fit(p, 'tus'), 0)] * (j == 0) + [('tbs' if p < 55 else 'hnst' if p < 67 else 'tps', p, 0), ('svc' if p < 55 else 'sva' if p < 66 else 'svn', p, -.02), ('kcs1' if j % 2 else 'kcs2', p, -.06)]:
+                    k = fit(k, dk)
+                    if k is not None: s.job('stab', dk, 'hit', s.seg, t + j * .002, k, d + o, None if dk[0] == 's' else min(du, .7), .12)
     def choir(s, E, how='choir', role='choir'):
         short = sum(e[1] for e in E) / len(E) < 4; mono = sum(len(e[2]) for e in E) / len(E) < 1.3
         if mono and not short: return s.lead(E, how if how != 'choir' else 'chf', role, -.03)
@@ -225,20 +250,21 @@ class Score:
                 if L and L[-1][2] == p and abs(L[-1][1] - q) < .01 and L[-1][1] - L[-1][0] < s.unit * 2: L[-1][1] = q + l
                 else: L.append([q, q + l, p, v])
             for dk, o, a in dict(cb=[('cbs', 0, .02), ('vcs', 12, -.10)], cbo=[('cbs', 0, 0)], vc=[('vcs', 12, 0)], org=[('orgp', 0, 0), ('cbs', 0, -.12)], solo=[('vc', 12, 0)])[w]: s.hold([list(x) for x in L], dk, o, 'bass', soft=1.5, lev=a)
-            if s.fierce and s.lev > .85: s.hold([list(x) for x in L], 'tu', 0, 'bass', soft=1.2, lev=-.06)
+            if s.fierce and s.brass and s.lev > .85: s.hold([list(x) for x in L], 'tu', 0, 'bass', soft=1.2, lev=-.06)
+    def on8(s, q): return q % 8 == 0 if s.beats is None else s.st(q) > 1
     def bassline(s, E, how):
         P = s.unit * 4
         for q, l, ns, v in E:
             for p in ns:
-                t = s.sec(q); d = s.lev * .82 + (.08 if q % s.unit == 0 else .03 if q % 8 == 0 else -.04) + (v - 1) * .18 + .04 * math.sin(math.pi * (q % P) / P); du = s.sec(q + l) - t
+                t = s.sec(q); d = s.lev * .82 + (.08 if q % s.unit == 0 else .03 if s.on8(q) else -.04) + (v - 1) * .18 + .04 * math.sin(math.pi * (q % P) / P); du = s.sec(q + l) - t
                 if how == 'pz':
-                    k = fit(p, 'pcb'); s.job('bassline', 'pcb', 'hit', s.seg, t, k, d, None, .4); s.job('bassline', 'kcp' if q % 8 == 0 else 'pvc', 'hit', s.seg, t + .004, fit(p + 12, 'kcp') if p + 12 < 60 else p, d - .07, None, .4)
+                    k = fit(p, 'pcb'); s.job('bassline', 'pcb', 'hit', s.seg, t, k, d, None, .4); s.job('bassline', 'kcp' if s.on8(q) else 'pvc', 'hit', s.seg, t + .004, fit(p + 12, 'kcp') if p + 12 < 60 else p, d - .07, None, .4)
                 elif l >= 6:
-                    for dk, o, a in (('cbs', 0, .02), ('vcs', 12, -.08)) + ((('tu', 0, -.1),) if s.fierce and s.lev > .8 else ()): s.job('bassline', dk, 'line', s.seg, [dict(t=t, e=t + du * .94, p=fit(p + o, dk), join='new', last=True, acc=.06)], Curve([(t, d + a - .03), (t + du * .5, d + a), (t + du, d + a - .08)]), .8)
+                    for dk, o, a in (('cbs', 0, .02), ('vcs', 12, -.08)) + ((('tu', 0, -.1),) if s.fierce and s.brass and s.lev > .8 else ()): s.job('bassline', dk, 'line', s.seg, [dict(t=t, e=t + du * .94, p=fit(p + o, dk), join='new', last=True, acc=.06)], Curve([(t, d + a - .03), (t + du * .5, d + a), (t + du, d + a - .08)]), .8)
                 else:
                     s.job('bassline', 'scb', 'hit', s.seg, t, fit(p, 'scb'), d, None, .1); k = fit(p + 12 if p < 48 else p, 'kcs1')
                     for n, a in (('kcs1', -.04), ('kcs3', -.07)): s.job('bassline', n, 'hit', s.seg, t, k, d + a, min(du * .95, .5), .09)
-                    if s.fierce and s.lev > .76 and (q % s.unit == 0 or v > 1.15 and s.lev > .85 and q % 8 == 0): s.job('bassline', 'tus', 'hit', s.seg, t, fit(p, 'tus'), d - .08, min(du * 1.2, .5), .12); s.job('bassline', 'tbs', 'hit', s.seg, t, fit(p + 12 if p < 38 else p, 'tbs'), d - .12, min(du * 1.2, .5), .12)
+                    if s.fierce and s.lev > .76 and (q % s.unit == 0 or v > 1.15 and s.lev > .85 and s.on8(q)) and s.brass: s.job('bassline', 'tus', 'hit', s.seg, t, fit(p, 'tus'), d - .08, min(du * 1.2, .5), .12); s.job('bassline', 'tbs', 'hit', s.seg, t, fit(p + 12 if p < 38 else p, 'tbs'), d - .12, min(du * 1.2, .5), .12)
 
     # ------------------------------------------------------------------------------------------ drums
     def drums(s, E, how='war'):
@@ -249,6 +275,10 @@ class Score:
             while root > 49: root -= 12
             def hit(dk, k, off, **kw): s.job('drums', dk, 'drum', s.seg, t, k, lv + off + r.normal(0, .02), kw.get('dur'), .2)
             for k in ns:
+                if k in EXTRA:
+                    for dk, ky, off in EXTRA[k]: hit(dk, root if dk == 'timp' else ky, off)
+                    continue
+                if k == 'swell': s.job('drums', 'cymc', 'peak', s.seg, t, 37, lv - .3); continue
                 if how == 'wood':
                     if k in 'hrx': hit('stuk', 36 + int(r.integers(4)), -.12 if q % 4 else -.02)
                     elif k in 'kb': hit('stuk', 36, .04); hit('fd', 37, -.1)
@@ -311,7 +341,7 @@ def gain(curve, n, t0=0., wrap=0.):
     if wrap: k = len(curve); per = wrap; tt = np.where(t < 0, t + per, t) % per; xp = (np.arange(-1, k + 1) + .5) * .1; xp[-1] = per + .05; fp = np.r_[curve[-1], curve, curve[0]]; return db(np.interp(tt, xp, fp)).astype(np.float32)[:, None]
     return db(np.interp(t, (np.arange(len(curve)) + .5) * .1, curve)).astype(np.float32)[:, None]
 
-RIDE = dict(lead=.3, counter=.3, arp=.35, pad=.3, choir=.3, organ=.3, bells=.3, bass=.35, bassline=.2, ost=.15, drums=.1)
+RIDE = dict(stab=.1, lead=.3, counter=.3, arp=.35, pad=.3, choir=.3, organ=.3, bells=.3, bass=.35, bassline=.2, ost=.15, drums=.1)
 def assemble(sc, segs, extra=SR):
     """[intro][body][body][a breath more] out of the two sheets, everything ringing over the joins."""
     P = Hall.PRE; n = sc.I0 + sc.Ls * (2 if sc.loop else 1) + (extra if sc.loop else 5 * SR); out = np.zeros((n, 2), np.float32)
@@ -323,17 +353,22 @@ def assemble(sc, segs, extra=SR):
     return out
 
 def produce(id, out, only=None):
-    T0 = time.time(); sc = Score(id); st = perform(sc, only); sit = FIERCE if sc.fierce or id in ('bastion', 'kilns') else SIT; P = Hall.PRE; info = {}; sumd, sums = {}, {}; hall = S[id]['space']; tr = TRIM.get(id, {})
+    T0 = time.time(); sc = Score(id); st = perform(sc, only); sit = FIERCE if sc.fierce or id in ('bastion', 'kilns') else SIT; P = Hall.PRE; info = {}; STM = {}; sumd, sums = {}, {}; hall = S[id]['space']; tr = TRIM.get(id, {})
     for role, segs in st.items():
         d = {k: v[0] for k, v in segs.items()}; body = d['body'][P:P + sc.Ls].copy(); tl = d['body'][P + sc.Ls:]
         if sc.loop: k = min(len(tl), len(body)); body[:k] += tl[:k]
-        e = np.concatenate([levels(d['intro'][P:P + sc.I0]) if 'intro' in d else np.zeros(0), levels(body)]); nI = sc.I0 // (SR // 10) if 'intro' in d else 0; g = riding(e, nI, sc.loop, RIDE[role], 1.5); gb = g[nI:]; a = active(body * gain(gb, len(body), 0, sc.Ls / SR if sc.loop else 0)); G = db(np.clip(-20 + sit[role] + tr.get(role, 0) - a, -30, 30)) if a > -80 else 0; info[role] = (round(a, 1), round(20 * math.log10(G + 1e-9), 1))
+        e = np.concatenate([levels(d['intro'][P:P + sc.I0]) if 'intro' in d else np.zeros(0), levels(body)]); nI = sc.I0 // (SR // 10) if 'intro' in d else 0; g = riding(e, nI, sc.loop, RIDE[role], 1.5); gb = g[nI:]; quiet = sc.own and 'intro' in d and body.max() < 1e-5      # a part that only opens the piece: judge it there, and leave its fader alone
+        if quiet: g = np.zeros_like(g); gb = g[nI:]
+        a = active(d['intro'][P:P + sc.I0]) if quiet else active(body * gain(gb, len(body), 0, sc.Ls / SR if sc.loop else 0)); G = db(np.clip(-20 + sit[role] + tr.get(role, 0) - a, -30, 30)) if a > -80 else 0; info[role] = (round(a, 1), round(20 * math.log10(G + 1e-9), 1))
         for seg, (dry, send) in segs.items():
             if seg == 'body': c = gain(gb, len(dry), -P / SR, sc.Ls / SR if sc.loop else 0)
             else: tt = np.arange(len(dry)) / SR - P / SR; q = np.concatenate([g[:nI], np.tile(gb, 1)]); c = gain(q, len(dry), -P / SR)
             dry *= c * G; send *= c * G
+            if os.environ.get('STEMS'): STM[role, seg] = dry.copy()
             if seg in sumd: sumd[seg] += dry; sums[seg] += send
             else: sumd[seg], sums[seg] = dry, send
+    if os.environ.get('STEMS'):     # every part by itself, small and mono, for measure.py
+        os.makedirs(os.path.join(HERE, 'out', 'stems'), exist_ok=True); np.savez(os.path.join(HERE, 'out', 'stems', id), **{f'{r}_{g}': signal.resample_poly(sc_dry[P:].mean(1), 1, 2).astype(np.float16) for (r, g), sc_dry in STM.items()})
     del st; dry = assemble(sc, sumd); send = assemble(sc, sums); whole = dry + B.room(send, hall, len(dry)); del dry, send, sumd, sums
     # a gentle hand at the end: out of the mud, a little air, then as loud as the old music was, with the peaks caught softly
     whole = dsp.eq_chain(whole, S[id].get('eq') or [('peak', 2600, 1.5, .9)] * (sit is FIERCE) + [('hpf', 28), ('peak', 290, -2.5, .8), ('hshelf', 3500, 2.), ('hshelf', 8000, 2.)]); I, L = sc.I0, sc.Ls
@@ -348,6 +383,7 @@ def produce(id, out, only=None):
     m, d = whole.mean(1), dsp.apply((whole[:, :1] - whole[:, 1:]) / 2, dsp.hpf(130))[:, 0]; d *= min(1, 10 ** (-5.5 / 20) * float(np.sqrt((m ** 2).mean() / ((d ** 2).mean() + 1e-12)))); whole = np.stack([m + d, m - d], 1).astype(np.float32); del m, d
     target = OLD.get(id, -15.5 if sit is FIERCE else -16.5); pk = 0
     for _ in range(3): whole *= db(target - dsp.lufs(whole[:I + 2 * L if sc.loop else len(whole)])); p = dsp.true_peak_db(whole); pk = max(pk, p); whole = whole * dsp.limiter_gain(whole, -1.7)[:, None] if p > -1.5 else whole
+    if sc.own: whole[:96] *= smooth(np.arange(96) / 96).astype(np.float32)[:, None]      # these begin with a blow on the first sample: two milliseconds of grace, or it would click
     if sc.loop: whole = whole[:I + 2 * L + SR]
     else:
         n = I + L + 5 * SR; whole = whole[:n]; f = int(1.5 * SR); whole[-f:] *= (np.cos(np.linspace(0, np.pi / 2, f)) ** 1.5).astype(np.float32)[:, None]

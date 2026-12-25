@@ -23,7 +23,7 @@ namespace Unstrung
         readonly Dictionary<string, List<SpriteRenderer>> parts = new Dictionary<string, List<SpriteRenderer>>(); readonly List<GameObject> mine = new List<GameObject>(); readonly SpriteRenderer[] links = new SpriteRenderer[26], stars = new SpriteRenderer[3];
         readonly Mesh beamMesh; readonly MeshRenderer beam; readonly SpriteRenderer flare, flare2; Vector2 beamA, beamB; float beamT;
 
-        public GlintHoarder(Game g, Marker m) : base(g, m, new BossCfg { id = "hoarder", music = "boss_optional", w = 180, h = 130, stagger = 70, staggerWindow = 2.4f, staggerTime = 1.6f, glints = 400, introTime = 2, staged = true, meet = 7.4f, noPhysics = true, warn = new Color(1, .87f, .55f) })
+        public GlintHoarder(Game g, Marker m) : base(g, m, new BossCfg { id = "hoarder", music = "boss_hoarder", w = 180, h = 130, stagger = 70, staggerWindow = 2.4f, staggerTime = 1.6f, glints = 400, introTime = 2, staged = true, meet = 7.4f, noPhysics = true, warn = new Color(1, .87f, .55f) })
         {
             if (dead) return; Flat(); cx0 = cx / 32; trigger = new Box(cx - 420, arena.y, 840, arena.h); loose = false;
             hill = Own(A_ + "hill", Art.Actor + 7); jewel = Own(A_ + "gem", Art.Actor + 8); finPic = Own(A_ + "fin", Art.Actor + 14); heart = Art.Lamp(g.actors, Gold, 0, 9); bulge = Own(A_ + "bulge", Art.Actor + 13); board = Own(A_ + "shield", Art.Actor + 2); for (float X = 0; X < g.room.w; X += 8) { var s = Own(A_ + "sea", Art.Actor + 12); sea.Add(s); } shade = Own(A_ + "shadow", Art.Actor - 2); for (int i = 0; i < 26; i++) links[i] = Own(A_ + "link", Art.Actor + 5); for (int i = 0; i < 3; i++) stars[i] = Own("shot/hoarder_star", Art.Actor + 9);

@@ -41,7 +41,7 @@ namespace Unstrung
         }
         Body W; readonly Body[] four = new Body[4]; Body lead; ref Pose p => ref W.p; ref Pose to => ref W.to; float gemA, gemT, star, starTo; Vector2? gem; readonly SpriteRenderer gemPic, starPic; readonly LineRenderer gemLine; readonly Material silk; bool guarded, split; int beat; readonly List<Shelf> glassy = new List<Shelf>(); class Shelf { public int tx, ty; public SpriteRenderer pic; public float t; }
 
-        public PrismWarden(Game g, Marker m) : base(g, m, new BossCfg { id = "prismwarden", music = "boss_keeper", w = 96, h = 176, glints = 280, introTime = 1.9f, staged = true, meet = 7.6f, noPhysics = true, phases = new[] { .72f, .36f }, stagger = 60, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(1, .84f, .96f) })
+        public PrismWarden(Game g, Marker m) : base(g, m, new BossCfg { id = "prismwarden", music = "boss_prismwarden", w = 96, h = 176, glints = 280, introTime = 1.9f, staged = true, meet = 7.6f, noPhysics = true, phases = new[] { .72f, .36f }, stagger = 60, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(1, .84f, .96f) })
         {
             if (dead) return; speedMul *= 1.2f; foreach (var q in room.markers) if (q.kind == "gate") { float X = q.tx * 32; if (X < cx && X + 32 > L0) arena = new Box(X + 32, arena.y, L1 - X - 32, arena.h); else if (X > cx && X < L1) arena = new Box(L0, arena.y, X - L0, arena.h); }   // the fight is between the gates
             x = Mid - w / 2; px = x; trigger = new Box(Mid - 330, arena.y, 660, arena.h); Hang(L0 + 74, GY, false); Hang(L1 - 74, GY, false); Hang(L0 + arena.w * .28f, HighY, true); Hang(L0 + arena.w * .72f, HighY, true);

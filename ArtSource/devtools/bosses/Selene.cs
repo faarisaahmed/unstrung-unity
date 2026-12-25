@@ -187,7 +187,7 @@ namespace Unstrung
             {   // she reaches into Bead and draws out the six Great Beads to wear
                 crack = 1; GrowBeads(bead.cx, bead.cy); fx.Ring(bead.cx, bead.cy, 60, 6, .6f, Warm); Sfx("glint"); speedMul *= 1.06f;
             }
-            else { crack = 2; unravel = 1; GrowBeads(cx, cy); foreach (var q in beads) { q.w = 1.5f; q.r += 30; } Sfx("explode"); speedMul *= 1.1f; }
+            else { Theme("boss_selene_2"); crack = 2; unravel = 1; GrowBeads(cx, cy); foreach (var q in beads) { q.w = 1.5f; q.r += 30; } Sfx("explode"); speedMul *= 1.1f; }
             yield return Climb(n); mouth = 0; eyeOpen = .6f; shadowTo = Wane; foreach (var h in hands) Rest(h); harmless = noStagger = hold = false; hittable = true; count = 0; if (n >= 3) Chain("month"); else Chain("eclipse"); yield return .2f;
         }
         void GrowBeads(float X, float Y) { if (beads.Count > 0) return; string[] tint = { "#ffe2c0", "#c9f0d8", "#c4dcff", "#f6c9dc", "#fff0a8", "#dccaff" }; for (int i = 0; i < 6; i++) { var q = new Gem { a = i / 6f * TAU, x = X, y = Y, sr = Art.Put(g.actors, "item/greatbead", Art.Actor + 12, U.W(X, Y), .72f) }; q.sr.color = Css(tint[i]); beads.Add(q); } }

@@ -18,7 +18,7 @@ namespace Unstrung
         class Decal { public SpriteRenderer r; public float t, max; public Action<Decal, float> tick; } readonly List<Decal> decals = new List<Decal>();
         readonly LineRenderer stream, arc; readonly SpriteRenderer splat, muzzle; readonly UnityEngine.Rendering.Universal.Light2D lamp; readonly List<Vector3> trail = new List<Vector3>(); readonly Material hotMat; readonly Vector2[] joints = new Vector2[6];
 
-        public Vitrius(Game g, Marker m) : base(g, m, new BossCfg { id = "vitrius", music = "boss_keeper", w = 150, h = 220, stagger = 75, staggerWindow = 2.6f, staggerTime = 1.6f, glints = 260, introTime = 1.9f, staged = true, meet = 6.6f, warn = Css("#ffce96") })
+        public Vitrius(Game g, Marker m) : base(g, m, new BossCfg { id = "vitrius", music = "boss_vitrius", w = 150, h = 220, stagger = 75, staggerWindow = 2.6f, staggerTime = 1.6f, glints = 260, introTime = 1.9f, staged = true, meet = 6.6f, warn = Css("#ffce96") })
         {
             if (dead) return; trigger = new Box(cx - 420, arena.y, 840, arena.h); cx0 = arena.x + arena.w / 2; hotMat = new Material(Art.Unlit) { mainTexture = Art.Tex("boss/vitrius.stream") }; hotMat.mainTexture.wrapMode = TextureWrapMode.Repeat;
             stream = Art.Thread(g.actors, .5f, Art.Actor + 12); arc = Art.Thread(g.actors, .5f, Art.Actor - 1); foreach (var l in new[] { stream, arc }) { l.sharedMaterial = hotMat; l.textureScale = new Vector2(.24f, 1); l.enabled = false; } stream.positionCount = 2; stream.numCapVertices = 6; arc.widthCurve = new AnimationCurve(new Keyframe(0, 1), new Keyframe(1, .05f));
