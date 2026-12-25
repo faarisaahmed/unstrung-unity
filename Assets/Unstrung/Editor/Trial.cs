@@ -14,7 +14,7 @@ public static class Trial
     static Game G => Game.I; static readonly List<string> log = new List<string>(); static bool hooked;
     static void Hook() { log.Clear(); if (hooked) return; hooked = true; Application.logMessageReceived += (m, st, t) => { if (t == LogType.Log) return; var at = st.Split('\n').FirstOrDefault(l => l.Contains("Unstrung") && l.Contains(".cs")) ?? ""; string s = (t == LogType.Warning ? "W " : "E ") + m.Split('\n')[0] + (t == LogType.Warning ? "" : "  @" + at.Trim()); if (!log.Contains(s) && log.Count < 40) log.Add(s); }; }
     static string Log() => log.Count == 0 ? "clean" : string.Join("\n", log);
-    static void Ready() { Hook(); Save.NoDisk = true; GameInput.Driven = true; GameInput.Drive.Clear(); AudioListener.volume = 0; Game.Hold = true; }
+    static void Ready() { Hook(); Save.NoDisk = true; GameInput.Driven = true; GameInput.Drive.Clear(); AudioListener.volume = 0; Game.Hold = true; (typeof(Game).GetField("timers", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(G) as System.Collections.IList)?.Clear(); }
 
     const string Dlls = "ArtSource/devtools/work/dll/"; static readonly Dictionary<string, string> loaded = new Dictionary<string, string>();
     /// Load bosses from a private build, without recompiling the project. Remembered, so a restarted game picks them up again by itself.
@@ -118,7 +118,7 @@ public static class Trial
     {
         try
         {
-            if (attack is "" or "intro") { Ready(); Need(id); G.god = true; G.save = new Save(); G.Refresh(); G.Warp(room != "" ? room : Home(id)); G.Sim(.1f); boss = G.ents.OfType<Boss>().First(b => b.id == id); G.bead.Place(Mathf.Clamp(boss.cx + dx, 60, G.room.PxW - 60), boss.floorY - 24); if (attack == "intro") boss.StartFight(); }
+            bool again = attack == "met"; if (again) attack = "intro"; if (attack is "" or "intro") { Ready(); Need(id); G.god = true; G.save = new Save(); if (again) G.save.Set("met_" + id); G.Refresh(); G.Warp(room != "" ? room : Home(id)); G.Sim(.1f); boss = G.ents.OfType<Boss>().First(b => b.id == id); G.bead.Place(Mathf.Clamp(boss.cx + dx, 60, G.room.PxW - 60), boss.floorY - 24); if (attack == "intro") boss.StartFight(); }
             else { Enter(id, phase, dx, room); if (attack == "die") boss.BeginDeath(); else if (attack[0] == '@') boss.Interrupt((System.Collections.IEnumerator)boss.GetType().GetMethod(attack.Substring(1), BindingFlags.NonPublic | BindingFlags.Instance).Invoke(boss, null)); else if (attack == "stagger") boss.Interrupt((System.Collections.IEnumerator)boss.GetType().GetMethod("Staggered", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(boss, null)); else { var m = Moves(); var a = m.Find(q => q.name == attack); if (a == null) return "no attack " + attack + ". Has: " + string.Join(" ", m.Select(q => q.name)); boss.Interrupt(a.fn()); } }
             var l = new List<Texture2D>(); float now = 0; foreach (var s in times.Split(',')) { float t = float.Parse(s, System.Globalization.CultureInfo.InvariantCulture); G.Sim(t - now); now = t; l.Add(Shoot(800, 450)); } Sheet(l, path, cols); return Log();
         }
