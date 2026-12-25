@@ -33,7 +33,7 @@ namespace Unstrung
             SpriteRenderer Own(string n, int order, bool lit = true) { var r = Art.Put(g.actors, A_ + n, order, default, 1, 0, lit); r.enabled = false; mine.Add(r.gameObject); return r; }
             mound = Own("mound", Art.Actor + 9); fin = Own("tip", Art.Actor + 8); stem = Own("stem", Art.Actor); minis = new SpriteRenderer[12]; for (int i = 0; i < 12; i++) minis[i] = Own("mini", Sin(i / 12f * TAU) > 0 ? Art.Actor + 10 : Art.Actor - 1); zs = new SpriteRenderer[3]; for (int i = 0; i < 3; i++) zs[i] = Own("zz", Art.Actor + 12);
             for (int i = 0; i < 22; i++) { float X = Lerp(lo + 26, hi - 26, (i + .5f + Rand(-.3f, .3f)) / 22); if (Abs(X - cx) < 70) continue; kids.Add(new Kid { r = Own("mini", i % 3 == 0 ? Art.Actor + 6 : Art.Actor - 1), x = X, k = Rand(.9f, 1.5f), seed = Rand(0, 9) }); }
-            for (int i = 0; i < 15; i++) gaze.Add(new Gaze { r = Own("raft.glow", Art.Deco - 1, false), at = new Vector2(Lerp(lo + 60, hi - 60, (i + Rand(.2f, .8f)) / 15), Lerp(Top + 40, GY - 130, i * .618f % 1)), size = Rand(1.1f, 2.2f), seed = Rand(0, 9) });
+            for (int i = 0; i < 15; i++) gaze.Add(new Gaze { r = Own("raft.glow", Art.Deco - 1, false), at = new Vector2(Lerp(lo + 60, hi - 60, (i + Rand(.2f, .8f)) / 15), Lerp(Top + 40, GY - 130, i * .618f % 1)), size = Rand(1.1f, 2.2f), seed = Rand(0, 9) }); foreach (var z in gaze) for (int n = 0; n < 12 && room.Blocked(z.at.x - 44, z.at.y - 30, 88, 60); n++) z.at.x += Sign((lo + hi) / 2 - z.at.x) * 24;   // eyes in the wood, not in the rock
             line = Art.Thread(g.actors, .15f, Art.Actor - 1); line.sharedMaterial = yarnMat; line.textureScale = new Vector2(1.1f, 1); line.positionCount = 9; line.enabled = false; mine.Add(line.gameObject); lamp = Art.Lamp(g.actors, new Color(.75f, .9f, 1), 0, 8); mine.Add(lamp.gameObject);
             if (rig == null) return; skin = whole = new Skin(rig, false); buried = new Skin(new Rig(body, A_.TrimEnd('.'), Art.Actor + 1), true); mask = Kit.Node("mask", buried.rig.root).gameObject.AddComponent<SpriteMask>(); mask.sprite = Art.Get("fx/white"); buried.rig.root.gameObject.SetActive(false); Lit(170, new Color(.6f, .96f, .88f), .8f, new Vector2(0, 5.4f));
         }
@@ -268,7 +268,7 @@ namespace Unstrung
         // ---- on the bell rope
         IEnumerator Ropes()
         {   // the rope comes down out of the dark and he goes up it. Across high, back low, a wait, and across again from the next one along
-            int d = cx < (lo + hi) / 2 ? 1 : -1; float L = 172, edge = 400; float X = d > 0 ? Max(lo + edge, cx + 120) : Min(hi - edge, cx - 120); X = Clamp(X, lo + edge, hi - edge);
+            int d = cx < (lo + hi) / 2 ? 1 : -1; float L = 172, edge = Min(485, (hi - lo) / 2 - 50); float X = d > 0 ? Max(lo + edge, cx + 120) : Min(hi - edge, cx - 120); X = Clamp(X, lo + edge, hi - edge);
             for (int i = 0; i < 2; i++)
             {
                 rope = new Vector2(X, Top); line.enabled = true; ropeK = i == 0 ? 0 : ropeK; q.crouch = 0; q.rise = .3f; q.lean = q.droop = 0; q.staff = .5f; q.lift = .4f; q.eye = 1; Hand(new Vector3(-95, 3.7f, 90)); facing = d; Sfx("bell", .7f, .9f); yield return During(i == 0 ? .3f : .12f, k => ropeK = Max(ropeK, k)); aloft = true; piv = 0; float a0 = -d * .92f, x0 = cx, f0 = Foot; var top = Hung(a0, L); tiltTo = a0 * Mathf.Rad2Deg; yield return During(.5f, k => { float e = Ez(k); Put(Lerp(x0, top.x, e), Lerp(f0, top.y, e)); }); int swings = i == 0 ? 2 : phase > 1 ? 2 : 1;

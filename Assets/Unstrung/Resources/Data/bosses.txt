@@ -10,7 +10,7 @@
 {"id":"gearwright","name":"The Treadle Colossus","epithet":"Who Sews Without Thread","area":"bastion","hp":950,"reward":[{"item":"ability","id":"magnet"}]}
 {"id":"choir","name":"The Tin Choir","epithet":"Seven Voices, One Song","area":"bastion","hp":970,"optional":true,"reward":[{"item":"knot","id":"kinbeads"},{"item":"notch"}]}
 {"id":"gullet","name":"Gullet","epithet":"The Cistern Leviathan","area":"cistern","hp":800,"reward":[{"item":"ability","id":"shell"}]}
-{"id":"brinematron","name":"Brine Matron","epithet":"Mother of Tides","area":"cistern","hp":1070,"optional":true,"reward":[{"item":"knot","id":"deepmend"},{"item":"bearing"}]}
+{"id":"brinematron","name":"Brine Matron","epithet":"Mother of Tides","area":"cistern","hp":880,"optional":true,"reward":[{"item":"knot","id":"deepmend"},{"item":"bearing"}]}
 {"id":"vitrius","name":"Vitrius","epithet":"The Glassblower","area":"kilns","hp":950,"reward":[{"item":"ability","id":"pound"},{"item":"greatBead","id":"kilns"}]}
 {"id":"cindertwins","name":"Cinder Twins","epithet":"Ash & Ember","area":"kilns","hp":980,"optional":true,"reward":[{"item":"knot","id":"emberknot"},{"item":"ore"}]}
 {"id":"prismwarden","name":"Prism Warden","epithet":"Keeper of the Many Lights","area":"mirror","hp":880,"reward":[{"item":"ability","id":"comet"},{"item":"greatBead","id":"mirror"}]}
