@@ -30,7 +30,7 @@ namespace Unstrung
         // ================================================================= flow
         public void ToTitle(bool now = false)
         {
-            void Go() { Settle(); mode = Mode.Title; echo = null; cutscene = null; save = new Save(); Refresh(); bead.Revive(); Load("fray_end"); bead.m.facing = 1; hud.Title(); snd.Music("title"); }
+            void Go() { Settle(); Dev.Stop(this); mode = Mode.Title; echo = null; cutscene = null; save = new Save(); Refresh(); bead.Revive(); Load("fray_end"); bead.m.facing = 1; hud.Title(); snd.Music("title"); }
             if (now) { Go(); fade = 1; fadeTo = 0; fadeRate = 1; } else Black(Go);
         }
         /// Start a new thread, or pick one back up.
@@ -161,12 +161,12 @@ namespace Unstrung
         public void Pounded(float x, float y) { var hit = new Box(x - 90, y - 60, 180, 76); for (int i = 0; i < ents.Count; i++) { var e = ents[i]; if (e.dead) continue; e.OnPound(x, y); if (e is Mob m && m.hittable && e.b.Hits(hit)) m.Hurt(Mathf.Round(bead.Bonk * 1.5f), e.cx < x ? -1 : 1, "pound"); } }
         public void OnDeath()
         {
-            mode = Mode.Dead; deadT = 0; HitStop(.2f); SlowMo(.3f, .8f); hud.Boss(null); if (echo != null) return; snd.Music(null); save.deaths++; if (save.brittle) { save.lost = true; save.Write(); return; }
+            mode = Mode.Dead; deadT = 0; HitStop(.2f); SlowMo(.3f, .8f); hud.Boss(null); if (echo != null || Dev.On) return; snd.Music(null); save.deaths++; if (save.brittle) { save.lost = true; save.Write(); return; }
             if (save.glints > 0 || save.tangleRoom != "") { save.tangleRoom = room.id; save.tangleX = bead.cx; save.tangleY = bead.cy - 10; var s = bead.safe; if (room.Blocked(bead.cx - 18, bead.cy - 28, 36, 36) || bead.cy > room.PxH - 20) { save.tangleX = s.x + 12; save.tangleY = s.y - 8; } save.tangleGlints = save.glints; save.glints = 0; }
         }
         void AfterDeath()
         {
-            if (echo != null) { mode = Mode.Play; bead.Revive(); LeaveEcho(); return; } if (save.brittle) { Black(() => { mode = Mode.Story; hud.Story("Snapped", new[] { "A brittle thread only snaps once.", "Somewhere in the dark, a small bead has stopped rolling. The Moon goes on, a little paler, not knowing." }, "snapped", null, () => ToTitle()); }, 2); return; }
+            if (echo != null) { mode = Mode.Play; bead.Revive(); LeaveEcho(); return; } if (Dev.On) { Dev.Again(this); return; } if (save.brittle) { Black(() => { mode = Mode.Story; hud.Story("Snapped", new[] { "A brittle thread only snaps once.", "Somewhere in the dark, a small bead has stopped rolling. The Moon goes on, a little paler, not knowing." }, "snapped", null, () => ToTitle()); }, 2); return; }
             Black(() => { mode = Mode.Play; timers.Clear(); cutscene = null; Refresh(); save.hp = save.maxHp; save.spin = 0; bead.Revive(); save.fallen.Clear(); hud.Playing(); Load(save.bench != "" ? save.bench : Save.First); AtBench(); save.Write(); if (save.deaths > 2 && save.deaths % 2 == 0) { var tips = DB.Story.Strings("tips"); hud.Toast(Hud.Keys(tips[save.deaths / 2 % tips.Length])); } else if (save.tangleGlints > 0) hud.Toast("Your Glints wait where you came undone."); }, 2.2f);
         }
         public void FerryTo(string to) { snd.Play("dash"); Black(() => { bead.m.Release(); Load(to); foreach (var e in ents) if (e is Ferry) { bead.Place(e.cx - 12, e.b.y + e.b.h - 24); cam.Snap(new Vector2(bead.cx, bead.cy), room); } bead.m.grounded = true; save.Write(); }, 2.5f); }
@@ -188,7 +188,7 @@ namespace Unstrung
         public static bool Hold { get => hold; set { hold = value; QualitySettings.vSyncCount = value ? 0 : 1; Application.targetFrameRate = value ? 20 : 120; } } static bool hold; public void Sim(float sec) { for (float t = 0; t < sec; t += 1 / 60f) { Frame(1 / 60f); fx.Simulate(1 / 60f); } }
         void Frame(float ud)
         {
-            GameInput.Sample(); bool menu = hud.Blocking;
+            GameInput.Sample(); if (Dev.On && mode == Mode.Play && !busy && Dev.Tapped) hud.DevKey(); Dev.Tick(this); bool menu = hud.Blocking;
             if (mode == Mode.Play && !menu && !busy) scene.Update(ud); fade = Mathf.MoveTowards(fade, fadeTo, ud * fadeRate); if (busy && fade >= 1) { var a = onBlack; onBlack = null; busy = false; fadeTo = 0; acc = 0; a?.Invoke(); } hud.Fade(fade);
             if (!menu && mode == Mode.Play && !busy) { if (GameInput.Take(GameInput.B.Pause)) hud.Pause(); else if (!hud.Speaking && !hud.Holding && cutscene == null) { if (GameInput.Take(GameInput.B.Map)) hud.Map(); else if (GameInput.Take(GameInput.B.Bag)) { var s = Resting; hud.Bag(s != null ? 1 : 0, s != null); } } menu = hud.Blocking; }
             hud.Update(ud); snd.Update(ud, menu && mode == Mode.Play || mode == Mode.Dead); snd.Roll(Floor, mode == Mode.Play && !menu && !Hold && !bead.dead && bead.m.grounded && !bead.m.inWater ? Mathf.Clamp01(Mathf.Abs(bead.m.vx) / BeadMotor.RunSpeed) : 0, ud); if (mode == Mode.Story) { fx.Update(0); return; }
@@ -253,6 +253,13 @@ namespace Unstrung
         void OnApplicationQuit() { Settle(); Time.timeScale = 1; }
 
         readonly Dictionary<string, Room> plans = new Dictionary<string, Room>(); public Room Plan(string id) => plans.TryGetValue(id, out var r) ? r : plans[id] = new Room(src[id]); public IEnumerable<string> RoomIds => src.Keys; public bool HasRoom(string id) => src.ContainsKey(id);
+
+        // ================================================================= for dev mode (Dev.cs)
+        public void BeginDev() { if (busy) return; snd.Play("confirm"); Dev.Start(this); }
+        /// Straight to a room with everything mended, whatever was going on.
+        public void Jump(string id, Action then) { if (busy) return; Black(() => { timers.Clear(); echo = null; cutscene = null; stop = slowT = 0; mode = Mode.Play; save.fallen.Clear(); Refresh(); save.hp = save.maxHp; save.spin = save.maxSpin; bead.Revive(); hud.Playing(); cam.slow = 0; Load(id); then?.Invoke(); cam.Snap(new Vector2(bead.cx, bead.cy), room); save.Write(); }, 5); }
+        /// A copy of a room with something in it swapped.
+        public void AddRoom(string id, string of, string old, string now) { src[id] = src[of].Replace(old, now); plans.Remove(id); }
 
         // ================================================================= for the automated playtests
         /// What Bead is rolling on, for the ear.

@@ -11,7 +11,7 @@ namespace Unstrung
 
     public partial class Hud
     {
-        class Item { public Func<string> text; public Action act; public Action<int> adjust; public VisualElement el; public Label label; public Action onSel; } List<Item> menu; int sel, cols = 1; Action back; Action<int, int> steer; string card = ""; float openT; public bool Blocking => menu != null;
+        class Item { public Func<string> text; public Action act; public Action<int> adjust; public VisualElement el; public Label label; public Action onSel; public Func<bool> on; } List<Item> menu; int sel, cols = 1; Action back; Action<int, int> steer; string card = ""; float openT; public bool Blocking => menu != null;
         void SetMenu(VisualElement host, Action onBack, params Item[] items) { foreach (var i in items) i.el = i.label = L(host, "item"); Wire(onBack, items); }
         void Wire(Action onBack, IList<Item> items, int start = 0, int columns = 1)
         {
@@ -35,7 +35,7 @@ namespace Unstrung
         public void Title()
         {
             story = null; Hush(); Show(play, false); Show(over, false); over.Clear(); Show(title, true); title.Clear(); card = "title"; front = Paint(title, 0); Pic(title, "logo", "ui/logo"); L(title, "logo-sub shadow", "A tale of the smallest bead"); var m = E(title, "title-menu"); bool any = Save.Exists(0) || Save.Exists(1) || Save.Exists(2);
-            SetMenu(m, null, It(any ? "Continue" : "Begin", Slots), It("How to play", () => HowTo(Title)), It("Settings", () => Settings(Title)), It("Credits", g.Credits), It("Quit", Quit));
+            var l = new List<Item> { It(any ? "Continue" : "Begin", Slots), It("How to play", () => HowTo(Title)), It("Settings", () => Settings(Title)), It("Credits", g.Credits) }; if (Dev.Allowed) l.Add(It("Dev mode", g.BeginDev)); l.Add(It("Quit", Quit)); SetMenu(m, null, l.ToArray());
         }
         static void Quit() {
 #if UNITY_EDITOR
@@ -60,7 +60,7 @@ namespace Unstrung
         void Erase(int slot) { var p = Panel("erase", "Cut this thread?"); L(p, "panel-text", "It will be gone for good."); SetMenu(p, () => Slots(slot), It("Keep it", () => Slots(slot)), It("Cut it", () => { Save.Cut(slot); Slots(slot); })); }
 
         // ================================================================= pause
-        public void Pause() { g.snd.Play("menuOpen"); var p = Panel("pause", "Paused"); SetMenu(p, Close, It("Continue", Close), It("Map", Map), It("Bag", () => Bag(0, false)), It("How to play", () => HowTo(Pause)), It("Settings", () => Settings(Pause)), It("Save and quit to title", () => { Close(); g.ToTitle(); })); }
+        public void Pause() { g.snd.Play("menuOpen"); var p = Panel("pause", "Paused"); var l = new List<Item> { It("Continue", Close), It("Map", Map), It("Bag", () => Bag(0, false)), It("How to play", () => HowTo(Pause)), It("Settings", () => Settings(Pause)), It("Save and quit to title", () => { Close(); g.ToTitle(); }) }; if (Dev.On) l.Insert(1, It("Dev menu", DevMenu)); SetMenu(p, Close, l.ToArray()); }
         void HowTo(Action ret)
         {
             Show(title, false); var p = Panel("howto", "How to play", "panel panel-wide"); var c = E(p, "lessons"); foreach (var (pic, h, t) in new[] { ("ui/lessonbonk", "Bonk", "{hit} throws Bead's own thread. Hold {up} to strike upward. In the air, hold {down} to bounce off foes and pins. Small foes go flying: aim them at the pins."), ("item/stitch", "Snag", "Swing just as a blow lands and your thread catches it. A Snag hurts whoever threw it and winds Spin. Only a fresh swing counts: flailing catches nothing."), ("ui/button1", "Coats", "The buttons on your ribbon are your health. Lose them all and you leave your Glints in a Tangle where you fell. Go back and Bonk it loose."), ("ui/bobbinfront", "Spin", "Rolling fast winds thread on the bobbin. So does Bonking. The fuller it is, the more you can spend."), ("ui/lessonbuff", "Buff", "Roll at full speed and hold {focus}. Keep rolling and a Coat comes back. Tap {focus} instead to throw a power you have learned."), ("ui/lessonspindle", "Spindles", "Rest with {up} to heal and save. While resting, press {bag} to tie Knots into your thread."), ("map/bead", "The map", "Press {map}. Each kingdom hides its map somewhere near the way in.") })

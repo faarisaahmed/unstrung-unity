@@ -31,7 +31,7 @@
 
 .logo { position: absolute; left: 110px; top: 110px; width: 1010px; height: 350px; }
 .logo-sub { position: absolute; left: 150px; top: 462px; font-size: 38px; color: #F0D3CB; }
-.title-menu { position: absolute; left: 150px; bottom: 150px; }
+.title-menu { position: absolute; left: 150px; bottom: 96px; }
 .title-menu .item { color: #EBDDF2; text-shadow: 0 3px 10px rgba(13, 11, 28, 0.95); -unity-text-outline-width: 0.6px; -unity-text-outline-color: rgba(13, 11, 28, 0.6); }
 .title-menu .item-on { color: #FFF1D2; background-position-x: left; }
 
@@ -225,3 +225,16 @@
 .page-tale { width: 940px; margin-right: 70px; }
 .page-aim { flex-grow: 1; flex-shrink: 1; padding-top: 20px; }
 .tale-line { font-size: 29px; margin-bottom: 16px; }
+
+/* ---- dev mode */
+.dev-panel { width: 1720px; height: 1000px; padding: 34px 80px 54px 80px; }
+.dev-body { flex-direction: row; flex-grow: 1; align-self: stretch; }
+.dev-grid { width: 1110px; flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+.dev-item { width: 360px; height: 58px; font-size: 32px; padding: 6px 8px 12px 8px; -unity-text-align: middle-center; white-space: nowrap; }
+.dev-set { color: #FFC878; }
+.dev-off { opacity: 0.4; }
+.dev-side { flex-grow: 1; flex-shrink: 1; align-items: center; padding: 10px 0 0 30px; }
+.dev-face { width: 380px; height: 300px; }
+.dev-side Label { flex-shrink: 0; }
+.dev-side .shop-name { font-size: 40px; }
+.dev-panel .shop-desc { align-self: stretch; }

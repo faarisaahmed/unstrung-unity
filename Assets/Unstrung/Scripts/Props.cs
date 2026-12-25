@@ -60,7 +60,7 @@ namespace Unstrung
             lying = w > h; len = Mathf.Max(w, h) / U.T; int n = Mathf.Max(2, Mathf.RoundToInt((lying ? h : w) / 13)); for (int i = 0; i < n; i++) { var t = Kit.Node("pin", tr); var r = Art.Put(t, "prop/gate.pin", Art.Fill - 2); r.transform.localScale = new Vector3(.62f, (len + .7f) / 3.33f, 1); pins.Add(t); }
             if (arena && !lying) { int up = 0; while (up < 40 && m.ty - 1 - up > -8 && !Room.Solid(room.At(m.tx, m.ty - 1 - up))) up++; if (up > 0) { s.box = new Box(x, y - up * 32, w, h + up * 32); lace = Art.Thread(tr, .07f, Art.Fill - 3); lace.useWorldSpace = false; top = up; } }
         }
-        bool Allowed() => flag != null && save.Has(flag) || j.Has("item") && save.Has("gate_" + j.S("item")) || j.Has("beads") && save.greatBeads >= j.I("beads") || j.Has("ability") && save.Can(j.S("ability"));
+        bool Allowed() => Dev.On && Dev.GatesOpen || flag != null && save.Has(flag) || j.Has("item") && save.Has("gate_" + j.S("item")) || j.Has("beads") && save.greatBeads >= j.I("beads") || j.Has("ability") && save.Can(j.S("ability"));
         public override void Step(float dt)
         {
             bool want = arena ? !g.arenaLock : open || Allowed(); if (!want && j.Has("item") && save.Holds(j.S("item")) && Abs(bead.cx - cx) < 60 && Abs(bead.cy - cy) < 80) { want = true; save.Set("gate_" + j.S("item")); g.hud.Toast(Items.KeyName(j.S("item")) + " used"); }
