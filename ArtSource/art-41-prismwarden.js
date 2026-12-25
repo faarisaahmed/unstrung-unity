@@ -1,8 +1,9 @@
 // The Prism Warden, Keeper of the Many Lights: a knight of black jet glass in a sequinned cape, with a lighthouse lens for a face,
 // a crown of cut crystal and a hand mirror for a buckler. All drawn in one space: 150 px = 1 unit, foot at 0,0, y down. Faces left.
-{
-  const K = window.K20, { G, S, poly, ell } = K, B = 'boss/prismwarden', P = 150;
-  const JET = ['#0a0615', '#191030', '#33235a', '#6650a0', '#cdbcf4'], JET2 = ['#0a0615', '#130c26', '#251a46', '#463572', '#8a76bc'], ICE = ['#7d5fae', '#b79fda', '#e4d6f4', '#faf4fd', '#ffffff'], AQUA = ['#164a70', '#2f93a4', '#86e2d0', '#d6fff0', '#ffffff'], VELVET = ['#0b0719', '#170f30', '#2c1e52', '#4c3a80', '#8672b8'], GOLD = K.BRASS;
+// Drawn twice: once in jet, once in clear glass (`prismwarden_g`), which the game tints: the four colours it splits into.
+for (const GL of [false, true]) {
+  const K = window.K20, { G, S, poly, ell } = K, B = GL ? 'boss/prismwarden_g' : 'boss/prismwarden', P = 150;
+  const JET = GL ? ['#4c4660', '#aba6bc', '#e4e1ec', '#f8f7fb', '#ffffff'] : ['#0a0615', '#191030', '#33235a', '#6650a0', '#cdbcf4'], JET2 = GL ? ['#423c54', '#908aa4', '#c8c4d6', '#ebe9f2', '#ffffff'] : ['#0a0615', '#130c26', '#251a46', '#463572', '#8a76bc'], ICE = ['#7d5fae', '#b79fda', '#e4d6f4', '#faf4fd', '#ffffff'], AQUA = ['#164a70', '#2f93a4', '#86e2d0', '#d6fff0', '#ffffff'], VELVET = GL ? ['#464058', '#9892ac', '#cbc7da', '#e8e6f0', '#ffffff'] : ['#0b0719', '#170f30', '#2c1e52', '#4c3a80', '#8672b8'], GOLD = K.BRASS;
   const ROSE = '#ff8fc4', SUN = '#ffd874', MINT = '#9ff0d6', SKY = '#9ccbff', EDGE = '#e8dbff', SPEC = [ROSE, SUN, MINT, SKY];
   const at = (q, x, y, a = 0) => q.map(([X, Y]) => [x + X * Math.cos(a) - Y * Math.sin(a), y + X * Math.sin(a) + Y * Math.cos(a)]);
   const plane = (c, q, cols, t, seed = 1, size = 15) => paint(c, poly(q, seed, .5, 30), { cols, size, seed, layers: 2, alpha: .55, bend: .05, tone: (x, y) => t, flow: () => .95 });
@@ -34,7 +35,7 @@
 
   // ================================================================= cape: three hanging lengths of black velvet, sewn with sequins
   const cape = (pts, seed, folds, seqs, torn) => c => {
-    const s = poly(pts, seed, 2, 30); G(c, s, VELVET, { size: 26, seed, w: 0, base: .42, ang: 1.45, n: .3, in: () => { for (const f of folds) { ink(c, spline(f), 30, { col: '#060310', a: .45, t0: .5, t1: .1, seed }); ink(c, spline(f.map(([x, y]) => [x - 22, y])), 9, { col: '#a893dc', a: .4, t0: .5, t1: .4, seed }); } } });
+    const s = poly(pts, seed, 2, 30); G(c, s, VELVET, { size: 26, seed, w: 0, base: .42, ang: 1.45, n: .3, in: () => { for (const f of folds) { ink(c, spline(f), 30, { col: GL ? '#6a5a9c' : '#060310', a: .45, t0: .5, t1: .1, seed }); ink(c, spline(f.map(([x, y]) => [x - 22, y])), 9, { col: '#a893dc', a: .4, t0: .5, t1: .4, seed }); } } });
     clipTo(c, s, () => { const r = Rng(seed + 9); for (const [x, y, q] of seqs) seq(c, x, y, r.r(8, 13), r.p(SPEC)); }); outline(c, s, 10, { seed });
     for (const [x, y, L, i] of torn) { ink(c, [[x, y - 6], [x + 2, y + 16]], 4); cry(c, x + 2, y + L + 14, 0, L, 17, { seed: i + 1, sh: .8, lw: 4.5, tint: SPEC[i % 4] }); }
   };
@@ -125,6 +126,7 @@
   for (const q of extra) lone(q.n, q.b, q.p, q.d);
   lone('lid0', [HX - 104, HY - 104, HX + 104, HY + 104], [HX, HY], lid(1)); lone('lid1', [HX - 104, HY - 104, HX + 104, HY + 104], [HX, HY], lid(.84));
   lone('paulb', [-110, -140, 108, 66], [0, 0], paul(JET, [[-40, -50, -.62, 74, 50, 2], [14, -56, .1, 52, 48, 3]], 58));
+  if (GL) continue;   // the rest stands in the room or belongs to the white one
   // the light itself: a silk ribbon of colours round a white core
   sprite(B + '.beam', 256, 64, 200, .5, .5, c => { const r = Rng(4), bands = [[4, 9, '#e0609c'], [11, 9, ROSE], [18, 8, SUN], [25, 16, '#ffffff'], [39, 8, MINT], [46, 9, SKY], [53, 9, '#8a7ae8']]; for (const [y, h, q] of bands) { c.fillStyle = css(q); c.fillRect(0, y, 256, h); } for (let i = 0; i < 90; i++) { const y = r.r(6, 58); ink(c, [[-20, y], [276, y]], r.r(1, 2.4), { col: r() < .6 ? '#ffffff' : '#a04a90', a: r.r(.12, .4), t0: 0, t1: 0, seed: i }); } c.fillStyle = css('#ffffff', .92); c.fillRect(0, 26, 256, 13); ink(c, [[-20, 4], [276, 4]], 4.5, { t0: 0, t1: 0, col: '#4a1a50' }); ink(c, [[-20, 60], [276, 60]], 4.5, { t0: 0, t1: 0, col: '#2f1f5c' }); }, 0);
   lone('burst', [-120, -120, 120, 120], [0, 0], c => { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, L = i % 2 ? 70 : 112, w = .13; fill(c, [[Math.cos(a - w) * 30, Math.sin(a - w) * 30], [Math.cos(a) * L, Math.sin(a) * L], [Math.cos(a + w) * 30, Math.sin(a + w) * 30]], SPEC[i % 4]); } fill(c, blob(0, 0, 40, 40, 14, .06), '#ffffff'); fill(c, blob(0, 0, 54, 54, 14, .08), '#ffffff', .5); });
@@ -142,6 +144,10 @@
   lone('mirrorh', [-165, -420, 165, 330], [0, 0], c => { yarn(c, spline([[-4, -420], [2, -360], [0, -280]]), 15, '#f0a8cc', { seed: 2 }); frame(c, 0, 0, 142, 260, { n: 18 }); G(c, ell(0, -268, 24, 22), GOLD, { w: 8, round: 1 }); for (const [x, y, a] of [[0, 250, 3.14], [-60, 226, 3.5], [60, 226, 2.8]]) cry(c, x, y, a, 60, 28, { seed: 3, lw: 5.5 }); }, 130);
   lone('gleam', [-130, -260, 130, 260], [0, 0], c => { for (const k of [1, .8, .58]) fill(c, ell(0, 0, 126 * k, 252 * k, 0, 26, .01), '#ffffff', .34); }, 130);
 
+  lone('shelf', [-330, -40, 330, 120], [0, 0], c => {   // a looking-glass laid flat on two threads of crystal: somewhere to stand when the wood is gone
+    for (const [x, a, L] of [[-250, 3.0, 84], [-150, 3.2, 60], [-40, 3.1, 104], [80, 3.2, 70], [170, 3.05, 96], [262, 3.25, 62]]) cry(c, x, 26, a, L, 40, { cols: AQUA, seed: 4 + L % 5, tint: SPEC[L % 4], lw: 6 });
+    plate(c, [[-320, -24], [320, -24], [306, 22], [230, 38], [-230, 38], [-306, 22]], ICE, [[[[-320, -24], [320, -24], [320, -8], [-320, -8]], .97], [[[-320, -8], [-60, -8], [-120, 38], [-320, 38]], .7], [[[90, -8], [320, -8], [320, 38], [40, 38]], .25]], { seed: 12, w: 9, hi: [[[-300, -14], [0, -16], [200, -14]]] }); strap(c, [[-300, 26], [0, 34], [300, 26]], 9); for (const x of [-200, -66, 66, 200]) seq(c, x, 14, 13, SPEC[Math.abs(x) % 4]);
+  }, 130);
   // ================================================================= its head, for the hoop
   sprite('face/prismwarden', 300, 300, 200, .5, .5, c => { c.save(); trace(c, ell(150, 150, 140, 140)); c.closePath(); c.clip(); c.translate(150, 158); c.scale(.92, .92); c.translate(-HX + -6, -HY); for (let i = 0; i < 7; i++) { const [x, y] = RP(i, 92); c.save(); c.translate(x, y); c.rotate(rays[i] * Math.PI / 180); ray([176, 214, 255, 255, 214, 220, 176][i], 54, SPEC[i % 4], i + 2)(c); c.restore(); } hood(c); lens(c); iris(c, HX - 12); lid(.55)(c); c.restore(); });
 }
