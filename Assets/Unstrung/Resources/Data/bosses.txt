@@ -2,7 +2,7 @@
 {"id":"mossmother","name":"The Burrwarden","epithet":"Who Clings to Everything","area":"hollows","hp":440,"reward":[{"item":"ability","id":"sap"}]}
 {"id":"brassbeetle","name":"Brass Beetle","epithet":"Bellmaker's Folly","area":"hollows","hp":320,"optional":true,"reward":[{"item":"knot","id":"hardshell"}]}
 {"id":"petalmaw","name":"Petalmaw","epithet":"The Hungry Bloom","area":"gardens","hp":650,"reward":[{"item":"ability","id":"dashUp"}]}
-{"id":"glassmoths","name":"Twin Glassmoths","epithet":"Lumen & Lacuna","area":"gardens","hp":1350,"polish":2,"optional":true,"reward":[{"item":"knot","id":"quickknot"},{"item":"notch"}]}
+{"id":"glassmoths","heavy":"beam eclipse","name":"Twin Glassmoths","epithet":"Lumen & Lacuna","area":"gardens","hp":1350,"polish":2,"optional":true,"reward":[{"item":"knot","id":"quickknot"},{"item":"notch"}]}
 {"id":"wickwidow","name":"Wickwidow","epithet":"Who Weeps Wax","area":"catacombs","hp":420,"reward":[{"item":"ability","id":"shard"}]}
 {"id":"ossuaryknight","name":"Ossuary Knight","epithet":"Last of the Wax Guard","area":"catacombs","hp":560,"optional":true,"reward":[{"item":"knot","id":"heavyknot"},{"item":"ore"}]}
 {"id":"sporecap","name":"Sporecap Elder","epithet":"The Softest Voice","area":"hushwood","hp":520,"reward":[{"item":"ability","id":"glide"}]}
@@ -13,21 +13,21 @@
 {"id":"brinematron","name":"Brine Matron","epithet":"Mother of Tides","area":"cistern","hp":1250,"polish":1,"optional":true,"reward":[{"item":"knot","id":"deepmend"},{"item":"bearing"}]}
 {"id":"vitrius","name":"Vitrius","epithet":"The Glassblower","area":"kilns","hp":1250,"polish":1,"reward":[{"item":"ability","id":"pound"},{"item":"greatBead","id":"kilns"}]}
 {"id":"cindertwins","name":"Cinder Twins","epithet":"Ash & Ember","area":"kilns","hp":1200,"polish":1,"optional":true,"reward":[{"item":"knot","id":"emberknot"},{"item":"ore"}]}
-{"id":"prismwarden","name":"Prism Warden","epithet":"Keeper of the Many Lights","area":"mirror","hp":1200,"polish":2,"reward":[{"item":"ability","id":"comet"},{"item":"greatBead","id":"mirror"}]}
-{"id":"reflection","name":"The Reflection","epithet":"Bead, Again","area":"mirror","hp":1350,"polish":2,"optional":true,"reward":[{"item":"knot","id":"echoshard"},{"item":"ring"}]}
-{"id":"carillon","name":"Carillon","epithet":"The Great Bell Wakes","area":"bellfry","hp":2100,"polish":2,"reward":[{"item":"ability","id":"dbljump"},{"item":"greatBead","id":"bellfry"}]}
-{"id":"galeharrow","name":"Galeharrow","epithet":"Wind Without Rest","area":"bellfry","hp":1600,"polish":2,"optional":true,"reward":[{"item":"knot","id":"featherknot"},{"item":"notch"}]}
-{"id":"quill","name":"Archivist Quill","epithet":"Who Writes Every Ending","area":"archive","hp":1750,"polish":3,"reward":[{"item":"ability","id":"shrink"},{"item":"greatBead","id":"archive"}]}
-{"id":"inkwraith","name":"Inkwraith","epithet":"A Blot That Learned to Hate","area":"archive","hp":1750,"polish":3,"optional":true,"reward":[{"item":"ability","id":"howl"}]}
-{"id":"gnash","name":"Broodmother Gnash","epithet":"Queen of the Warrens","area":"warrens","hp":2100,"polish":3,"reward":[{"item":"ability","id":"hook"},{"item":"greatBead","id":"warrens"}]}
-{"id":"stingercourt","name":"The Stinger Court","epithet":"Three Blades, One Throne","area":"warrens","hp":2500,"polish":3,"optional":true,"reward":[{"item":"ability","id":"shardUp"},{"item":"knot","id":"luckythread"},{"item":"ore"}]}
-{"id":"rimehorn","name":"Rimehorn","epithet":"The Frozen Stag","area":"frost","hp":3300,"polish":3,"reward":[{"item":"ability","id":"unravel"},{"item":"greatBead","id":"frost"}]}
-{"id":"sentinel","name":"Frostbound Sentinel","epithet":"Who Guards the Last Warmth","area":"frost","hp":1900,"polish":3,"optional":true,"reward":[{"item":"knot","id":"rimeknot"},{"item":"bearing"}]}
-{"id":"weaver","name":"The Weaver","epithet":"Who Made the Strand","area":"loom","hp":3200,"polish":4,"reward":[{"item":"key","id":"moonKey"}]}
-{"id":"selene","name":"Selene","epithet":"The Unstrung Moon","area":"cradle","hp":3900,"polish":4,"reward":[]}
-{"id":"hollowthread","name":"The Hollow Thread","epithet":"What Was Always Missing","area":"cradle","hp":1900,"polish":4,"reward":[]}
-{"id":"unraveller","name":"The Unraveller","epithet":"End of Every Thread","area":"unwoven","hp":2150,"polish":4,"optional":true,"reward":[{"item":"key","id":"voidThread"},{"item":"knot","id":"voidknot"}]}
-{"id":"lintking","name":"The Lint King","epithet":"Sovereign of Fluff","area":"dunes","hp":980,"polish":2,"optional":true,"reward":[{"item":"knot","id":"lintcrown"},{"item":"ring"}]}
-{"id":"hoarder","name":"Glint Hoarder","epithet":"Who Kept Everything","area":"dunes","hp":1550,"polish":2,"optional":true,"reward":[{"item":"glints","value":1500},{"item":"knot","id":"greedknot"}]}
-{"id":"rollmasters","name":"The Rollmaster Trio","epithet":"Whirl, Carom, Vortice","area":"town","hp":1180,"polish":2,"optional":true,"reward":[{"item":"notch"},{"item":"knot","id":"steadyknot"}]}
-{"id":"firstbead","name":"The First Bead","epithet":"Before the Strand","area":"echoes","hp":3000,"polish":4,"optional":true,"reward":[]}
+{"id":"prismwarden","heavy":"lances lastwheel","name":"Prism Warden","epithet":"Keeper of the Many Lights","area":"mirror","hp":1200,"polish":2,"reward":[{"item":"ability","id":"comet"},{"item":"greatBead","id":"mirror"}]}
+{"id":"reflection","heavy":"pound through","name":"The Reflection","epithet":"Bead, Again","area":"mirror","hp":1350,"polish":2,"optional":true,"reward":[{"item":"knot","id":"echoshard"},{"item":"ring"}]}
+{"id":"carillon","heavy":"drop belfry","name":"Carillon","epithet":"The Great Bell Wakes","area":"bellfry","hp":2100,"polish":2,"reward":[{"item":"ability","id":"dbljump"},{"item":"greatBead","id":"bellfry"}]}
+{"id":"galeharrow","heavy":"thunder dive","name":"Galeharrow","epithet":"Wind Without Rest","area":"bellfry","hp":1600,"polish":2,"optional":true,"reward":[{"item":"knot","id":"featherknot"},{"item":"notch"}]}
+{"id":"quill","heavy":"strike sentence","name":"Archivist Quill","epithet":"Who Writes Every Ending","area":"archive","hp":1750,"polish":3,"reward":[{"item":"ability","id":"shrink"},{"item":"greatBead","id":"archive"}]}
+{"id":"inkwraith","heavy":"crash reach","name":"Inkwraith","epithet":"A Blot That Learned to Hate","area":"archive","hp":1750,"polish":3,"optional":true,"reward":[{"item":"ability","id":"howl"}]}
+{"id":"gnash","heavy":"pounce sting","name":"Broodmother Gnash","epithet":"Queen of the Warrens","area":"warrens","hp":2100,"polish":3,"reward":[{"item":"ability","id":"hook"},{"item":"greatBead","id":"warrens"}]}
+{"id":"stingercourt","heavy":"judgment pincer","name":"The Stinger Court","epithet":"Three Blades, One Throne","area":"warrens","hp":2500,"polish":3,"optional":true,"reward":[{"item":"ability","id":"shardUp"},{"item":"knot","id":"luckythread"},{"item":"ore"}]}
+{"id":"rimehorn","heavy":"charge icefall","name":"Rimehorn","epithet":"The Frozen Stag","area":"frost","hp":3300,"polish":3,"reward":[{"item":"ability","id":"unravel"},{"item":"greatBead","id":"frost"}]}
+{"id":"sentinel","heavy":"plunge surf","name":"Frostbound Sentinel","epithet":"Who Guards the Last Warmth","area":"frost","hp":1900,"polish":3,"optional":true,"reward":[{"item":"knot","id":"rimeknot"},{"item":"bearing"}]}
+{"id":"weaver","heavy":"batten embrace","name":"The Weaver","epithet":"Who Made the Strand","area":"loom","hp":3200,"polish":4,"reward":[{"item":"key","id":"moonKey"}]}
+{"id":"selene","heavy":"tide grasp","name":"Selene","epithet":"The Unstrung Moon","area":"cradle","hp":3900,"polish":4,"reward":[]}
+{"id":"hollowthread","heavy":"surge bind","name":"The Hollow Thread","epithet":"What Was Always Missing","area":"cradle","hp":1900,"polish":4,"reward":[]}
+{"id":"unraveller","heavy":"sever cut","name":"The Unraveller","epithet":"End of Every Thread","area":"unwoven","hp":2150,"polish":4,"optional":true,"reward":[{"item":"key","id":"voidThread"},{"item":"knot","id":"voidknot"}]}
+{"id":"lintking","heavy":"storm sweep","name":"The Lint King","epithet":"Sovereign of Fluff","area":"dunes","hp":980,"polish":2,"optional":true,"reward":[{"item":"knot","id":"lintcrown"},{"item":"ring"}]}
+{"id":"hoarder","heavy":"avalanche deathroll","name":"Glint Hoarder","epithet":"Who Kept Everything","area":"dunes","hp":1550,"polish":2,"optional":true,"reward":[{"item":"glints","value":1500},{"item":"knot","id":"greedknot"}]}
+{"id":"rollmasters","heavy":"scissors drill","name":"The Rollmaster Trio","epithet":"Whirl, Carom, Vortice","area":"town","hp":1180,"polish":2,"optional":true,"reward":[{"item":"notch"},{"item":"knot","id":"steadyknot"}]}
+{"id":"firstbead","heavy":"pound snare comet","name":"The First Bead","epithet":"Before the Strand","area":"echoes","hp":3000,"polish":4,"optional":true,"reward":[]}

@@ -42,7 +42,9 @@ namespace Unstrung
         readonly Stack<IEnumerator> co = new Stack<IEnumerator>(); float wait, staggerDmg, staggerT; readonly List<string> history = new List<string>(); string last; readonly List<object> combo = new List<object>(); readonly List<object> warnings = new List<object>();
         /// The puppet: `rig` faces left like every drawing; `body` holds it and is mirrored, squashed and shaken by the base.
         public readonly Transform body; public Rig rig; protected float sx = 1, sy = 1, vsx, vsy, turn = 1; protected bool faceTurns = true;
-        public override bool IsBoss => true; public override float Weight => 99; public override int Damage => cfg.contact; public float floorY => groundY;
+        public override bool IsBoss => true; public override float Weight => 99; public override int Damage => Heavy && hits.Count > 0 ? 2 : cfg.contact;
+        /// The great blows of the hard ones cost two Coats ("heavy" in bosses.txt names them). They are always chalked in red, and nothing else is.
+        protected bool Heavy { get; private set; } HashSet<string> heavies; public static readonly Color Dire = Palette.Css("#ff3b30"); public float floorY => groundY;
 
         static float W(BossCfg c) => c.w; static float TopOf(BossCfg c, int ty) => c.air ? ty * 32 + 16 - c.h / 2 : (ty + 1) * 32 - c.h;
         protected Boss(Game g, Marker m, BossCfg c) : base(g, m.tx * 32 + 16 - W(c) / 2, TopOf(c, m.ty), c.w, c.h, c.id)
@@ -93,13 +95,13 @@ namespace Unstrung
             var list = all.FindAll(a => a.w > 0 && (a.cond == null || a.cond())); if (list.Count == 0) return null; var pool = list.FindAll(a => a.name != last && !(history.Count >= 2 && a.name == history[history.Count - 2] && list.Count > 2)); if (pool.Count == 0) pool = list.FindAll(a => a.name != last); if (pool.Count == 0) pool = list;
             float total = 0; foreach (var a in pool) total += a.w; float r = Rnd() * total; foreach (var a in pool) if ((r -= a.w) <= 0) { Note(a.name); return a.fn(); } Note(pool[0].name); return pool[0].fn();
         }
-        void Note(string n) { last = n; history.Add(n); if (history.Count > 4) history.RemoveAt(0); } protected string LastAttack => last;
+        void Note(string n) { if (heavies == null) { heavies = new HashSet<string>(); foreach (var q in (info.S("heavy") ?? "").Split(' ')) if (q != "") heavies.Add(q); } Heavy = heavies.Contains(n); last = n; history.Add(n); if (history.Count > 4) history.RemoveAt(0); } protected string LastAttack => last;
         /// Queue follow-ups for right after this attack: names from Attacks(), or scripts.
         protected void Chain(params object[] steps) { foreach (var s in steps) combo.Add(s); } protected void Chain(Func<IEnumerator> s) => combo.Add(s);
         /// Drop everything and run this instead.
         public void Interrupt(IEnumerator script)
         {
-            co.Clear(); if (script != null) co.Push(script); wait = 0; combo.Clear(); ClearWarnings(); stunned = dashing = airborne = false; if (!cfg.air) { noPhysics = cfg.noPhysics; gravity = cfg.gravity >= 0 ? cfg.gravity : 2200; } vx = 0; if (surface != "floor") { surface = "floor"; feet = 0; } OnInterrupt();
+            co.Clear(); Heavy = false; if (script != null) co.Push(script); wait = 0; combo.Clear(); ClearWarnings(); stunned = dashing = airborne = false; if (!cfg.air) { noPhysics = cfg.noPhysics; gravity = cfg.gravity >= 0 ? cfg.gravity : 2200; } vx = 0; if (surface != "floor") { surface = "floor"; feet = 0; } OnInterrupt();
         }
         bool met, framing; Vector2? framed; float introEnd = 2;
         /// Every boss is weighed for the polish a wanderer usually has by then ("polish" in bosses.txt). Come with less and it gives way a little sooner, so
@@ -164,7 +166,7 @@ namespace Unstrung
         protected Shot FireAt(float X, float Y, float speed, Opt o = null) { float a = Atan2(bead.cy - Y, bead.cx - X) + (o?.offset ?? 0); return Fire(X, Y, Cos(a) * speed, Sin(a) * speed, o); }
         protected void FireRing(float X, float Y, int n, float speed, Opt o = null) { for (int i = 0; i < n; i++) { float a = (o?.a0 ?? 0) + i * TAU / n; Fire(X, Y, Cos(a) * speed, Sin(a) * speed, o?.Copy()); } }
         /// A patch of danger, top-left corner and size, for `life` seconds.
-        protected Shot Zone(float X, float Y, float W, float H, float life = .2f, Opt o = null) { o = o ?? new Opt { art = "none" }; if (o.art == "orb") o.art = "none"; o.life = life; o.r = 0; o.boxW = W; o.boxH = H; return (Shot)g.Add(new Shot(g, X + W / 2, Y + H / 2, 0, 0, o)); }
+        protected Shot Zone(float X, float Y, float W, float H, float life = .2f, Opt o = null) { o = o ?? new Opt { art = "none" }; if (o.art == "orb") o.art = "none"; if (Heavy) o.dmg = 2; o.life = life; o.r = 0; o.boxW = W; o.boxH = H; return (Shot)g.Add(new Shot(g, X + W / 2, Y + H / 2, 0, 0, o)); }
         /// A ripple of cloth running along the floor.
         protected Shot Shockwave(float X, int dir, float speed = 420, float H = 34, Opt o = null) { o = o ?? new Opt(); if (o.life < 0) o.life = 3; o.r = H / 2; o.art = "wave"; if (o.color == null && o.tint == null) o.color = "#f0e8d6"; return (Shot)g.Add(new Shot(g, X, groundY - H / 2, dir * speed, 0, o)); }
         protected Foe Summon(string foe, int tx, int ty, J extra = null, float hpMul = 1) { var e = Foe.At(g, foe, tx, ty, extra, hpMul); if (e == null) return null; e.bounty = 0; minions.Add(e); g.Add(e); g.fx.Ring(e.cx, e.cy, 4, 40, .4f, Palette.Bone); return e; }
@@ -172,11 +174,12 @@ namespace Unstrung
         /// A tug toward x (or a shove, if x is behind Bead).
         protected void Yank(float towardX, float strength = 520, float lift = -260) { if (g.stats["noKnock"]) return; bead.Knock((towardX < bead.cx ? -1 : 1) * strength, .22f); bead.m.vy = Min(bead.m.vy, lift); }
 
+        Color Tint(Color? c) { if (!Heavy) return c ?? cfg.warn; if (!save.Has("hint_heavy") && !echo) { save.Set("hint_heavy"); g.hud.Hint("A red seam means a great blow. It costs two Coats."); } return Color.Lerp(c ?? Dire, Dire, .8f); }
         // ---- telegraphs: where the hit will land, and when. Life is in the same seconds as a yield.
-        protected Fx.Warning Warn(float X, float Y, float W, float H, float life = .6f, Color? c = null) { var q = g.fx.Warn(new Box(X, Y, W, H), life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); Chalk(); return q; }
+        protected Fx.Warning Warn(float X, float Y, float W, float H, float life = .6f, Color? c = null) { var q = g.fx.Warn(new Box(X, Y, W, H), life / speedMul / Game.Pace, Tint(c)); warnings.Add(q); Chalk(); return q; }
         protected Fx.Warning WarnFloor(float X, float W, float life = .6f, float H = 14, Color? c = null) => Warn(X, groundY - H, W, H, life, c);
-        protected Fx.LineWarning WarnLine(float x1, float y1, float x2, float y2, float W = 10, float life = .6f, Color? c = null) { var q = g.fx.WarnLine(x1, y1, x2, y2, W, life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); Chalk(); return q; }
-        protected Fx.CircleWarning WarnCircle(float X, float Y, float R, float life = .6f, Color? c = null) { var q = g.fx.WarnCircle(X, Y, R, life / speedMul / Game.Pace, c ?? cfg.warn); warnings.Add(q); Chalk(); return q; }
+        protected Fx.LineWarning WarnLine(float x1, float y1, float x2, float y2, float W = 10, float life = .6f, Color? c = null) { var q = g.fx.WarnLine(x1, y1, x2, y2, W, life / speedMul / Game.Pace, Tint(c)); warnings.Add(q); Chalk(); return q; }
+        protected Fx.CircleWarning WarnCircle(float X, float Y, float R, float life = .6f, Color? c = null) { var q = g.fx.WarnCircle(X, Y, R, life / speedMul / Game.Pace, Tint(c)); warnings.Add(q); Chalk(); return q; }
         float chalked = -9; void Chalk() { if (anim - chalked < .12f || !g.snd.Has("chalk")) return; chalked = anim; g.snd.Play("chalk", .8f); }
         protected void ClearWarnings() { foreach (var q in warnings) { if (q is Fx.Warning a) a.dead = true; else if (q is Fx.LineWarning l) l.dead = true; else if (q is Fx.CircleWarning c) c.dead = true; } warnings.Clear(); }
 
