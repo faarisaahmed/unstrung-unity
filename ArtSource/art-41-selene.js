@@ -154,6 +154,21 @@
   sprite(B + '.splat', 420, 300, 200, .5, .12, c => { c.translate(210, 264); const r = Rng(5), p = []; for (let i = 0; i <= 14; i++) { const a = Math.PI + i / 14 * Math.PI, k = i % 2 ? 1 : .46; p.push([Math.cos(a) * 180 * k * r.r(.8, 1), Math.sin(a) * 230 * k * r.r(.8, 1)]); } fill(c, p, '#cfdefe'); outline(c, p, 11); fill(c, p.map(([x, y]) => [x * .62, y * .62]), '#fffdf0'); }, 4);
   sprite(B + '.velvet', 512, 512, 128, .5, .5, c => { paint(c, [[0, 0], [512, 0], [512, 512], [0, 512]], { cols: ['#05061a', '#0a0d2a', '#131a44', '#202a62'], size: 46, seed: 4, tone: (x, y) => .4 + (n2(x / 60, y / 50) - .5) * .5, flow: (x, y) => .8 }); const r = Rng(9); for (let i = 0; i < 30; i++) star(c, r.r(10, 500), r.r(10, 500), r.r(5, 12), '#8fa4e8', .8); }, 5);
 
+  // ---------------------------------------------------------------- the other shapes she takes: a crescent on a thread, a ring of light, and the tide she pulls up behind her
+  // the crescent: rounded side to the right, horns to the left. The game hangs it by its middle and swings it
+  sprite(B + '.scythe', 1000, 1000, 180, .5, .5, c => {
+    c.translate(500, 500); const Q = 420, q = crescent(Q, .44, .86); G(c, q, SATIN, { size: 40, w: 0, sh: 0, flow: (x, y) => Math.atan2(y, x) + 1.57, tone: (x, y) => .62 + (Math.hypot(x, y) / Q - .72) * 1.1 + Math.sin(Math.hypot(x, y) / 16) * .03, n: .1, layers: 3 });
+    clipTo(c, q, () => { hatch(c, q, { ang: 2.36, gap: 15, len: 52, w: 5, col: '#262c60', a: .5, where: (x, y) => clamp((y - 90) / 260) }); for (const k of [0, 1]) yarn(c, arc(Q - 13 - k * 27, -2.05, 2.05, 170), 27, k ? '#98a3cc' : '#cdd5ec', { seed: k + 3, lo: .42, hi: .6, edge: k ? .5 : .7 }); for (let i = -3; i <= 3; i++) star(c, ...at(i * .34, Q * .8), 15, '#4a5596'); });
+    outline(c, q, 15, { seed: 4 }); ink(c, arc(Q - 58, -1.35, -.35, 30), 8, { col: '#ffffff', a: .75 }); for (const sd of [-1, 1]) { const [x, y] = at(sd * 1.98, Q * .985); pearl(c, x, y, 24); }
+  }, 5);
+  // the new moon: nothing but its edge
+  sprite(B + '.ring', 1000, 1000, 180, .5, .5, c => { c.translate(500, 500); const r = Rng(7); for (let i = 0; i < 110; i++) { const a = i / 110 * TAU + r.r(-.02, .02), L = i % 5 ? r.r(10, 26) : r.r(32, 62); ink(c, [at(a, 431), at(a, 431 + L * .5), at(a, 431 + L)], r.r(4, 8), { col: i % 3 ? '#dbe6ff' : '#fff3d2', a: .85, t0: 0, t1: .95 }); } const o = arc(430, 0, TAU, 200); ink(c, o, 26, { col: '#8fa8f0', a: .5, closed: true }); ink(c, o, 15, { col: '#dbe6ff', closed: true }); ink(c, o, 7, { col: '#fffdf0', closed: true }); }, 4);
+  // the top of the tide: rows of silver thread combed into waves, repeating sideways
+  tiled(B + '.wave', 512, 160, 200, .5, .5, (c, W, H, T) => {
+    const top = (k, y, h) => { const p = []; for (let x = -24; x <= W + 220; x += 6) { const u = ((x + k * 47) / 128 * TAU); p.push([x, y - Math.pow(.5 + .5 * Math.sin(u + Math.sin(u) * .55), 1.6) * h]); } return p; };
+    [['#5f6fb0', 62, 40], ['#33407f', 92, 34], ['#1b2350', 124, 28]].forEach(([col, y, h], k) => { const p = top(k * 1.3, y, h); fill(c, [...p, [W + 220, H + 4], [-24, H + 4]], col); ink(c, p, 11, { t0: 0, t1: 0 }); ink(c, p.map(([x, Y]) => [x, Y + 1]), 6, { col: ['#f4f6ff', '#c3cde8', '#8d9ace'][k], t0: 0, t1: 0 }); ink(c, p.map(([x, Y]) => [x, Y + 13]), 3.5, { col: ['#c3cde8', '#8d9ace', '#5b6aa8'][k], a: .8, t0: 0, t1: 0 }); });
+  });
+
   // the light round an eclipse, and the empty place in the rosary: an open gold clasp
   sprite(B + '.corona', 1300, 1300, 100, .5, .5, c => { c.translate(650, 650); const r = Rng(3), k = R / P * 100; for (let i = 0; i < 90; i++) { const a = i / 90 * TAU + r.r(-.03, .03), L = (i % 6 ? r.r(18, 60) : r.r(90, 170)); ink(c, [at(a, k - 4), at(a, k + L * .5), at(a, k + L)], r.r(5, 11), { col: i % 3 ? '#dbe6ff' : '#fff3d2', a: .85, t0: 0, t1: .95 }); } const o = arc(k + 3, 0, TAU, 160); ink(c, o, 12, { col: '#ffffff', t0: 0, t1: 0 }); }, 0);
   sprite(B + '.clasp', 260, 260, 200, .5, .5, c => { c.translate(130, 130); c.save(); c.globalAlpha = .8; K.halo(c, 0, 0, 128, '#ffe9b0', .7); c.restore(); for (const a of [.35, 3.5]) { const o = [...arc(78, a, a + 2.44, 24), ...arc(56, a, a + 2.44, 24).reverse()]; G(c, o, GOLD, { size: 12, w: 8, base: .8 }); } for (const s of [-1, 1]) yarn(c, spline([[s * 122, -8], [s * 98, 8], [s * 78, 0]]), 11, RED, { seed: s + 2 }); }, 4);

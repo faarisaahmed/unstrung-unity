@@ -51,3 +51,14 @@ The player here has dash, perhaps a dash upward and a glide, but maybe no mid-ai
 - **Brine Matron**: water is her body. The tide comes in and goes out over the whole fight; she swims through it fast, leaps out like a whale across the arena, clings to the walls when it ebbs. Last act: the room is a storm.
 - **The Treadle Colossus** (gearwright): a machine as big as the wall, and may stay so; but it must be *fought on*: hands that grab and carry, an arm Bead climbs, plates that move and become the floor, a needle bar that crosses the whole room. Phase 2 it walks out of the wall. Give it an entrance of size: the wall Bead is standing next to turns out to be it.
 - **Ossuary Knight**: a duel by candlelight. He sits dead on his throne among real statues or bones; one candle after another lights itself. Goes through the bone walls, rides, throws his helmet, comes apart and together elsewhere.
+
+## Third wave: fights that already move well, but walk in like everyone else
+Their movement is good (numbers over the target), so keep the moves. They still need: point 1 (an entrance nobody forgets, its own idea), point 3 (at least one lasting change of the place, with light), point 4 (one signature if there is none), and a last act that feels like one. Do not lose what works.
+- **Stinger Court**: a court is announced: a herald, a carpet, three thrones... and the smallest one is the queen. Three-way strings in which one of them always sets up the next.
+- **Galeharrow**: the storm itself first: the wind tears the room, banners rip off, debris; the eye of it opens. Last act: the wind blows Bead round the arena.
+- **Cinder Twins**: one flame alone, and its shadow moves by itself; the shadow is the other. When one falls, the other's grief changes the room.
+- **Carillon**: the bell tolls from above in the dark, each stroke nearer; the arena shakes, dust falls; it drops through the ceiling. The strokes keep counting through the fight.
+- **The Hollow Thread** (the true last fight, follows Selene without a break; keep the hand-over working): what is wrong is that Bead's own thread starts to pull.
+- **The First Bead** (hidden, hardest): Bead's own kind, and first of all. Small. Quiet. No roar at all. Respect.
+- **The Reflection**: a mirror that is a beat late.
+- **Twin Glassmoths**, **Gnash**: beauty that turns; a brood that turns out to be a mother.

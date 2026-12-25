@@ -132,6 +132,33 @@
     const r = Rng(9); for (let i = 0; i < 70; i++) { const x = -218 + i * 6.3, L = r.r(8, 17); ink(c, M([[x, 74], [x + r.r(-2, 2), 74 + L]]), 6, { col: '#d8d1c4', t0: 0 }); }
   });
 
+  // ================================================================= the loom that works by itself
+  // the beam she walks under: repeats every 440. Its underside is at 0
+  sp('beam', [-221, -56, 221, 22], c => {
+    const W = K.DARKWOOD.map(q => mix(q, '#2c2640', .45)); G(c, K.poly(M([[-224, -40], [224, -40], [224, 0], [-224, 0]]), 5, 3, 90), W, { seed: 12, w: 13, size: 24, ang: 0, sh: .25, tone: (x, y) => .3 - y / 420 });
+    for (const y of [-31, -20, -9]) ink(c, spline(M([[-222, y], [-90, y + 2], [60, y - 2], [222, y]])), 6, { a: .55, t0: 0, t1: 0 });
+    for (const X of [-165, -55, 55, 165]) { G(c, S(M([[X - 13, -45], [X + 13, -45], [X + 14, 5], [X - 14, 5]])), BR.slice(0, 5), { cyl: 1, w: 10, size: 12, ang: 1.57 }); fill(c, blob(X * Q, -20 * Q, 17, 17, 9, .06), INK); }
+    for (let i = 0; i < 22; i++) { const x = (-210 + i * 20) * Q; if ([1, 2, 7, 8, 13, 18].includes(i)) continue; yarn(c, spline([[x - 5, -42 * Q], [x + 8, -20 * Q], [x - 4, 5 * Q]]), 17, i % 5 === 4 ? RED : '#c9c2b4', { seed: i, lo: .55 }); }
+  });
+  // a heddle: a frame of wires she lifts and drops. Its top edge is at 0
+  sp('heddle', [-104, -14, 104, 100], c => {
+    for (let i = 0; i < 17; i++) { const x = -84 + i * 10.5; ink(c, M([[x, 8], [x, 76]]), 9, { t0: 0, t1: 0 }); ink(c, M([[x, 8], [x, 76]]), 4, { col: '#c9cde2', t0: 0, t1: 0 }); fill(c, ell(x * Q, (40 + (i % 2) * 5) * Q, 8, 15), INK); ink(c, [...ell(x * Q, (40 + (i % 2) * 5) * Q, 8, 15)], 4, { closed: true, col: '#e0e4f0' }); }
+    const rail = (y, h, seed) => G(c, K.poly(M([[-96, y], [96, y], [96, y + h], [-96, y + h]]), 4, 2, 40), IVO, { seed, w: 12, size: 16, ang: 0, base: .72, sh: .25 }); rail(74, 10, 5); rail(0, 14, 3); for (let i = 0; i < 26; i++) { const x = -92 + i * 7.4; ink(c, M([[x, 10], [x + 3, 5], [x + 6, 10]]), 7, { col: i % 6 === 3 ? RED : '#5c4f84', t0: .15, t1: .15 }); }
+    for (const X of [-90, 90]) { G(c, S(M([[X - 6, -5], [X + 6, -5], [X + 7, 88], [X - 7, 88]])), BR.slice(0, 5), { cyl: 1, w: 9, size: 10, ang: 1.57 }); } K.hi(c, M([[-78, 2.6], [0, 2], [70, 2.6]]), 7);
+  });
+  // the reed: a wall of steel teeth that beats the cloth home. One 50 px length of it, teeth to the right
+  sp('comb', [-26, -26, 46, 26], c => {
+    for (const y of [-19, -6, 7, 20]) { const s = M([[-6, y - 4.6], [24, y - 3], [44, y], [24, y + 3], [-6, y + 4.6]]); G(c, s, SIL, { seed: y + 30, w: 10, size: 9, ang: 0, tone: (x, Y) => .85 - (Y / Q - y) / 11 }); K.hi(c, M([[2, y - 1.6], [28, y - .8]]), 4); }
+    G(c, M([[-22, -26], [-2, -26], [-2, 26], [-22, 26]]), K.DARKWOOD.map(q => mix(q, '#3a3348', .3)), { seed: 6, w: 11, size: 17, ang: 1.57, sh: .2, tone: x => .6 - x / 260 }); ink(c, M([[-12, -26], [-12, 26]]), 7, { col: RED, t0: 0, t1: 0 });
+  });
+  sp('combend', [-36, -16, 54, 16], c => { G(c, S(M([[-26, -9], [30, -9], [44, 0], [30, 9], [-26, 9]])), BR.slice(0, 5), { seed: 3, w: 12, size: 13, ang: 0 }); for (const x of [-14, 4]) fill(c, blob(x * Q, 0, 13, 13, 9, .06), INK); });
+  // where all her threads meet: the one place to cut
+  sp('knot', [-46, -44, 46, 60], c => {
+    for (let i = 0; i < 5; i++) { const a = [-1, -.45, .1, .5, 1][i]; yarn(c, spline(M([[a * 14, 12], [a * 24, 34], [a * 20 + (i % 2 ? 5 : -5), 50 + i % 3 * 3]])), 19, i % 2 ? DRED : RED, { seed: i }); }
+    fill(c, blob(0, 0, 30 * Q, 28 * Q, 14, .05), '#3a0510'); const r = Rng(4); for (let i = 0; i < 15; i++) { const a = i * 2.4, b = a + 2.5 + r.r(-.3, .3), k = 28 - i % 3 * 2; yarn(c, spline(M([[Math.cos(a) * k, Math.sin(a) * k], [r.r(-10, 10), r.r(-10, 10)], [Math.cos(b) * k, Math.sin(b) * k]])), 31, [RED, '#e8404c', DRED][i % 3], { seed: i, edge: 1 }); }
+    K.hi(c, M([[-20, -10], [-12, -21], [2, -25]]), 9, '#ffc4b8');
+  });
+
   // ================================================================= the puppet. at(x, y): game pixels from the middle of the body
   const R = [], at = (n, x, y, o = {}) => R.push({ art: `${B}.${n}`, x: +(x / 32).toFixed(3), y: +((85 - y) / 32).toFixed(3), m: 'none', ...o });
   const arm = (i, s, parts) => { const sx = s * (40 + i * 5), sy = -44 + i * 20, a = [-1, -.4, .28, .85][i], dir = s > 0 ? -a * 57.3 : 180 + a * 57.3; for (const p of parts) { const d = p === 'up' ? 0 : p === 'fore' ? 130 : p === 'hand' ? 258 : 300; at(p, sx + Math.cos(a) * s * d, sy + Math.sin(a) * d, { r: +dir.toFixed(1), k: .9 }); } };

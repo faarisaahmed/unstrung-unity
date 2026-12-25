@@ -27,7 +27,7 @@ namespace Unstrung
         }
         /// Its parts by name, looked up once: asking the rig by name dozens of times a frame is slow.
         readonly Dictionary<string, SpriteRenderer> parts = new Dictionary<string, SpriteRenderer>(); Transform P(string n) => parts[n].transform;
-        public override void Gone() { foreach (var q in new Component[] { stream, arc, splat, muzzle }) if (q) Kit.Kill(q.gameObject); foreach (var d in decals) if (d.r) Kit.Kill(d.r.gameObject); decals.Clear(); foreach (var q in stage) if (q) Kit.Kill(q); stage.Clear(); foreach (var p in patches) if (p.pic) Kit.Kill(p.pic.gameObject); patches.Clear(); }
+        bool gone; public override void Gone() { gone = true; foreach (var q in new Component[] { stream, arc, splat, muzzle }) if (q) Kit.Kill(q.gameObject); foreach (var d in decals) if (d.r) Kit.Kill(d.r.gameObject); decals.Clear(); foreach (var q in stage) if (q) Kit.Kill(q); stage.Clear(); foreach (var p in patches) if (p.pic) Kit.Kill(p.pic.gameObject); patches.Clear(); }
 
         // ================================================================= body. "Art" space: tiles, feet at 0,0, y up, facing left.
         float F => speedMul / 60; float GY => groundY; float Base => y + h; float Turned => Mathf.DeltaAngle(0, body.localRotation.eulerAngles.z); float Drop => crouchC * .75f + kneelC * 1.44f; float Lo => arena.x; float Hi => arena.x + arena.w; float Rec(float t) => t * (phase >= 3 ? .78f : phase == 2 ? .9f : 1); float Front(float off, float W) => facing > 0 ? cx + off : cx - off - W;
@@ -54,7 +54,7 @@ namespace Unstrung
             blow = Max(0, blow - dt * 3); puff = Max(0, puff - dt * 2); if (walking) { int was = Mathf.FloorToInt(stepPh / PI); stepPh += dt * 7 * speedMul * gait; if (Mathf.FloorToInt(stepPh / PI) != was && !aloft && !noPhysics) { Shake(2.5f, .12f); Sfx("land", .8f, .7f); fx.Dust(cx + Rand(-40, 40), GY, 5, look.dust, 120); } } else stepPh *= .9f;
             for (int i = decals.Count - 1; i >= 0; i--) { var d = decals[i]; d.t += dt * speedMul; if (d.t >= d.max || !d.r) { if (d.r) Kit.Kill(d.r.gameObject); decals.RemoveAt(i); } else d.tick(d, d.t / d.max); }
         }
-        Decal Mark(string art, int order, float X, float Y, float life, bool lit, Action<Decal, float> tick) { var d = new Decal { r = Art.Put(g.actors, art, order, U.W(X, Y), 1, 0, lit), max = life, tick = tick }; decals.Add(d); tick(d, 0); return d; }
+        Decal Mark(string art, int order, float X, float Y, float life, bool lit, Action<Decal, float> tick) { if (gone) return null; var d = new Decal { r = Art.Put(g.actors, art, order, U.W(X, Y), 1, 0, lit), max = life, tick = tick }; decals.Add(d); tick(d, 0); return d; }
         Shot Shard(float X, float Y, float VX, float VY, Opt o) { o.art = "boss/vitrius.shard"; o.color = "#ff9040"; var s = Fire(X, Y, VX, VY, o); foreach (var q in s.tr.GetComponentsInChildren<SpriteRenderer>()) if (q.name == o.art) q.color = Color.white; s.tr.localScale = Vector3.one * 1.7f; return s; }
         void Pose0() { walking = false; raise = crouch = kneel = lean = open = gob = flare = nod = 0; pipe = Rest; len = Short; }
 
