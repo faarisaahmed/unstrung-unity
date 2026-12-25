@@ -14,7 +14,7 @@ namespace Unstrung
         float crouch, rear, lean, jaw, shrug, open, heap = 1, tCrouch, tRear, tLean, tJaw, tShrug, tOpen, spin, needleAng = 2; Vector2 fist; Vector2? fistRel; bool fistLock, hanging, holding, moving; float ox;
         readonly LineRenderer arm; readonly SpriteRenderer fistPic, pin, hand; float hold, trail, pinAng = -97; Vector2 pinAt;
 
-        public Gnarlknot(Game g, Marker m) : base(g, m, new BossCfg { id = "gnarlknot", music = "boss_gnarlknot", hp = 210, w = 96, h = 190, stagger = 52, staggerWindow = 2.6f, staggerTime = 1.9f, glints = 40, introTime = 2.1f, phases = new[] { .68f, .33f } })
+        public Gnarlknot(Game g, Marker m) : base(g, m, new BossCfg { id = "gnarlknot", music = "boss_gnarlknot", hp = 280, w = 96, h = 190, stagger = 52, staggerWindow = 2.6f, staggerTime = 1.9f, glints = 40, introTime = 2.1f, phases = new[] { .68f, .33f } })
         {
             if (dead) return; ox = x; arm = Art.Thread(g.actors, .36f, Art.Actor + 3); arm.sharedMaterial = Art.TexMat("thread/gnarl"); arm.positionCount = 16; pin = Art.Put(g.actors, "boss/gnarlknot.pin", Art.Actor + 4); hand = Art.Put(g.actors, "boss/gnarlknot.hand", Art.Actor + 5); fistPic = Art.Put(g.actors, "boss/gnarlknot.fist", Art.Actor + 6); fist = RestFist(); trigger = new Box(cx - 330, arena.y, 660, arena.h);
         }
