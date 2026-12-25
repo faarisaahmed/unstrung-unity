@@ -140,4 +140,27 @@ public static class Trial
         }
         catch (Exception e) { return "X " + (e.InnerException ?? e) + "\n" + Log(); }
     }
+    /// How a fight moves: how much of it is off the floor, how much of the arena it uses, how fast it goes, and how it hurts. With a path: a sheet of what it looks like, one picture every `every` seconds.
+    public static string Drama(string id, int phase = 1, float sec = 40, string path = "", float every = 1.5f)
+    {
+        try
+        {
+            Enter(id, phase, -300, ""); G.god = true; var rnd = new System.Random(5); var a = boss.arena; var last = typeof(Boss).GetField("history", BindingFlags.NonPublic | BindingFlags.Instance); var seen = new HashSet<string>(); var cells = new Dictionary<int, int>(); var l = new List<Texture2D>(); int n = 0, up = 0, high = 0, still = 0, shots = 0, zones = 0, sides = 0; float far = 0, px = boss.cx, py = boss.cy, next = .5f, top = 0; bool left = boss.cx < G.bead.cx;
+            for (float t = 0; t < sec && !boss.dead; t += .05f)
+            {
+                if (rnd.NextDouble() < .13) { GameInput.Drive.Clear(); bool toward = rnd.NextDouble() < .62; if (rnd.NextDouble() < .85) GameInput.Drive.Add(boss.cx > G.bead.cx == toward ? GameInput.B.Right : GameInput.B.Left); if (rnd.NextDouble() < .3) GameInput.Drive.Add(GameInput.B.Jump); }
+                boss.hp = Mathf.Max(boss.hp, boss.maxHp * (phase - 1 < boss.cfg.phases.Length ? boss.cfg.phases[phase - 1] : 0) + 30); G.Sim(.05f); n++; var h = (List<string>)last.GetValue(boss); if (h.Count > 0) seen.Add(h[h.Count - 1]);
+                float lift = boss.floorY - (boss.b.y + boss.b.h); if (lift > 40) up++; if (lift > 170) high++; float v = Vector2.Distance(new Vector2(px, py), new Vector2(boss.cx, boss.cy)); far += v; top = Mathf.Max(top, v / .05f); if (v < 1.2f) still++; px = boss.cx; py = boss.cy;
+                int cx = Mathf.Clamp((int)((boss.cx - a.x) / a.w * 6), 0, 5), cy = Mathf.Clamp((int)((boss.floorY - boss.cy) / 130), 0, 3), key = cy * 6 + cx; cells[key] = cells.TryGetValue(key, out var c) ? c + 1 : 1; if (left != boss.cx < G.bead.cx) { left = !left; sides++; }
+                foreach (var e in G.ents) if (e is Shot s && !s.friendly && !s.dead) { shots++; break; } if (boss.hits.Count > 0) zones++;
+                if (path != "" && t >= next && l.Count < 24) { next += every; l.Add(Shoot(640, 360)); }
+            }
+            GameInput.Drive.Clear(); if (path != "") Sheet(l, path, 4); int used = cells.Count(k => k.Value > n * .012f); float most = cells.Values.Max() / (float)n;
+            return $"{id,-14} p{phase}  off floor {100 * up / n,3}%  high {100 * high / n,3}%  still {100 * still / n,3}%  avg {far / sec,4:0} top {top,5:0} px/s  arena cells {used,2}/24 (most in one {most * 100,3:0}%)  swaps sides {sides,2}  shots {100 * shots / n,3}%  strikes {100 * zones / n,3}%  moves {seen.Count}: {string.Join(" ", seen)}";
+        }
+        catch (Exception e) { return "X " + id + " " + (e.InnerException ?? e).Message; }
+    }
 }
+
+/// Test only: walks a boss round the arena by its Crawl().
+public static class Chainer { public static System.Collections.IEnumerator Go(Boss b, MethodInfo crawl, float ceil) { foreach (var (side, at, speed) in new[] { ("right", 260f, 700f), ("ceil", 900f, 700f), ("ceil", 420f, 900f), ("left", 240f, 700f), ("floor", 700f, 700f) }) yield return (System.Collections.IEnumerator)crawl.Invoke(b, new object[] { side, at, speed, ceil, 0 }); while (true) yield return .5f; } }

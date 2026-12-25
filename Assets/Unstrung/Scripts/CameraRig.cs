@@ -7,7 +7,7 @@ namespace Unstrung
     /// Follows Bead on the play plane, leads movement, kicks and shakes on impact, and owns the lens (post).
     public class CameraRig
     {
-        public readonly Camera cam; const float ViewH = 13.2f;
+        public readonly Camera cam; public const float ViewH = 13.2f;
         public Vector2 pos; Vector2 vel, kick, kickV; float look, trauma, zoom = 1, zoomTo = 1, punch, roll; public Vector2? focus, foe; public float focusZoom = 1, slow;
         readonly Volume vol; readonly Vignette vig; readonly ChromaticAberration chroma; readonly ColorAdjustments grade; public float hurt; public static bool Shake = true;
         public float HalfH => ViewH * zoom / 2; public float HalfW => HalfH * cam.aspect;

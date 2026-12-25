@@ -11,6 +11,8 @@ namespace Unstrung
         public string id, music = "boss"; public float hp, w = 80, h = 80, gravity = -1, stagger, staggerWindow = 2.5f, staggerTime = 1.6f, introTime = 2; public int contact = 1, glints = 120; public bool air, noPhysics; public float[] phases = { .66f, .33f }; public Color warn = new Color(1, .82f, .55f);
         /// Puppet parts are drawn at this scale; the rig is `boss/<id>` unless named here.
         public string rig; public float scale = 1;
+        /// The first meeting is staged: no roar, music or title until the boss calls Reveal(). `meet` = seconds of that entrance; after it has been seen once, introTime again.
+        public bool staged; public float meet;
     }
 
     /// One thing a boss can do. Weight 0 or a false condition takes it out of the hat.
@@ -18,7 +20,7 @@ namespace Unstrung
 
     /// Boss scripts are coroutines at 60 Hz: `yield return .5f` waits half a second, `yield return null` one frame,
     /// `yield return LeapTo(...)` runs another script to its end. `result` holds what that script reported.
-    public abstract class Boss : Mob
+    public abstract partial class Boss : Mob
     {
         public readonly BossCfg cfg; public readonly J info; public readonly bool echo, defeated; public string id => cfg.id; public string name_, title; public string mode = "dormant"; public int phase = 1; public float speedMul = 1, tele, anim, flashT, introT, dieT, groundY, gravity; public bool air, noPhysics, hitWall, stunned, dashing, airborne, noStagger; public string result = "";
         public readonly List<Box> hits = new List<Box>(); public readonly List<Foe> minions = new List<Foe>(); public Box arena; public Box? trigger; public Action<Boss> onWin;
@@ -52,7 +54,7 @@ namespace Unstrung
             switch (mode)
             {
                 case "dormant": { var tr = trigger ?? new Box(arena.x + 64, arena.y, arena.w - 128, arena.h); Idle(dt); if (tr.Hits(bead.m.b) && !g.Locked) StartFight(); return; }
-                case "intro": { float q = met ? dt * 1.6f : dt; introT += q; IntroUpdate(q, introT); if (framing && introT > cfg.introTime * .72f) { framing = false; if (g.cam.focus == framed) g.cam.focus = null; } else if (framing && g.cam.focus == framed) g.cam.focus = framed = new Vector2(cx, cy); if (introT > cfg.introTime) { mode = "fight"; hittable = harmful = true; g.cutscene = null; g.scene.Framed = false; if (framing && g.cam.focus == framed) g.cam.focus = null; } } PhysicsStep(dt); return;
+                case "intro": { float q = met ? dt * 1.6f : dt; introT += q; IntroUpdate(q, introT); if (framing && introT > introEnd * .72f) { framing = false; if (g.cam.focus == framed) g.cam.focus = null; } else if (framing && g.cam.focus == framed) g.cam.focus = framed = new Vector2(cx, cy); if (introT > introEnd) { mode = "fight"; hittable = harmful = true; g.cutscene = null; g.scene.Framed = false; if (framing && g.cam.focus == framed) g.cam.focus = null; } } PhysicsStep(dt); return;
                 case "dying": dieT += dt; if (Rnd() < .5f) { float X = cx + Rand(-.5f, .5f) * w, Y = cy + Rand(-.5f, .5f) * h; g.fx.Fluff(X, Y, 2, Palette.Cotton, 220, 0, TAU, .4f); g.fx.Bits(X, Y, 2, Palette.Red, 260); } if (dieT > 2.2f) Finish(); return;
             }
             minions.RemoveAll(m => m.dead); Run(dt); PhysicsStep(dt); Think(dt);
@@ -82,12 +84,12 @@ namespace Unstrung
         /// Drop everything and run this instead.
         public void Interrupt(IEnumerator script)
         {
-            co.Clear(); if (script != null) co.Push(script); wait = 0; combo.Clear(); ClearWarnings(); stunned = dashing = airborne = false; if (!cfg.air) { noPhysics = cfg.noPhysics; gravity = cfg.gravity >= 0 ? cfg.gravity : 2200; } vx = 0; OnInterrupt();
+            co.Clear(); if (script != null) co.Push(script); wait = 0; combo.Clear(); ClearWarnings(); stunned = dashing = airborne = false; if (!cfg.air) { noPhysics = cfg.noPhysics; gravity = cfg.gravity >= 0 ? cfg.gravity : 2200; } vx = 0; if (surface != "floor") { surface = "floor"; feet = 0; } OnInterrupt();
         }
-        bool met, framing; Vector2? framed;
+        bool met, framing; Vector2? framed; float introEnd = 2;
         public void StartFight()
         {
-            mode = "intro"; introT = 0; met = echo || save.Has("met_" + id); if (!echo) save.Set("met_" + id); g.SetArena(true); g.scene.Framed = true; if (!met) { framing = true; g.cam.focus = framed = new Vector2(cx, cy); g.cam.focusZoom = .86f; if (Scenes.Words.TryGetValue(id, out var say)) g.hud.Line(say.Item1, say.Item2, 2.4f + say.Item2.Length * .035f); } g.cutscene = "bossIntro"; g.hud.Boss(this); g.hud.BossTitle(name_, info.S("epithet")); g.snd.Music(cfg.music); g.snd.Play("bossRoar"); g.cam.AddTrauma(.45f); FacePlayer(); OnStart();
+            mode = "intro"; introT = 0; met = echo || save.Has("met_" + id); if (!echo) save.Set("met_" + id); g.SetArena(true); g.scene.Framed = true; if (!met) { framing = true; g.cam.focus = framed = new Vector2(cx, cy); g.cam.focusZoom = .86f; if (Scenes.Words.TryGetValue(id, out var say)) g.hud.Line(say.Item1, say.Item2, 2.4f + say.Item2.Length * .035f); } g.cutscene = "bossIntro"; g.hud.Boss(this); revealed = false; if (cfg.staged && !met) { if (cfg.meet > 0) introEnd = cfg.meet; g.snd.Music(null); } else { introEnd = cfg.introTime; Reveal(); } FacePlayer(); OnStart();
         }
         /// What there is of it to hit, and to be hurt by. Build it from Limb() and Lump() so that it moves with the drawing.
         protected virtual IEnumerable<Box> Shape() { yield return BodyBox(); }
@@ -121,7 +123,7 @@ namespace Unstrung
         }
         void Finish()
         {
-            var gift = echo ? null : Relic.PowerIn(info["reward"]); if (gift != null && save.Can(gift.S("id"))) gift = null; dead = true; if (gift == null) g.SetArena(false); rig?.Scatter(g, cx, cy, 0); g.fx.Fluff(cx, cy, 34, Palette.Cotton, 460, 0, TAU, .7f, 1.4f); g.fx.Bits(cx, cy, 30, Palette.Red, 480, 0, TAU, .35f, 1.3f); g.fx.Ring(cx, cy, 20, 260, 1, Palette.Bone);
+            var gift = echo ? null : Relic.PowerIn(info["reward"]); if (gift != null && save.Can(gift.S("id"))) gift = null; dead = true; Unstage(); if (gift == null) g.SetArena(false); rig?.Scatter(g, cx, cy, 0); g.fx.Fluff(cx, cy, 34, Palette.Cotton, 460, 0, TAU, .7f, 1.4f); g.fx.Bits(cx, cy, 30, Palette.Red, 480, 0, TAU, .35f, 1.3f); g.fx.Ring(cx, cy, 20, 260, 1, Palette.Bone);
             if (echo) { save.echoes[id] = 1; OnFinish(); g.EchoWon(); return; } save.Set("boss_" + id); if (key != null) save.Set(key); g.snd.Music("victory"); Glint.Burst(g, cx, cy, Mathf.RoundToInt(cfg.glints * g.stats.glintMul)); string area = room.look; g.After(6.5f, () => { if (g.room.look == area && g.snd.Track == "victory") g.snd.Music(room.music); });
             float at = 1.2f; var rw = info["reward"]; if (gift != null) { var ft = g.Footing(); g.Add(new Relic(g, id, rw, new Vector2(cx, cy), ft, true)); } else if (rw != null) foreach (var one in rw.List ?? new List<J> { rw }) { var r = one; g.After(at, () => Items.Grant(g, r), true); at += 5.2f; } OnFinish(); save.Write();
         }
@@ -177,7 +179,7 @@ namespace Unstrung
         // ================================================================= the puppet
         public override void Render(float a, float dt)
         {
-            var p = Shown(a); tr.localPosition = U.W(p.x + w / 2, p.y + h); if (dt <= 0) dt = 1e-5f; dt = Mathf.Min(dt, .04f); vsx += ((1 - sx) * 300 - vsx * 17) * dt; vsy += ((1 - sy) * 300 - vsy * 17) * dt; sx += vsx * dt; sy += vsy * dt; turn = Mathf.MoveTowards(turn, -facing, dt * 10); float flat = !faceTurns ? 1 : Mathf.Abs(turn) < .2f ? .2f * (turn < 0 ? -1 : 1) : turn; body.localScale = new Vector3(Mathf.Clamp(sx, .6f, 1.5f) * flat, Mathf.Clamp(sy, .6f, 1.5f), 1); body.localPosition = mode == "dying" ? new Vector3(U.Rand(-.1f, .1f), U.Rand(-.1f, .1f), 0) : Vector3.zero;
+            var p = Shown(a); tr.localPosition = U.W(p.x + w / 2, p.y + h); if (dt <= 0) dt = 1e-5f; dt = Mathf.Min(dt, .04f); vsx += ((1 - sx) * 300 - vsx * 17) * dt; vsy += ((1 - sy) * 300 - vsy * 17) * dt; sx += vsx * dt; sy += vsy * dt; turn = Mathf.MoveTowards(turn, -facing, dt * 10); float flat = !faceTurns ? 1 : Mathf.Abs(turn) < .2f ? .2f * (turn < 0 ? -1 : 1) : turn; body.localScale = new Vector3(Mathf.Clamp(sx, .6f, 1.5f) * flat, Mathf.Clamp(sy, .6f, 1.5f), 1); body.localPosition = mode == "dying" ? new Vector3(U.Rand(-.1f, .1f), U.Rand(-.1f, .1f), 0) : Vector3.zero; Stand(dt);
             if (rig != null) { rig.walk += Mathf.Abs(p.x - drawnX) * .05f; rig.going = Mathf.Lerp(rig.going, Mathf.Abs(p.x - drawnX) > .3f ? 1 : 0, U.Damp(10, dt)); drawnX = p.x; rig.tele = tele; rig.shut = stunned || mode == "dying"; rig.look = Vector2.Lerp(rig.look, new Vector2(Mathf.Clamp((bead.cx - cx) / 160, -1, 1) * (flat > 0 ? 1 : -1), Mathf.Clamp((cy - bead.cy) / 160, -1, 1)), U.Damp(6, dt)); rig.Pose(dt); rig.Paint(flashT > 0 ? Art.Flash : null); } Draw(dt);
         }
         float drawnX;

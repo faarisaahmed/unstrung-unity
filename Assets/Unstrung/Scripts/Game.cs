@@ -117,12 +117,21 @@ namespace Unstrung
         public Ent Add(Ent e) { adding.Add(e); e.Render(1, 0); return e; }
         void Flush() { if (adding.Count > 0) { ents.AddRange(adding); adding.Clear(); } for (int i = ents.Count - 1; i >= 0; i--) if (ents[i].dead) { ents[i].Remove(); ents.RemoveAt(i); } }
 
-        void Light() { sun.color = room.dark ? Color.Lerp(look.sun, new Color(.55f, .6f, 1), .5f) : look.sun; sun.intensity = room.dark ? .1f : look.sunI; cam.cam.backgroundColor = room.dark ? look.bg.X(.35f) : look.bg; }
+        /// The light of the room, and what a boss has made of it: `Mood` leans everything toward one colour and strength (exposure in stops), `mood` is how far it has got.
+        Color moodC = Color.white; float moodI = 1, moodE, mood, moodTo, moodRate = 1;
+        public void Mood(Color c, float strength, float seconds = 1, float exposure = 0) { if (mood < .02f) { moodC = c; moodI = strength; moodE = exposure; } else { float k = mood; moodC = Color.Lerp(look.sun, moodC, k); moodI = Mathf.Lerp(BaseI, moodI, k); (fromC, fromI, fromE, moodX) = (moodC, moodI, moodE * k, 0); moodC = c; moodI = strength; moodE = exposure; mood = 1; } moodTo = 1; moodRate = 1 / Mathf.Max(.02f, seconds); }
+        public void Unmood(float seconds = 1) { moodTo = 0; moodRate = 1 / Mathf.Max(.02f, seconds); }
+        Color fromC; float fromI, fromE, moodX = 1; float BaseI => room.dark ? .1f : look.sunI; Color BaseC => room.dark ? Color.Lerp(look.sun, new Color(.55f, .6f, 1), .5f) : look.sun;
+        void Light(float dt = 0)
+        {
+            if (dt == 0) { mood = moodTo = 0; moodX = 1; } if (dt > 0 && mood == 0 && moodTo == 0) return; mood = Mathf.MoveTowards(mood, moodTo, dt * moodRate); moodX = Mathf.MoveTowards(moodX, 1, dt * moodRate); float e = Mathf.SmoothStep(0, 1, moodX), k = Mathf.SmoothStep(0, 1, mood); var c = e < 1 ? Color.Lerp(fromC, moodC, e) : moodC; float i = e < 1 ? Mathf.Lerp(fromI, moodI, e) : moodI, x = e < 1 ? Mathf.Lerp(fromE, moodE, e) : moodE;
+            sun.color = Color.Lerp(BaseC, c, k); sun.intensity = Mathf.Lerp(BaseI, i, k); var bg = room.dark ? look.bg.X(.35f) : look.bg; cam.cam.backgroundColor = Color.Lerp(bg, bg * c * Mathf.Min(1, i), k); cam.Tint(Color.Lerp(Color.white, c, k * .35f), .08f + x * k);
+        }
 
         // ---- walls that break, and walls that were never there
         readonly Dictionary<Vector2Int, int> cracks = new Dictionary<Vector2Int, int>(); static string Cell(string room, Vector2Int p) => $"{room}:{p.x},{p.y}";
         void Mend(string id) { hidden.Clear(); string pre = id + ":"; foreach (var s in save.broken) if (s.StartsWith(pre, StringComparison.Ordinal)) { var q = s.Substring(pre.Length).Split(','); var p = new Vector2Int(int.Parse(q[0]), int.Parse(q[1])); if (room.In(p.x, p.y)) foreach (var c in room.Flood(p)) if (room.g[p.x, p.y] == '*') room.found.Add(c); else if (c != p) room.g[c.x, c.y] = ' '; if (room.In(p.x, p.y) && room.g[p.x, p.y] != '*') room.g[p.x, p.y] = ' '; } }
-        void Redress() { scenery.Remove(); scenery = new Scenery(room, look, world); scenery.Update(cam.cam.transform.position, cam, 0); }
+        public void Redress() { scenery.Remove(); scenery = new Scenery(room, look, world); scenery.Update(cam.cam.transform.position, cam, 0); }
         void Crumble(List<Vector2Int> cells) { if (echo == null) save.broken.Add(Cell(room.id, cells[0])); foreach (var p in cells) { fx.Bits(p.x * 32 + 16, p.y * 32 + 16, 8, look.dust, 420); fx.Fluff(p.x * 32 + 16, p.y * 32 + 16, 5, Palette.Cotton, 260); } snd.Play("rockBreak", 1.2f); cam.AddTrauma(.4f); HitStop(.07f); Redress(); }
         /// Bonking a sewn patch: it holds once, then gives way with all its neighbours.
         public void HitPatch(Vector2Int at)
@@ -181,7 +190,7 @@ namespace Unstrung
             if (!(busy && fade > .5f)) { acc += dt; int n = 0; while (acc >= U.DT && n++ < 10) { acc -= U.DT; Step(U.DT); } if (n >= 10) acc = 0; }
             float al = Mathf.Clamp01(acc / U.DT); var c = cam.cam.transform.position; foreach (var e in ents) if (e.tr) e.Render(al, dt); bead.Render(al, dt); fx.Update(dt); fx.Motes(c, look.key, dt);
             bool peek = mode == Mode.Play && !Locked && bead.m.grounded && Mathf.Abs(bead.m.vx) < 5 && GameInput.Y != 0 && GameInput.X == 0 && prompt == null; peekT = peek ? peekT + dt : 0; if (dt > 0 || menu) cam.Update(Mathf.Max(dt, 1e-4f), bead.Shown(al), bead.m.facing, new Vector2(bead.m.vx, bead.m.vy), peekT > .45f ? GameInput.Y : 0, room);
-            Boxes.Draw(this);
+            Boxes.Draw(this); if (dt > 0) Light(dt);
             scenery.Update(cam.cam.transform.position, cam, dt); if (mode == Mode.Play && dt > 0) { Coach(dt); Scenes.Tick(this, dt); } if (mode == Mode.Dead && !busy) { deadT += ud; if (deadT > 1.7f) { deadT = -99; AfterDeath(); } }
         }
         Spindle Resting { get { foreach (var e in ents) if (e is Spindle s && s.resting) return s; return null; } }
