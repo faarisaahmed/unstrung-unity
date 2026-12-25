@@ -2,11 +2,11 @@
 {"id":"mossmother","name":"The Burrwarden","epithet":"Who Clings to Everything","area":"hollows","hp":440,"reward":[{"item":"ability","id":"sap"}]}
 {"id":"brassbeetle","name":"Brass Beetle","epithet":"Bellmaker's Folly","area":"hollows","hp":320,"optional":true,"reward":[{"item":"knot","id":"hardshell"}]}
 {"id":"petalmaw","name":"Petalmaw","epithet":"The Hungry Bloom","area":"gardens","hp":650,"reward":[{"item":"ability","id":"dashUp"}]}
-{"id":"glassmoths","name":"Twin Glassmoths","epithet":"Lumen & Lacuna","area":"gardens","hp":480,"optional":true,"reward":[{"item":"knot","id":"quickknot"},{"item":"notch"}]}
+{"id":"glassmoths","name":"Twin Glassmoths","epithet":"Lumen & Lacuna","area":"gardens","hp":1350,"polish":2,"optional":true,"reward":[{"item":"knot","id":"quickknot"},{"item":"notch"}]}
 {"id":"wickwidow","name":"Wickwidow","epithet":"Who Weeps Wax","area":"catacombs","hp":420,"reward":[{"item":"ability","id":"shard"}]}
 {"id":"ossuaryknight","name":"Ossuary Knight","epithet":"Last of the Wax Guard","area":"catacombs","hp":560,"optional":true,"reward":[{"item":"knot","id":"heavyknot"},{"item":"ore"}]}
 {"id":"sporecap","name":"Sporecap Elder","epithet":"The Softest Voice","area":"hushwood","hp":520,"reward":[{"item":"ability","id":"glide"}]}
-{"id":"hush","name":"Hush","epithet":"The Owl Without a Sound","area":"hushwood","hp":600,"optional":true,"reward":[{"item":"knot","id":"firefly"},{"item":"ring"}]}
+{"id":"hush","name":"Hush","epithet":"The Owl Without a Sound","area":"hushwood","hp":880,"polish":1,"optional":true,"reward":[{"item":"knot","id":"firefly"},{"item":"ring"}]}
 {"id":"gearwright","name":"The Treadle Colossus","epithet":"Who Sews Without Thread","area":"bastion","hp":1200,"polish":1,"reward":[{"item":"ability","id":"magnet"}]}
 {"id":"choir","name":"The Tin Choir","epithet":"Seven Voices, One Song","area":"bastion","hp":970,"polish":1,"optional":true,"reward":[{"item":"knot","id":"kinbeads"},{"item":"notch"}]}
 {"id":"gullet","name":"Gullet","epithet":"The Cistern Leviathan","area":"cistern","hp":800,"polish":1,"reward":[{"item":"ability","id":"shell"}]}
