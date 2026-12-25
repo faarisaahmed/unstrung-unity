@@ -122,6 +122,30 @@
   });
   sprite(`${B}.yarn`, 256, 32, 300, .5, .5, c => yarn(c, spline([[-20, 16], [276, 16]]), 18, '#e6ddd0', { seed: 3, lo: .8, edge: 1.3 }), 4);
   sprite(`${B}.halo`, 16, 64, 128, .5, .5, c => { const g = c.createLinearGradient(0, 0, 0, 64); for (let i = 0; i <= 8; i++) { const v = 1 - Math.abs(i / 4 - 1); g.addColorStop(i / 8, `rgba(255,255,255,${v * v * (3 - 2 * v)})`); } c.fillStyle = g; c.fillRect(0, 0, 16, 64); }, 0);
+  // the cloth she shuts the room with: 256 wide and 600 tall in the game, charted cell by cell. It repeats sideways; its foot is the floor
+  tiled(`${B}.tapestry`, 512, 1200, 64, .5, .5, (c, W, H) => {
+    const CW = 16, CH = 10, r = Rng(11), RD = '#a3243a', BN = '#cdc2b2', GD = '#b0813c', css = q => { q = typeof q === 'string' ? mix(q, q, 0) : q; return `rgb(${q.map(v => Math.round(v)).join(',')})`; }, BASE = ['#1c1732', '#221c3d', '#292148'];
+    const pick = (x, y) => {   // x in 0..512, y in 0..1200, both the middle of a cell
+      const u = x - 256, zig = (h, q = 64) => Math.abs(((x + q / 2) % q) - q / 2) / (q / 2) * h;
+      if (y < 60) return y > 10 && y < 22 ? BN : Math.abs(y - 28 - zig(24)) < 7 ? RD : null;
+      if (y < 380) { const d = Math.hypot(u, y - 220); if (d < 104) return Math.hypot(u + 44, y - 200) < 92 ? (d > 92 ? GD : null) : BN; if (d > 124 && d < 136) return RD; const e = Math.hypot(Math.abs(u) - 256, y - 220); if (e < 34) return e < 14 ? RD : BN; if (Math.abs(y - 74) < 6 || Math.abs(y - 366) < 6) return GD; return null; }
+      if (y < 600) { const a = Math.abs(((x + 32) % 128) - 64) / 64, b = Math.abs(((y - 380) % 110) - 55) / 55, k = a + b; return k < .3 ? GD : k < .5 ? null : k < .72 ? RD : k > 1.28 && k < 1.5 ? BN : null; }
+      if (y < 960) { const v = y - 780, d = Math.hypot(u, v), a = Math.atan2(v, u), pt = Math.abs(Math.cos(a * 4)), R = 70 + 92 * Math.pow(pt, 1.6); if (d < 26) return GD; if (d < 44) return null; if (d < R) return d > R - 24 ? BN : RD; const e = Math.abs(Math.abs(u) - 256) + Math.abs(v) * .8; if (e < 62) return e < 26 ? RD : e > 44 ? BN : null; if (Math.abs(y - 614) < 6 || Math.abs(y - 946) < 6) return GD; return null; }
+      if (y < 1090) return Math.abs(y - 1010 - zig(50)) < 9 ? BN : Math.abs(y - 1036 - zig(50)) < 7 ? RD : null;
+      return y < 1104 ? BN : y < 1130 ? RD : y > 1130 + zig(62, 64) ? BN : null; };
+    fill(c, [[-20, 0], [W + 200, 0], [W + 200, H], [-20, H]], '#0c0918');
+    for (let j = 0; j < H / CH; j++) for (let i = -1; i < (W + 200) / CW; i++) {
+      const odd = j % 2, x = i * CW + odd * CW / 2, y = j * CH, wx = ((x + CW / 2) % W + W) % W, k = pick(wx, y + CH / 2), q = hs2(((i + 32) % 32) * 7 + j * 131), col = k ? mix(k, '#120d22', .06 + q * .2) : BASE[Math.floor(q * 3)];
+      c.fillStyle = css(col); c.beginPath(); c.moveTo(x + .6, y + CH * .62); c.quadraticCurveTo(x + CW * .5, y - 1, x + CW - .6, y + CH * .38); c.quadraticCurveTo(x + CW * .5, y + CH + 1, x + .6, y + CH * .62); c.fill();
+      c.strokeStyle = css(mix(col, '#ffffff', k ? .3 : .16)); c.lineWidth = 1.2; c.beginPath(); c.moveTo(x + 3, y + CH * .46); c.quadraticCurveTo(x + CW * .5, y + 1.6, x + CW - 3, y + CH * .32); c.stroke(); }
+  }, 0);
+  // what a caught bead is sewn down with: a flower of eight petals, stitched in satin
+  sp('rosette', [-92, -92, 92, 92], c => {
+    const petal = (a, R, wd, col, lo, n) => { const ca = Math.cos(a), sa = Math.sin(a), at = (u, v) => [(ca * u - sa * v) * Q, (sa * u + ca * v) * Q], w = u => wd * Math.sin(Math.PI * Math.pow(Math.max(0, (u - 22) / (R - 22)), .8)); const rim = []; for (let i = 0; i <= 14; i++) { const u = lerp(22, R, i / 14); rim.push(at(u, w(u))); } for (let i = 14; i >= 0; i--) { const u = lerp(22, R, i / 14); rim.push(at(u, -w(u))); } fill(c, rim, '#120c20'); for (let i = 1; i < n; i++) { const u = lerp(22, R, i / n), v = w(u); for (const s of [-1, 1]) { ink(c, [at(u - 3, 0), at(u + v * .45, s * v)], 27, { t0: 0, t1: .12, seed: i }); ink(c, [at(u - 3, 0), at(u + v * .43, s * v * .96)], 17, { col: mix(col, lo, hs2(i + s * 9 + a * 5) * .8), t0: 0, t1: .12, seed: i }); } } ink(c, [at(24, 0), at(R - 4, 0)], 9, { col: lo, t0: .2, t1: .6 }); };
+    for (let i = 0; i < 8; i++) petal((i + .5) * .7854, 74, 11, '#e8dfcf', '#a99db8', 15); for (let i = 0; i < 8; i++) petal(i * .7854, 86, 14, '#e0344a', '#8c1a30', 17);
+    for (let i = 0; i < 16; i++) { const a = i * .3927 + .196; bead(c, Math.cos(a) * 88 * Q * (i % 2 ? .86 : .96), Math.sin(a) * 88 * Q * (i % 2 ? .86 : .96), 11, BR, 4); }
+    const o = ell(0, 0, 21 * Q, 21 * Q); ink(c, [...o, o[0]], 17, { t0: 0, t1: 0 }); ink(c, [...o, o[0]], 9, { col: '#ffcf72', t0: 0, t1: 0 });
+  });
   // the heddle bar she catches when her own thread is gone
   sp('bar', [-190, -12, 190, 12], c => { G(c, tube(M([[-184, 0], [184, 0]]), u => (Math.abs(u - .5) > .46 ? 10 : 6.4) * Q), K.DARKWOOD.map(q => mix(q, '#3a3348', .4)), { seed: 5, w: 11, size: 17, ang: 0, sh: 0, tone: (x, y) => .66 - y / 90 }); for (const k of [-1, 1]) for (let i = 0; i < 5; i++) { const x = k * (150 + i * 4.6) * Q; yarn(c, spline([[x - 4, -34], [x + 6, 0], [x - 4, 34]]), 19, '#e8e2d6', { seed: i }); } for (let i = -5; i <= 5; i++) ink(c, M([[i * 24, -5.6], [i * 24 + 1, 5.6]]), 6, { a: .6 }); });
   sp('post', [-34, -300, 34, 0], c => { const s = tube(M([[0, 0], [0, -150], [0, -300]]), u => (u < .05 || u > .95 ? 28 : u < .1 || u > .9 ? 20 : 23 + Math.sin(u * 6.283 * 3) * 3) * Q); G(c, s, ['#0a0a0f', '#1d1c26', '#383644', '#625f70', '#a39fac'], { seed: 5, w: 13, size: 30, ang: 1.57, sh: .3, tone: x => .55 - x / 330 }); for (const y of [-22, -40, -150, -262, -280]) { ink(c, spline(M([[-24, y - 3], [0, y + 3], [24, y - 3]])), 8, { a: .85, t0: 0, t1: 0 }); } for (let i = 0; i < 12; i++) yarn(c, spline(M([[-27, -120 - i * 5.4], [0, -114 - i * 5.4], [27, -120 - i * 5.4]])), 26, i % 5 === 2 ? '#8a8494' : '#d8d1c4', { seed: i, lo: .6 }); K.hi(c, M([[-15, -60], [-17, -100]]), 7, '#c9c4d0', .6); });

@@ -103,7 +103,7 @@ namespace Unstrung
         void Frame()
         {
             if (mode == "intro" && !Met) { g.cam.focus = new Vector2(Lerp(bead.cx, cx, .5f), G + 52 - 32 * g.cam.HalfH); g.cam.focusZoom = introT < 6.2f ? 1.08f : lens; return; }
-            float bx = bead.cx, hw = 32 * (g.cam.HalfW - 3.4f), hh = 32 * g.cam.HalfH; g.cam.focus = new Vector2(Clamp((bx + cx) / 2, bx - hw, bx + hw), G + 58 - hh); g.cam.focusZoom = lens;
+            if (eyeOn is Vector2 e_) { g.cam.focus = e_; g.cam.focusZoom = .84f; return; } float bx = bead.cx, hw = 32 * (g.cam.HalfW - 3.4f), hh = 32 * g.cam.HalfH; g.cam.focus = new Vector2(Clamp((bx + cx) / 2, bx - hw, bx + hw), G + 58 - hh); g.cam.focusZoom = lens;
         }
         void Fall(float dt)
         {   // her thread has gone. She falls, and at the last the stitches let go of her eyes
@@ -133,7 +133,7 @@ namespace Unstrung
 
         protected override void OnInterrupt()
         {
-            pose = "idle"; tListen = tHunch = tOpen = 0; ram = noStagger = tangledUp = towed = false; tele = 0; lean = 0; big = 1; lens = 1.3f; foreach (var a in arms) { a.tgt = null; a.aim = null; a.rate = 8; a.want = null; } EndShuttle(); foreach (var s in strands) s.Cut(); foreach (var w in woven) w.life = Min(w.life, w.t); foreach (var e in g.ents) if (e is Shot z && z.o.Area && !z.friendly) z.dead = true; if (knot != null) knot.dead = true; knot = null; if (comb != null) comb.dead = true; comb = null; if (loco is "swing" or "air") loco = "air"; Day();
+            pose = "idle"; tListen = tHunch = tOpen = 0; ram = noStagger = tangledUp = towed = false; tele = 0; lean = 0; big = 1; lens = 1.3f; foreach (var a in arms) { a.tgt = null; a.aim = null; a.rate = 8; a.want = null; } EndShuttle(); foreach (var s in strands) s.Cut(); foreach (var w in woven) w.life = Min(w.life, w.t); foreach (var e in g.ents) if (e is Shot z && z.o.Area && !z.friendly) z.dead = true; if (knot != null) knot.dead = true; knot = null; if (comb != null) comb.dead = true; comb = null; if (cloth != null) cloth.Drop(); cloth = null; eyeOn = null; if (loco is "swing" or "air") loco = "air"; Day();
         }
         void EndShuttle() { if (shuttleS != null) shuttleS.dead = true; shuttleS = null; thrower = null; if (shuttlePic) shuttlePic.enabled = false; if (weft) weft.enabled = false; }
         protected override IEnumerator Staggered()
@@ -145,7 +145,7 @@ namespace Unstrung
         /// The loom goes on working whatever she is doing: spare shuttles cross the room in the second act, and in the third the web walls string a thread across at the height Bead is at.
         void Loom(float dt)
         {
-            if (phase < 2 || !hittable || tangledUp || stunned || LastAttack is "cocoon" or "batten" or "shuttle" or "unweave") { loomT = Max(loomT, 1.2f); return; } if ((loomT -= dt * speedMul) > 0) return; loomN++;
+            if (phase < 2 || !hittable || tangledUp || stunned || cloth != null || LastAttack is "cocoon" or "batten" or "shuttle" or "unweave" or "tapestry") { loomT = Max(loomT, 1.2f); return; } if ((loomT -= dt * speedMul) > 0) return; loomN++;
             if (phase > 2) { loomT = 2.9f; float Y = Clamp(bead.cy, G - 420, G - 16); Line(L0, Y, L1, Y, .62f, .3f, 12, loomN % 2 == 0); return; }
             loomT = 3.1f; int d = loomN % 2 == 0 ? 1 : -1; float y0 = loomN % 3 == 0 ? G - 112 : G - 22, lead = .6f; Warn(L0, y0 - 20, arena.w, 40, lead); g.After(lead / speedMul / Game.Pace, () => { if (dead || mode != "fight" || phase != 2 || !hittable) return; Sfx("throw", .8f, 1.2f); var s = Fire(d > 0 ? L0 + 30 : L1 - 30, y0, d * 1150, 0, new Opt { art = "none", r = 14, boxW = 90, boxH = 26, ignoreWalls = true, pierce = true, life = arena.w / 1150, noScale = true }); var p = Art.Put(s.tr, "boss/weaver.shuttle", Art.Actor + 7); p.transform.localScale = new Vector3(d, 1, 1); });
         }
@@ -201,7 +201,18 @@ namespace Unstrung
         IEnumerator Tangled(float T) { pose = "open"; tOpen = 1; tangledUp = true; yield return Slump(.32f); yield return T + .65f; tangledUp = false; tOpen = 0; pose = "idle"; yield return Mount("floor", cx, .16f); }
         void Loose() { foreach (var a in arms) { a.tgt = null; a.aim = null; a.rate = 8; a.want = null; } }
         Strand Line(float x1, float y1, float x2, float y2, float warn, float live, float W, bool red = false, string sfx = "whip") { var s = new Strand(this, new Vector2(x1, y1), new Vector2(x2, y2), warn / speedMul, live / speedMul, W, red, sfx); strands.Add(s); g.Add(s); return s; }
-        Shot Needle(float X, float Y, float VX, float VY, Opt o) { o.art = "none"; o.r = 8; o.color = "#f4f1ea"; var s = Fire(X, Y, VX, VY, o); var p = Art.Put(s.tr, "boss/weaver.needle", Art.Actor + 8); p.transform.localRotation = Quaternion.Euler(0, 0, -s.rot * DEG); pins.Add(new KeyValuePair<Shot, SpriteRenderer>(s, p)); return s; }
+        Shot Needle(float X, float Y, float VX, float VY, Opt o) { o.art = "none"; o.r = 8; o.color = "#f4f1ea"; var s = Fire(X, Y, VX, VY, o); var p = Art.Put(s.tr, "boss/weaver.needle", Art.Actor + 8); p.transform.localRotation = Quaternion.Euler(0, 0, -s.rot * DEG); pins.Add(new KeyValuePair<Shot, SpriteRenderer>(s, p)); Tail(s, X, Y); return s; }
+        /// Every needle she lets go of is still threaded: the end of it runs out behind, and lags, and curls when the needle has stopped.
+        class Eye { public Shot s; public LineRenderer l; public Vector2[] p; public float fade = 1; } readonly List<Eye> eyes_ = new List<Eye>(); int tailN;
+        void Tail(Shot s, float X, float Y) { bool red = tailN++ % 3 != 1; var l = Art.Thread(g.actors, red ? .055f : .045f, Art.Actor + 7); if (!red) l.sharedMaterial = yarn; l.positionCount = 11; l.widthCurve = AnimationCurve.Linear(0, 1, 1, .35f); stage.Add(l.gameObject); var e = new Eye { s = s, l = l, p = new Vector2[11] }; for (int i = 0; i < 11; i++) e.p[i] = new Vector2(X, Y); eyes_.Add(e); }
+        void Tails(float dt)
+        {
+            for (int k = eyes_.Count - 1; k >= 0; k--)
+            {
+                var e = eyes_[k]; if (e.s.dead) e.fade -= dt * 3.4f; if (e.fade <= 0 || !e.l) { if (e.l) { stage.Remove(e.l.gameObject); Kit.Kill(e.l.gameObject); } eyes_.RemoveAt(k); continue; }
+                if (!e.s.dead) e.p[0] = new Vector2(e.s.cx - Cos(e.s.rot) * 50, e.s.cy - Sin(e.s.rot) * 50); for (int i = 1; i < 11; i++) { var d = e.p[i] - e.p[i - 1] + new Vector2(Sin(age * 9 + i * .8f + k) * 26, 90 + i * 5) * dt; float m = d.magnitude; e.p[i] = e.p[i - 1] + (m > 12 ? d / m * 12 : d); if (e.p[i].y > G - 3) e.p[i].y = G - 3; } for (int i = 0; i < 11; i++) e.l.SetPosition(i, U.W(e.p[i].x, e.p[i].y)); e.l.startColor = Color.white.A(e.fade); e.l.endColor = Color.white.A(e.fade * .5f);
+            }
+        }
         /// Where a ray from here leaves the room (drawn in by `in_` on every side).
         Vector2 RayEnd(Vector2 p, float a, float in_ = 0) { float dx = Cos(a), dy = Sin(a), t = 3000; if (dx > 1e-4f) t = Min(t, (L1 - in_ - p.x) / dx); else if (dx < -1e-4f) t = Min(t, (L0 + in_ - p.x) / dx); if (dy > 1e-4f) t = Min(t, (G - in_ - p.y) / dy); else if (dy < -1e-4f) t = Min(t, (ceil + in_ - p.y) / dy); return p + new Vector2(dx, dy) * Max(0, t); }
         /// One hand draws back and flicks a needle (or a spread of three).
@@ -216,7 +227,7 @@ namespace Unstrung
         protected override IEnumerable<Attack> Attacks()
         {
             float d = DistX(); int p = phase; bool due = p > 2 && inset > 300; float k = due ? 0 : 1; yield return new Attack("scuttle", Scuttle, k * 2.2f, () => phase < 3); yield return new Attack("sling", Sling, k * 2.4f); yield return new Attack("heddle", Heddle, k * 2); yield return new Attack("swing", Swing, 2.3f, () => !cut); yield return new Attack("needles", Needles, k * (d > 300 ? 1.9f : 1)); yield return new Attack("pluck", Pluck, k * 1.7f); yield return new Attack("shuttle", Shuttle, k * 1.7f); yield return new Attack("embrace", Embrace, k * (d < 300 ? 2.6f : 1.1f));
-            yield return new Attack("batten", Batten, k * 2.6f, () => phase > 1); yield return new Attack("cradle", Cradle, k * 1.6f, () => phase > 1); yield return new Attack("rain", Rain, k * 1.4f, () => phase > 1); yield return new Attack("orbit", Orbit, k * 3, () => phase > 2); yield return new Attack("cocoon", Cocoon, due ? 5 : .6f, () => phase > 2); yield return new Attack("unweave", Unweave, k * .8f, () => phase > 2);
+            yield return new Attack("batten", Batten, k * 2.6f, () => phase > 1); yield return new Attack("cradle", Cradle, k * 1.6f, () => phase > 1); yield return new Attack("rain", Rain, k * 1.4f, () => phase > 1); yield return new Attack("orbit", Orbit, k * 3, () => phase > 2); yield return new Attack("cocoon", Cocoon, due ? 5 : .6f, () => phase > 2); yield return new Attack("unweave", Unweave, k * .8f, () => phase > 2); yield return new Attack("tapestry", Shut, k * (p > 1 ? 2.6f : 2), () => LastAttack != null);
         }
 
         /// Across the room on her thread, low over the floor (stay down), a flick or two from the far end, and back again.
@@ -321,7 +332,7 @@ namespace Unstrung
         /// Straight above Bead, and then not above: eight hands open into a cage and close. Get out sideways.
         IEnumerator Embrace()
         {
-            float lead = phase > 1 ? .54f : .64f; if (loco == "crawl") { upright = false; yield return Go("ceil", bead.cx, 1700); } else yield return Station(bead.cx, hy, .35f); float X = Clx(bead.cx, 200); tele = .7f; Sfx("charge"); foreach (var a in arms) { a.glow = 1; a.want = "claw"; } Warn(X - 150, G - 250, 300, 250, lead); if (loco == "rope" || upright) pose = "spread"; yield return lead - .24f; twang = 1;
+            float lead = phase > 1 ? .74f : .8f; if (loco == "crawl") { upright = false; yield return Go("ceil", bead.cx, 1700); } else yield return Station(bead.cx, hy, .35f); float X = Clx(bead.cx, 200); tele = .7f; Sfx("charge"); foreach (var a in arms) { a.glow = 1; a.want = "claw"; } Warn(X - 150, G - 250, 300, 250, lead); if (loco == "rope" || upright) pose = "spread"; yield return lead - .24f; twang = 1;
             loco = "air"; upright = false; { float x0 = cx, y0 = cy, a0 = Mathf.DeltaAngle(0, ang); pose = "spread"; foreach (var a in arms) a.rate = 20; for (float t = 0; t < .24f; t += F) { float k = Min(1, t / .24f); SetC(Lerp(x0, X, k), Lerp(y0, G - 230, k * k)); ang = Lerp(a0, 0, k); yield return null; } }
             ang = 0; pose = "close"; foreach (var a in arms) a.rate = 26; Sfx("slam", 1.2f); Sfx("whip"); Shake(7, .25f); g.cam.Punch(.6f); Zone(X - 150, G - 250, 300, 250, .14f); fx.Fluff(X, G - 110, 12, Palette.Bone, 300); fx.Dust(X, G, 14, look.dust, 320); foreach (int s in new[] { -1, 1 }) fx.Slash(X + s * 70, G - 120, s > 0 ? PI : 0, 190, Pale, .2f); yield return .22f; Loose(); yield return Tangled(phase > 2 ? .95f : 1.15f);
         }
@@ -448,7 +459,7 @@ namespace Unstrung
             float bristle = Mathf.Clamp01(twang + (tele > 0 ? .5f : 0) + crack * .2f); for (int i = 0; i < 11; i++) { int k = 23 + i; Set(k, 0, 0, 0, true); part[k].localRotation *= Quaternion.Euler(0, 0, (i - 5) * bristle * -1.6f + Sin(t * (tele > 0 ? 38 : 2.2f) + i * 1.7f) * (.5f + bristle * .9f)); part[k].localPosition += part[k].localRotation * Vector3.up * (bristle * .4f); } Set(34, 0, 0, 0, true);
             Set(35, 0, 0, tilt * .5f + Sin(t * 1.3f) * 1.2f + Hang * .22f); bool near_ = big > 1.3f; for (int i = 35; i < 41; i++) Show(i, !near_); for (int i = 0; i < 5; i++) Set(36 + i, (i - 2) * 26 * sat, (4 - Abs(i - 2) * 3) * sat, tilt * 2.2f + Sin(t * 1.9f + i * 1.3f) * (3 + twang * 7) * (1 - sat) + (i < 2 ? -1 : 1) * (Abs(Hang) < 20 ? Lie(i) : 0) + Hang); if (part[35]) part[35].localScale = new Vector3(1 + .16f * sat, 1 - .62f * sat, 1); Set(41); part[41].localScale = new Vector3(1 + br * .012f, 1 - br * .012f, 1); float flare = loco == "crawl" && !upright ? 14 : pose is "raise" or "spread" or "cradle" ? 24 : pose == "open" || bad > 0 ? -5 : pose == "close" ? -12 : 5; drape += (flare - drape) * U.Damp(9, dt); Set(42, 0, 0, -drape + Sin(t * 1.7f) * 2 + tilt * .6f); Set(43, 0, 0, drape - Sin(t * 1.7f + .6f) * 2 + tilt * .6f);
             for (int k = 44; k <= 54; k++) Set(k, 0, 0, 0, true); Set2(46, 0, jaw * 11); Show(45, jaw > .1f); Show(54, crack < .5f); Show(51, crack > .5f); Show(50, wake < .5f); Show(48, wake > .02f); if (wake > .02f) part[48].localScale = new Vector3(1, Mathf.Clamp01(wake), 1); float lit = tele > 0 || listen > .5f ? 1 : crack > .5f ? .55f : 0; eye += (lit - eye) * U.Damp(12, dt); if (ink[49]) ink[49].color = Color.white.A(eye * .8f * (1 - wake)); for (int k = 52; k <= 53; k++) { Show(k, sac > .1f && wake < .5f); part[k].localScale = new Vector3(part[k].localScale.x, Mathf.Clamp01(sac) * (1 + .05f * Sin(t * 2 + k)), 1); }
-            foreach (var a in arms) Limb(a, dt); Threads(dt); if (sky) { var cp = g.cam.cam.transform.position; sky.transform.position = new Vector3(cp.x, cp.y, 0); }
+            foreach (var a in arms) Limb(a, dt); Threads(dt); Tails(dt); if (sky) { var cp = g.cam.cam.transform.position; sky.transform.position = new Vector3(cp.x, cp.y, 0); }
             for (int i = pins.Count - 1; i >= 0; i--) { var s = pins[i].Key; var p = pins[i].Value; if (s.dead || !p) { pins.RemoveAt(i); continue; } if (!s.stuck) p.transform.localRotation = Quaternion.Euler(0, 0, -s.rot * DEG); else { p.transform.localPosition = p.transform.localRotation * new Vector3(.12f, 0, 0); p.color = Color.white.A(Mathf.Clamp01(s.life * 3)); } }
         }
         float drape, eye, faded = -1, turned; void Set2(int k, float dx, float dy) { var r = part[k].localRotation; part[k].localPosition += r * new Vector3(dx / 32, -dy / 32, 0); }
@@ -489,6 +500,107 @@ namespace Unstrung
             for (int s = 0; s < 2; s++) { bool on = inset > 4; for (int j = 0; j < 3; j++) webs[s * 3 + j].enabled = on; if (!on) continue; float A = s == 0 ? room0.x : room0.x + room0.w, B = s == 0 ? L0 : L1, d = s == 0 ? -1 : 1; for (int i = 0; i < 14; i++) { float k = i / 13f; p14[i] = U.W(B + d * (Sin(k * PI) * 7 + Sin(t * 40 + i) * twang * 3), Lerp(ceil - 90, G, k)); } webs[s * 3].SetPositions(p14); for (int j = 1; j < 3; j++) { for (int i = 0; i < 44; i++) { float k = i / 43f; p44[i] = U.W(i % 2 == (j - 1) ? B + d * 2 : A + d * 20, Lerp(ceil - 90, G + (j == 1 ? 0 : -20), k) + Sin(i * 2.3f + j) * 10); } webs[s * 3 + j].SetPositions(p44); } }
         }
 
+
+        // ================================================================= the signature. She sends the whole warp down at once and weaves the room shut, row by row, from the beam to the floor. Where the threads are parted there is a doorway. Whoever is not in one when the last row goes through is part of the cloth
+        Tapestry cloth; Vector2? eyeOn;
+        IEnumerator Shut()
+        {
+            noStagger = true; yield return Go("ceil", bead.cx < mid ? bead.cx + 330 : bead.cx - 330, 1500); lens = 1.42f; tele = .7f; twang = 1; Sfx("gateOpen", .8f, .8f); Sfx("rustle", 1.2f, .7f); Shake(3, .4f); foreach (int s in new[] { -1, 1 }) { var a = Hand(s, 1); a.tgt = new Vector2(cx + s * 215, ceil + 96); a.want = "pinch"; a.rate = 12; a.glow = 1; }
+            g.Add(cloth = new Tapestry(this)); var c = cloth; int n = phase > 1 ? 3 : 2, step = bead.cx < mid ? 1 : -1; float at_ = Clamp(bead.cx + step * Rand(120, 160), L0 + 100, L1 - 100); bool got = false;
+            for (int i = 0; i < n && !got; i++)
+            {
+                if (i > 0) { step = bead.cx < L0 + 330 ? 1 : bead.cx > L1 - 330 ? -1 : Pick(-1, 1); at_ = Clamp(c.Near(bead.cx) + step * Rand(190, 225), L0 + 100, L1 - 100); }
+                float pass = i == 0 ? .4f : phase > 2 ? .32f : .35f, part = i == 0 ? .75f : .55f, T = part + pass * (Tapestry.Bands - .5f); c.Part(at_, 430, i % 2 == 0 ? 1 : -1); foreach (var (A, B) in c.Closed()) Warn(A, G - 74, B - A, 74, T); tele = part; twang = 1; Sfx("whip", .8f, .7f); Sfx("bell", .5f, .8f + i * .12f); yield return part;
+                for (int b_ = 0; b_ < Tapestry.Bands && !got; b_++)
+                {
+                    Sfx("throw", .6f, .8f + b_ * .08f); Sfx("tick", .8f, .7f + b_ * .1f); twang = Max(twang, .4f); int side = c.Way(b_); { var a = Hand(-side, 1); a.tgt = new Vector2(cx - side * 215, ceil + 150); a.rate = 22; a = Hand(side, 1); a.tgt = new Vector2(cx + side * 235, ceil + 60); a.rate = 22; }
+                    c.live = true; for (float t = 0; t < pass && !(got = c.caught); t += F) { c.Weave(b_, (t + F) / pass); yield return null; }
+                }
+                if (got) break; c.Weave(Tapestry.Bands - 1, 1); Shake(6, .25f); Sfx("slam", .9f, .8f); g.cam.Punch(.3f); foreach (float X in c.doors) fx.Ring(X, G - 60, 90, 40, .3f, Haven); for (float t = 0; t < .16f && !(got = c.caught); t += F) yield return null; c.live = false; if (got) break;
+                yield return .12f; Sfx("rustle", .9f, 1.1f); c.Fall(); yield return .34f;
+            }
+            c.live = false; if (got) yield return Sewn(c); c.Drop(); cloth = null; lens = 1.3f; Loose(); noStagger = false; yield return Tangled(got ? .7f : 1.35f);
+        }
+        /// Woven in. The doorways close, a flower is stitched round Bead one thread at a time, and then she bites the thread.
+        IEnumerator Sewn(Tapestry c)
+        {
+            foreach (var e in g.ents) if (e is Shot z && !z.friendly) z.dead = true; Vector2 a = new Vector2(bead.cx, bead.cy), b = new Vector2(Clamp(a.x, L0 + 120, L1 - 120), Min(a.y, G - 175)); g.HitStop(.08f); Sfx("tangleHit"); Sfx("rustle", 1, .6f); Mood("#ffb0a0", .62f, .3f); c.Whole(); c.Hold(b); int note = 0; pose = "cradle";
+            void Keep(Vector2 p) { bead.stun = .12f; bead.invuln = 1.25f; bead.m.b.x = p.x - bead.m.b.w / 2; bead.m.b.y = p.y - bead.m.b.h / 2; bead.m.vx = bead.m.vy = 0; bead.m.grounded = false; eyeOn = Vector2.Lerp(p, new Vector2(cx, cy), .22f); }
+            const float T = 1.75f; for (float t = 0; t < T && !bead.dead; t += F)
+            {
+                float k = Ease(Mathf.Clamp01(t / .45f)); Keep(Vector2.Lerp(a, b, k) + new Vector2(Sin(t * 5) * 1.5f, Sin(t * 3.3f) * 2)); int q = t < .4f ? 0 : (int)Min(8, 1 + (int)((t - .4f) / .125f)); if (q > note) { note = q; c.stitch = q; twang = .5f; Sfx("bell", .5f, .62f + q * .11f); Sfx("tick", .8f, 1 + q * .05f); fx.Spark(b.x + Cos(q * .785f) * 70, b.y + Sin(q * .785f) * 70, 3, Palette.Candle, 160); } if (t > 1.45f) c.tight = Mathf.Clamp01((t - 1.45f) / .25f); yield return null;
+            }
+            eyeOn = null; bead.stun = 0; bead.invuln = 0; pose = "idle"; Day(); Sfx("slash", 1.3f); Sfx("unravel", 1.2f); g.hud.Flash(Palette.Bone.A(.35f), .3f); Shake(10, .4f); fx.Ring(bead.cx, bead.cy, 20, 460, .6f, Blood); fx.Bits(bead.cx, bead.cy, 34, Palette.Red, 520); fx.Fluff(bead.cx, bead.cy, 14, Palette.Bone, 320); c.Burst(); if (bead.Hurt(2, cx)) bead.m.vy = -220; g.SlowMo(.35f, .35f); yield return .25f;
+        }
+
+        /// The cloth itself. The warp is a row of real threads; the weft is one sheet that is filled in behind the shuttle, and both are pushed aside round the doorways.
+        class Tapestry : Ent
+        {
+            public const int Bands = 5; const float Door = 86, High = 310, TILE = 256; readonly Weaver o; public readonly List<float> doors = new List<float>(); readonly float[] done = new float[Bands]; public bool live, caught; public int stitch; public float tight; int dir = 1; float open, openTo, born, fall = -1, gone, flash; Vector2? held; bool burst; readonly int C, R = 25; readonly float cw, rh;
+            readonly Mesh mesh; readonly Material mat; readonly Vector3[] v; readonly Vector2[] uv; readonly Color[] col; readonly int[] tri; readonly LineRenderer[] warp; readonly List<LineRenderer> hems = new List<LineRenderer>(); readonly List<SpriteRenderer> lights = new List<SpriteRenderer>(); readonly SpriteRenderer shuttle, flower, glow; readonly LineRenderer weft; readonly LineRenderer[] sew = new LineRenderer[8]; readonly Vector3[] q12 = new Vector3[12]; readonly float[] late;
+            public Tapestry(Weaver o) : base(o.g, o.L0, o.ceil, 1, 1, "tapestry")
+            {
+                this.o = o; C = Mathf.CeilToInt(o.arena.w / 15); cw = o.arena.w / C; rh = (o.G - o.ceil) / R; int n = (C + 1) * (R + 1); v = new Vector3[n]; uv = new Vector2[n]; col = new Color[n]; tri = new int[C * R * 6]; late = new float[C + 1]; for (int i = 0; i <= C; i++) late[i] = .5f + .5f * Mathf.Sin(i * .31f) * Mathf.Sin(i * .083f + 1); for (int r = 0; r <= R; r++) for (int i = 0; i <= C; i++) uv[r * (C + 1) + i] = new Vector2((o.L0 + i * cw) / TILE, 1 - r / (float)R);
+                mesh = new Mesh(); mesh.MarkDynamic(); mat = new Material(Art.Lit) { mainTexture = Art.Tex("boss/weaver.tapestry") }; if (mat.mainTexture) mat.mainTexture.wrapMode = TextureWrapMode.Repeat; Art.Mesh(tr, mesh, mat, Art.Actor - 3, "cloth");
+                warp = new LineRenderer[Mathf.FloorToInt(o.arena.w / 23)]; for (int i = 0; i < warp.Length; i++) { var l = warp[i] = Art.Thread(tr, i % 5 == 0 ? .062f : .042f, Art.Actor - 4); if (i % 5 != 0) l.sharedMaterial = o.yarn; l.positionCount = 12; }
+                shuttle = Art.Put(tr, "boss/weaver.shuttle", Art.Actor + 8); shuttle.enabled = false; weft = Art.Thread(tr, .1f, Art.Actor - 2); weft.positionCount = 12; weft.enabled = false; flower = Art.Put(tr, "boss/weaver.rosette", Art.Hero - 3); flower.enabled = false; glow = Art.Put(tr, "fx/soft", Art.Actor - 2, default, 1, 0, false); glow.enabled = false; for (int i = 0; i < 8; i++) { sew[i] = Art.Thread(tr, .05f, i % 2 == 0 ? Art.Hero + 6 : Art.Hero - 2); if (i % 4 == 1) sew[i].sharedMaterial = o.yarn; sew[i].positionCount = 6; sew[i].enabled = false; }
+            }
+            public override void Gone() { UnityEngine.Object.Destroy(mesh); UnityEngine.Object.Destroy(mat); }
+            /// New doorways: one at X and others every `gap` either side.
+            public void Part(float X, float gap, int d)
+            {
+                doors.Clear(); foreach (var l in hems) if (l) Kit.Kill(l.gameObject); hems.Clear(); foreach (var l in lights) if (l) Kit.Kill(l.gameObject); lights.Clear(); float a = X; while (a - gap > o.L0 + 90) a -= gap; for (; a < o.L1 - 90; a += gap) doors.Add(o.L0 + Mathf.Round((a - o.L0) / cw - .5f) * cw + cw / 2); for (int i = 0; i < Bands; i++) done[i] = 0; dir = d; fall = -1; open = 0; openTo = 1; caught = live = false;
+                foreach (var _ in doors) { for (int s = 0; s < 2; s++) { var l = Art.Thread(tr, .085f, Art.Actor - 2); l.positionCount = 12; hems.Add(l); } var q = Art.Put(tr, "fx/soft", Art.Actor - 5, default, 1, 0, false); q.color = Color.clear; lights.Add(q); }
+            }
+            public float Near(float X) { float b_ = X, m = 1e9f; foreach (float q in doors) if (Abs(q - X) < m) { m = Abs(q - X); b_ = q; } return b_; }
+            public IEnumerable<(float, float)> Closed() { float a = o.L0; foreach (float q in doors) { if (q - Door - a > 8) yield return (a, q - Door + 4); a = q + Door - 4; } if (o.L1 - a > 8) yield return (a, o.L1); }
+            public int Way(int band) => band % 2 == 0 ? dir : -dir; public void Weave(int band, float k) { for (int i = 0; i < band; i++) done[i] = 1; done[band] = Mathf.Clamp01(k); }
+            public void Whole() { openTo = 0; for (int i = 0; i < Bands; i++) done[i] = 1; live = false; } public void Hold(Vector2 p) { held = p; } public void Fall() { if (fall < 0) fall = 0; live = false; openTo = 0; } public void Burst() { burst = true; flash = 1; Fall(); gone = Mathf.Max(gone, .001f); } public void Drop() { live = false; if (fall < 0) Fall(); gone = Mathf.Max(gone, .001f); }
+            float Half(float Y) { float k = (o.G - Y) / High; return k >= 1 ? 0 : Door * Mathf.Pow(1 - Mathf.Pow(Mathf.Max(0, k), 1.6f), .8f) * open; }
+            float Map(float X, float Y) { float hw = Half(Y); if (hw <= .5f) return X; float c = Near(X), d = X - c, reach = Door * 2.3f; return Abs(d) >= reach ? X : c + (d < 0 ? -1 : 1) * (hw + Abs(d) * (reach - hw) / reach); }
+            float Front(int band) => Way(band) > 0 ? Mathf.Lerp(o.L0 - 40, o.L1 + 40, done[band]) : Mathf.Lerp(o.L1 + 40, o.L0 - 40, done[band]);
+            /// How far the weft is past this place, in px.
+            float Past(float X, int band) => done[band] <= 0 ? -999 : done[band] >= 1 ? 999 : (Front(band) - X) * Way(band);
+            int Band(float Y) => Mathf.Clamp((int)((Y - o.ceil) / (o.G - o.ceil) * Bands), 0, Bands - 1);
+            bool In(Box h) { float Y = Mathf.Min(h.cy, o.G - 6); return Past(h.cx, Band(Y)) > 6 && !doors.Exists(q => Abs(h.cx - q) < Half(Y) + 5); }
+            public override bool Harmful => live && !caught && In(g.bead.Hurtbox); public override int Damage => 2; public override IEnumerable<Box> HitBoxes() { yield return g.bead.Hurtbox; }
+            public override void Step(float dt)
+            {
+                born += dt; open = Mathf.Lerp(open, openTo, U.Damp(openTo > open ? 9 : 14, dt)); flash = Mathf.Max(0, flash - dt * 2.5f); if (o.dead || o.mode != "fight") Drop(); if (fall >= 0) fall += dt; if (gone > 0 && (gone += dt) > .85f) { dead = true; return; }
+                var b_ = g.bead; if (live && !caught && b_.invuln <= 0 && !b_.dead && !g.god && o.mode == "fight" && In(b_.Hurtbox)) { caught = true; live = false; b_.stun = .12f; b_.invuln = 1.25f; }
+            }
+            public override void Render(float a, float dt)
+            {
+                float t = age, G = o.G, top = o.ceil, fade = gone > 0 ? Mathf.Clamp01(1 - gone / .8f) : 1, let = fall < 0 ? 1 : Mathf.Clamp01(1 - fall / .55f); bool any = fall < .8f && done[0] > 0;
+                for (int r = 0; r <= R; r++)
+                {
+                    float Y = top + r * rh; int band = Mathf.Min(Bands - 1, Mathf.Max(0, r - 1) * Bands / R); for (int i = 0; i <= C; i++)
+                    {
+                        float X0 = o.L0 + i * cw, X = Map(X0, Y), past = Past(X0, band), al = Mathf.Clamp01(past / 26), sh = past < 170 ? 1 + 1.1f * Mathf.Clamp01(1 - past / 170) : 1, dy = Sin(t * 2.1f + X0 * .013f + r * .3f) * 1.5f; if (past > 0 && past < 60) dy -= (1 - past / 60) * 7; if (fall >= 0) { float f = Mathf.Max(0, fall - late[i] * .16f); if (burst && held is Vector2 h) { var d = new Vector2(X - h.x, Y - h.y); float m = Mathf.Max(20, d.magnitude); X += d.x / m * f * 520; dy += d.y / m * f * 420 + 900 * f * f; } else dy += 1150 * f * f; al *= Mathf.Clamp01(1 - f / .42f); }
+                        if (tight > 0 && held is Vector2 p) { var d = p - new Vector2(X, Y); float m = d.magnitude; float pull = tight * 26 * Mathf.Exp(-m / 150); X += d.x / Mathf.Max(8, m) * Mathf.Min(m, pull); dy += d.y / Mathf.Max(8, m) * Mathf.Min(m, pull); }
+                        int k = r * (C + 1) + i; v[k] = U.W(X, Y + dy); sh += flash * 1.5f; col[k] = new Color(sh * .92f, sh * .9f, sh * .95f, al * fade);
+                    }
+                }
+                int z = 0; if (any) for (int r = 0; r < R; r++) for (int i = 0; i < C; i++) { float A = o.L0 + i * cw, B = A + cw, Y = top + r * rh; if (Half(Y + rh) > 2 && doors.Exists(q => q > A && q < B)) continue; int k = r * (C + 1) + i; if (col[k].a + col[k + 1].a + col[k + C + 1].a <= .001f) continue; tri[z++] = k; tri[z++] = k + 1; tri[z++] = k + C + 2; tri[z++] = k; tri[z++] = k + C + 2; tri[z++] = k + C + 1; }
+                for (int i = z; i < tri.Length; i++) tri[i] = 0; mesh.vertices = v; mesh.uv = uv; mesh.colors = col; mesh.triangles = tri; mesh.RecalculateBounds();
+                for (int i = 0; i < warp.Length; i++)
+                {   // they come down from the middle outward, and ring when the shuttle goes by
+                    float X0 = o.L0 + (i + .5f) * o.arena.w / warp.Length, down = Mathf.Clamp01((born - Abs(X0 - o.cx) / 2600) / .28f); down = 1 - (1 - down) * (1 - down); for (int j = 0; j < 12; j++) { float u = j / 11f, Y = Mathf.Lerp(top - 4, Mathf.Lerp(top, G + 2, down), u); q12[j] = U.W(Map(X0, Y) + Sin(u * PI) * Sin(t * 64 + i * 1.3f) * (1.2f + 4 * o.twang), Y); } warp[i].SetPositions(q12); warp[i].startColor = warp[i].endColor = Color.white.A((i % 5 == 0 ? .95f : .72f) * fade * (gone > 0 ? .6f : 1));
+                }
+                for (int i = 0; i < doors.Count; i++)
+                {
+                    float c = doors[i]; for (int s = 0; s < 2; s++) { var l = hems[i * 2 + s]; for (int j = 0; j < 12; j++) { float Y = Mathf.Lerp(G + 1, G - High, Mathf.Pow(j / 11f, .8f)); q12[j] = U.W(c + (s == 0 ? -1 : 1) * Half(Y), Y); } l.SetPositions(q12); l.startColor = l.endColor = new Color(1.5f, 1.25f, .8f, open * let * fade); }
+                    var q = lights[i]; q.transform.position = U.W(c, G - 70); q.transform.localScale = new Vector3(3.2f, 5.4f, 1); q.color = new Color(1, .86f, .6f, (.4f + .06f * Sin(t * 6)) * open * let * fade);
+                }
+                int now = -1; for (int i = 0; i < Bands; i++) if (done[i] > 0 && done[i] < 1) now = i; bool fly = now >= 0 && fall < 0 && held == null; shuttle.enabled = weft.enabled = fly; if (fly) { float X = Front(now), Y0 = top + (now + .5f) * (G - top) / Bands, Y = Y0 + Sin(done[now] * PI) * 16 - 8; int w_ = Way(now); shuttle.transform.position = U.W(X, Y); shuttle.transform.localScale = new Vector3(w_ * 1.15f, 1.15f, 1); shuttle.transform.rotation = Quaternion.Euler(0, 0, Sin(t * 40) * 3); for (int j = 0; j < 12; j++) { float u = j / 11f; q12[j] = U.W(X - w_ * (34 + u * 330), Y + Sin(u * 9 - t * 30) * 9 * u + u * 10); } weft.SetPositions(q12); weft.startColor = Color.white; weft.endColor = Color.white.A(0); }
+                bool h_ = held != null; flower.enabled = glow.enabled = h_ && fade > 0; for (int i = 0; i < 8; i++) sew[i].enabled = h_ && stitch > i; if (held is Vector2 H)
+                {
+                    float kf = stitch / 8f, pop = burst ? 1 + fall * 5 : 1 - .12f * tight; if (!burst) held = H = new Vector2(g.bead.cx, g.bead.cy); flower.transform.position = U.W(H.x, H.y); flower.transform.localScale = Vector3.one * pop * Mathf.Lerp(.35f, 1, kf); flower.transform.rotation = Quaternion.Euler(0, 0, (1 - kf) * 60); flower.color = new Color(1.15f, 1.1f, 1.1f, Mathf.Clamp01(stitch * .5f) * (burst ? Mathf.Clamp01(1 - fall * 3) : 1)); glow.transform.position = U.W(H.x, H.y); glow.transform.localScale = Vector3.one * 8; glow.color = new Color(1, .45f, .35f, .3f * kf * fade * (burst ? Mathf.Clamp01(1 - fall * 2) : 1));
+                    for (int i = 0; i < 8; i++) { float an = i * 2.356f + .3f, L_ = (burst ? 1 + fall * 6 : 1 - .3f * tight) * 118; var d = new Vector2(Cos(an), Sin(an)); var off = new Vector2(-d.y, d.x) * ((i % 2 == 0 ? 7 : -7) + (i % 3 - 1) * 4); for (int j = 0; j < 6; j++) { float u = j / 5f * 2 - 1; var p = H + off + d * u * L_; sew[i].SetPosition(j, U.W(p.x, p.y)); } sew[i].startColor = sew[i].endColor = Color.white.A(burst ? Mathf.Clamp01(1 - fall * 4) : 1); }
+                }
+            }
+        }
+
         // ================================================================= the knot of the web: four good blows and it all comes undone
         class Knot : Mob
         {
@@ -517,8 +629,8 @@ namespace Unstrung
         // ================================================================= a thread that cuts
         class Strand : Ent
         {
-            readonly Weaver o; public Vector2 A, B; readonly float warn; float live; readonly float W; readonly bool red; readonly string sfx; public Action<Strand> track; public Action onLive; readonly LineRenderer l, halo; readonly Fx.LineWarning chalk; bool on; float end = -1; readonly Vector3[] p = new Vector3[16];
-            public Strand(Weaver o, Vector2 a, Vector2 b_, float warn, float live, float W, bool red, string sfx) : base(o.g, a.x, a.y, 1, 1, "strand") { this.o = o; A = a; B = b_; this.warn = warn; this.live = live; this.W = W; this.red = red; this.sfx = sfx; halo = Art.Thread(tr, .1f, Art.Actor + 5); halo.sharedMaterial = o.soft; halo.textureMode = LineTextureMode.Stretch; halo.widthMultiplier = W * 4.4f / 32; halo.positionCount = 2; halo.enabled = false; l = Art.Thread(tr, W * 1.15f / 32, Art.Actor + 6); l.sharedMaterial = o.yarn; l.textureScale = new Vector2(1 / (W * .46f), 1); l.positionCount = 16; chalk = o.WarnLine(a.x, a.y, b_.x, b_.y, W + 6, warn * o.speedMul, red ? Blood : Chalk); }
+            readonly Weaver o; public Vector2 A, B; readonly float warn; float live; readonly float W; readonly bool red; readonly string sfx; public Action<Strand> track; public Action onLive; readonly LineRenderer l, halo; readonly LineRenderer[] ply = new LineRenderer[2]; readonly SpriteRenderer[] lit = new SpriteRenderer[5]; readonly Fx.LineWarning chalk; bool on; float end = -1; readonly Vector3[] p = new Vector3[16];
+            public Strand(Weaver o, Vector2 a, Vector2 b_, float warn, float live, float W, bool red, string sfx) : base(o.g, a.x, a.y, 1, 1, "strand") { this.o = o; A = a; B = b_; this.warn = warn; this.live = live; this.W = W; this.red = red; this.sfx = sfx; halo = Art.Thread(tr, .1f, Art.Actor + 5); halo.sharedMaterial = o.soft; halo.textureMode = LineTextureMode.Stretch; halo.widthMultiplier = W * 4.4f / 32; halo.positionCount = 2; halo.enabled = false; l = Art.Thread(tr, W * 1.15f / 32, Art.Actor + 6); l.sharedMaterial = o.yarn; l.textureScale = new Vector2(1 / (W * .46f), 1); l.positionCount = 16; for (int i = 0; i < 2; i++) { ply[i] = Art.Thread(tr, .04f, Art.Actor + 6 + i); if (i == 1 != red) ply[i].sharedMaterial = o.yarn; ply[i].positionCount = 44; ply[i].enabled = false; } for (int i = 0; i < 5; i++) { lit[i] = Art.Put(tr, "fx/soft", Art.Actor + 7, default, 1, 0, false); lit[i].enabled = false; } chalk = o.WarnLine(a.x, a.y, b_.x, b_.y, W + 6, warn * o.speedMul, red ? Blood : Chalk); }
             public void Cut() { if (end < 0) end = age; chalk.dead = true; }
             public override bool Harmful => on && end < 0;
             public override IEnumerable<Box> HitBoxes() { var hb = bead.Hurtbox; var q = new Vector2(bead.cx, bead.cy); var d = B - A; var c = A + d * Mathf.Clamp01(Vector2.Dot(q - A, d) / Max(1, d.sqrMagnitude)); if ((q - c).magnitude < W * .5f + Min(hb.w, hb.h) * .45f) yield return hb; }
@@ -531,6 +643,8 @@ namespace Unstrung
             {
                 track?.Invoke(this); var n = (B - A).normalized; n = new Vector2(-n.y, n.x); float fade = end < 0 ? 1 : Mathf.Clamp01(1 - (age - end) / .22f), k = Mathf.Clamp01(age / Mathf.Max(.01f, warn)), amp = on ? 5 * fade : 1.5f + 3 * k, wide = on ? 1 : .3f + .2f * k; for (int i = 0; i < 16; i++) { float u = i / 15f; var q = Vector2.Lerp(A, B, u) + n * Sin(u * 31.4f + age * (on ? 95 : 60)) * amp * Mathf.Min(1, 4 * u * (1 - u) * 2); p[i] = U.W(q.x, q.y); } l.SetPositions(p); l.startColor = l.endColor = (red ? new Color(1, .2f, .24f) : Color.white).A((on ? 1 : .35f + .4f * k) * fade); l.widthMultiplier = W * 1.15f / 32 * 1.6f * wide * (end < 0 ? 1 : .4f + .6f * fade);
                 halo.enabled = on; if (on) { halo.SetPosition(0, U.W(A.x, A.y)); halo.SetPosition(1, U.W(B.x, B.y)); halo.startColor = halo.endColor = (red ? Blood : Pale).A((red ? .34f : .5f) * fade); }
+                float len = (B - A).magnitude, born = Mathf.Clamp01((age - warn) / .1f); for (int i = 0; i < 2; i++) { ply[i].enabled = on; if (!on) continue; float R = (W * .62f + 5 * (1 - born)) * (end < 0 ? 1 : 1 + 3 * (1 - fade)), wind = len / 46; for (int j = 0; j < 44; j++) { float u = j / 43f; var q = Vector2.Lerp(A, B, u) + n * Sin(u * wind + age * 16 + i * PI) * R * Mathf.Min(1, 9 * u * (1 - u)); ply[i].SetPosition(j, U.W(q.x, q.y)); } ply[i].startColor = ply[i].endColor = Color.white.A(.95f * fade); }
+                for (int i = 0; i < 5; i++) { lit[i].enabled = on; if (!on) continue; bool tie = i < 2; float u = tie ? i : Mathf.Repeat(age * .9f + i * .37f, 1); var q = Vector2.Lerp(A, B, u); lit[i].transform.position = U.W(q.x, q.y); lit[i].transform.localScale = Vector3.one * (tie ? .55f : .34f) * (W / 13) * born; lit[i].color = (red ? new Color(1, .5f, .4f) : new Color(1, .93f, .8f)).A((tie ? .9f : .8f * Mathf.Min(1, 8 * u * (1 - u))) * fade); }
             }
         }
     }
