@@ -18,7 +18,7 @@ namespace Unstrung
         public bool Snag(Ent e, Box h, bool sure = false)
         {
             if (clock - snagT < .05f) return true; if (!Fresh) return false; if (!sure && (dir.x != 0 ? (h.cx - cx) * dir.x < -10 && !h.Hits(Hurtbox) : (h.cy - cy) * dir.y < -10)) return false;
-            snagT = clock; fresh = false; invuln = Mathf.Max(invuln, .45f); S.spin = Mathf.Min(S.maxSpin, S.spin + 20); S.flags["snags"]++; atkCd = .06f; if (m.mode == BeadMotor.Mode.Normal) { m.vx = -(dir.x != 0 ? dir.x : 0) * 130; m.lockX = .06f; if (!m.grounded) m.vy = Mathf.Min(m.vy, -190); }
+            snagT = clock; fresh = false; invuln = Mathf.Max(invuln, .45f); S.spin = Mathf.Min(S.maxSpin, S.spin + 20); S.flags["snags"]++; KnotSnag(); atkCd = .06f; if (m.mode == BeadMotor.Mode.Normal) { m.vx = -(dir.x != 0 ? dir.x : 0) * 130; m.lockX = .06f; if (!m.grounded) m.vy = Mathf.Min(m.vy, -190); }
             float X = Mathf.Lerp(cx, Mathf.Clamp(cx, h.x, h.x + h.w), .5f) + dir.x * 22, Y = cy + dir.y * 22; g.HitStop(.13f); g.SlowMo(.35f, .28f); g.cam.Punch(.8f); g.cam.AddTrauma(.3f); g.snd.Play("parry", 1.4f); g.snd.Play("whip", .8f); g.fx.Ring(X, Y, 6, 96, .35f, Palette.Candle); g.fx.Spark(X, Y, 18, Palette.Candle, 460); g.fx.Bits(X, Y, 5, Palette.Red, 260); g.fx.Text(cx, cy - 34, "Snag!", Palette.Candle); Impulse(1.35f, .72f);
             float dmg = Bonk * 1.4f; int d = dir.x != 0 ? dir.x : e.cx < cx ? -1 : 1; if (e is Foe f) { f.Throw(d * 520, -210, .9f); f.Hurt(dmg, d, "snag"); } else { if (e is Shot s && !s.o.Area) s.Die(true); foreach (var q in g.ents) if (q is Boss b && !b.dead) { b.Hurt(dmg, d, "snag"); break; } } return true;
         }

@@ -13,7 +13,7 @@ namespace Unstrung
         /// An area instead of a ball: w, h, and an offset from the centre. boxY is the top edge (NaN: centred).
         public float boxW, boxH, boxX, boxY = float.NaN; public bool Area => boxW > 0; public Func<Vector2> follow;
         /// "" no; "yes" a downward Bonk bounces off it; "break" and it shatters too
-        public string pogo = ""; public Action<Shot> onDie, onStick, onHit;
+        public string pogo = ""; public Action<Shot> onDie, onStick, onHit; public Action<Mob> onSting;
         public Opt Copy() => (Opt)MemberwiseClone();
     }
 
@@ -58,7 +58,7 @@ namespace Unstrung
             var box = Rect(); foreach (var e in g.ents)
             {
                 if (!(e is Mob m) || m.dead || !m.hittable) continue; bool touch = false; foreach (var hb in m.Target()) if (hb.Hits(box)) { touch = true; break; } if (!touch) continue; hits.TryGetValue(m, out var n); if (n.x >= o.multi || n.x > 0 && age - n.y < .12f) continue;
-                hits[m] = new Vector2(n.x + 1, age); int d = Sign(vx); m.Hurt(damage, d != 0 ? d : m.cx < cx ? -1 : 1, "spell"); g.fx.Spark(m.cx, m.cy, 5, Palette.Candle, 260); if (!o.pierce && !o.Area) { Die(true); return; }
+                hits[m] = new Vector2(n.x + 1, age); int d = Sign(vx); m.Hurt(damage, d != 0 ? d : m.cx < cx ? -1 : 1, "spell"); o.onSting?.Invoke(m); g.fx.Spark(m.cx, m.cy, 5, Palette.Candle, 260); if (!o.pierce && !o.Area) { Die(true); return; }
             }
         }
         public override bool OnBonk(float dmg, int dir)

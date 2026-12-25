@@ -112,8 +112,8 @@ namespace Unstrung
         static readonly (int n, string give, string[] say)[] beadTiers = {
             (5, Purse(200), new[] { "Five! Five little lights, home and grumbling about the jars.", "Here, for your trouble. Don't spend it on sweets. Spend some of it on sweets." }),
             (10, Purse(600), new[] { "Ten. They sing at night now. Not well.", "This was in my mending basket. Glints, rolled up in a sock. Take them." }),
-            (20, Tied("mothersblessing"), new[] { "Twenty! Hold still, now.", "I tied this the way my mother tied it for me. Stand quiet a while, and it will mend you." }),
-            (30, Tied("thickshell"), new[] { "Thirty. You're growing a thick shell, going where you've been.", "Here is a thicker one. I worry, you see. It's what I'm for." }),
+            (20, Tied("mothersblessing"), new[] { "Twenty! Hold still, now.", "I tied this the way my mother tied it for me. When you are down to your last Coat, hold it close. It will see you right, once." }),
+            (30, Tied("thickshell"), new[] { "Thirty. And look at you, half your Coats hanging off, going where you've been.", "This will hold one on by a thread, if you keep at them. I worry, you see. It's what I'm for." }),
             (40, Purse(1000), new[] { "Forty. I've run out of clever things to give.", "Have money. Money is always clever." }),
             (49, Purse(3000), new[] {
                 "Forty-nine. That is all of them. Every little one the strand let fall. I counted them from my window every night for an age.",

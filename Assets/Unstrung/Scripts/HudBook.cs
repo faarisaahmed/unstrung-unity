@@ -81,7 +81,7 @@ namespace Unstrung
             var key = E(p, "map-key"); foreach (var (i, t) in new[] { ("map/bead", "You"), ("map/goal", "The tale"), ("map/loose", "Untried way"), ("map/spindle", "Spindle"), ("map/ferry", "Moth ferry"), ("map/shop", "Shop"), ("map/boss", Dev.On ? "Boss" : "Keeper beaten"), ("map/tangle", "Your tangle"), ("map/note", "Your pin") }) { var r = E(key, "map-row"); Pic(r, "map-row-pic", i); L(r, "map-row-text", t); }
             mapNote = L(p, "map-foot shadow", (s.maps.Has(DB.AreaOf(g.room.id)) ? "" : "No map of this place yet, only where you have been.      ") + Keys("{move} look around     {jump} / {hit} nearer, further     {focus} pin     {dash} next goal     {map} close")); Wire(Close, new List<Item>()); LayMap(); if (Dev.On) DevMap();
         }
-        /// What the Wayfinder knot can feel: small lost things in rooms already walked.
+        /// What the Homesick Thread can feel: small lost things in rooms already walked.
         IEnumerable<Vector2> Lost(string id) { foreach (var k in g.Plan(id).markers) if (k.kind == "beadling" && !g.save.Has("beadling_" + k.Key(id)) || k.kind == "item" && !g.save.Has("got_" + k.Key(id))) yield return new Vector2(k.tx + .5f, k.ty); }
         int goalAt; void MapKeys(int tab)
         {

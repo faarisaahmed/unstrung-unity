@@ -85,7 +85,7 @@ namespace Unstrung
         }
         public void Die(int dir = 0)
         {
-            if (dead) return; dead = true; save.kills[def.id]++; if (key != null) save.fallen.Add(key); g.snd.Play("enemyDie"); rig.Scatter(g, cx, cy, dir); g.fx.Fluff(cx, cy, 9, Palette.Cotton, 240); g.fx.Bits(cx, cy, 6, Palette.Cotton, 300); g.fx.Pop(cx, cy, 90, Palette.Bone); g.cam.AddTrauma(.12f); Glint.Burst(g, cx, cy, Mathf.RoundToInt(bounty * g.stats.glintMul)); onDeath?.Invoke(this);
+            if (dead) return; dead = true; bead.Felled(); save.kills[def.id]++; if (key != null) save.fallen.Add(key); g.snd.Play("enemyDie"); rig.Scatter(g, cx, cy, dir); g.fx.Fluff(cx, cy, 9, Palette.Cotton, 240); g.fx.Bits(cx, cy, 6, Palette.Cotton, 300); g.fx.Pop(cx, cy, 90, Palette.Bone); g.cam.AddTrauma(.12f); Glint.Burst(g, cx, cy, Mathf.RoundToInt(bounty * g.stats.glintMul)); onDeath?.Invoke(this);
         }
         public override void Gone() { if (fade) Kit.Kill(fade); }
 

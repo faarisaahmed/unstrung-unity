@@ -1,41 +1,41 @@
-{"id":"quickknot","name":"Quick Knot","cost":2,"desc":"Bonk much faster."}
-{"id":"longthread","name":"Long Thread","cost":2,"desc":"Your Bonk reaches further."}
-{"id":"sharpedge","name":"Sharpened Seam","cost":3,"desc":"Your Bonk hits harder."}
-{"id":"heavyknot","name":"Heavy Knot","cost":3,"desc":"Bonks hit far harder, but swing slower."}
-{"id":"spoolheart","name":"Spool Heart","cost":2,"desc":"Wind up more Spin with every Bonk and every roll."}
-{"id":"threadcatcher","name":"Thread Catcher","cost":1,"desc":"Wind up a little more Spin from every Bonk."}
-{"id":"quickmend","name":"Quick Buff","cost":3,"desc":"Buff your Coats back much faster."}
-{"id":"deepmend","name":"Deep Buff","cost":4,"desc":"Each Buff restores two Coats, but takes longer."}
-{"id":"steadyhands","name":"Steady Hands","cost":1,"desc":"Buff even while airborne or standing still."}
-{"id":"shardsong","name":"Shard Song","cost":3,"desc":"Spells deal half again as much damage."}
-{"id":"thriftyspool","name":"Thrifty Spool","cost":2,"desc":"Spells cost less Spin."}
+{"id":"quickknot","name":"Running Stitch","cost":2,"desc":"Never sew the same way twice. Each Bonk that goes a new way, side, up or down, lands harder than the last. Repeat one and the run is lost."}
+{"id":"longthread","name":"Loose End","cost":2,"desc":"Your thread pays out longer the longer you go unhurt. One hit snips it short again."}
+{"id":"sharpedge","name":"Tailor's Shears","cost":3,"desc":"Bonk a foe from one side, then from the other, and the two cuts close on it like shears."}
+{"id":"heavyknot","name":"Slip Knot","cost":3,"desc":"Your third Bonk leaves a loop around the foe. Leave it be and it draws tight. Your next Bonk pulls it, and the longer you waited the harder it bites."}
+{"id":"spoolheart","name":"Double Hitch","cost":2,"desc":"A Snag ties a hitch in your thread. The next Bonk to land lets it go, and lands far harder."}
+{"id":"threadcatcher","name":"Hair's Breadth","cost":1,"desc":"When a blow only just misses you, it winds a little Spin onto your thread."}
+{"id":"quickmend","name":"Tacked Coat","cost":3,"desc":"Buffs take half the time, but the new Coat is only tacked on. Land four Bonks in eight seconds or it falls off."}
+{"id":"deepmend","name":"Dropped Patch","cost":4,"desc":"When you lose a Coat, a patch of it falls on the far side of whatever hit you. Fetch it before it frays and the Coat is yours again. Then it needs a while."}
+{"id":"steadyhands","name":"Steady Hands","cost":1,"desc":"Buff even in the air, or standing still."}
+{"id":"shardsong","name":"Second Verse","cost":3,"desc":"A second after you cast a spell, it sounds again, softer, from the spot where you cast it."}
+{"id":"thriftyspool","name":"Offcuts","cost":2,"desc":"A spell that hits something leaves a scrap of thread there. Pick it up and you get half the Spin back."}
 {"id":"echoshard","name":"Echo Shard","cost":2,"desc":"Shard Toss splits into three shards."}
-{"id":"quickcast","name":"Quickcast","cost":2,"desc":"Cast spells in quick succession."}
-{"id":"hardshell","name":"Hardened Shell","cost":2,"desc":"Stay invulnerable longer after being scratched."}
-{"id":"thickshell","name":"Thick Lacquer","cost":4,"desc":"Two extra Coats of lacquer."}
-{"id":"stoneshell","name":"Stone Shell","cost":2,"desc":"One extra Coat."}
-{"id":"glintmagnet","name":"Glint Magnet","cost":1,"desc":"Draws loose Glints toward you."}
-{"id":"greedknot","name":"Greed Knot","cost":2,"desc":"Foes drop more Glints."}
-{"id":"briarknot","name":"Briar Knot","cost":2,"desc":"When hurt, thorny threads lash out around you."}
-{"id":"swiftknot","name":"Swift Knot","cost":1,"desc":"Roll faster."}
-{"id":"cometheart","name":"Comet Heart","cost":2,"desc":"Dashing through foes damages them."}
-{"id":"dashmaster","name":"Dashmaster","cost":2,"desc":"Dash again much sooner."}
-{"id":"luckythread","name":"Lucky Thread","cost":3,"desc":"Sometimes, harm simply slides off."}
-{"id":"vengeful","name":"Last Stitch","cost":2,"desc":"When down to your last Coat, Bonk with fury."}
-{"id":"wanderer","name":"Wanderer's Knot","cost":1,"desc":"While unhurt, roll and Bonk a little faster."}
-{"id":"kinbeads","name":"Kin Beads","cost":3,"desc":"Three little beads circle you and strike foes."}
-{"id":"threadshield","name":"Thread Shield","cost":2,"desc":"A woven ward blocks one blow, then rewinds."}
-{"id":"bouncyknot","name":"Bouncy Knot","cost":1,"desc":"Pogo higher off foes and spikes."}
-{"id":"sorrowsong","name":"Sorrow Song","cost":1,"desc":"Gain Spin when you are scratched."}
+{"id":"quickcast","name":"Over and Under","cost":2,"desc":"A Bonk after a spell hits harder, and so does a spell after a Bonk. Weave them."}
+{"id":"hardshell","name":"Popped Button","cost":2,"desc":"When you are hurt, a button pops off and rolls away. Bonk it and it flies at the nearest foe like a shot."}
+{"id":"thickshell","name":"By a Thread","cost":4,"desc":"A lost Coat hangs by a thread for seven seconds. Land six Bonks before it drops and you keep it. Then it needs a while."}
+{"id":"stoneshell","name":"Darning Egg","cost":2,"desc":"A stone egg drags along behind you on a thread. Shots break on it, and it hurts whatever you swing it into."}
+{"id":"glintmagnet","name":"Loose Change","cost":1,"desc":"Bonk a loose Glint and it flies through whatever is in the way, then comes back to your purse."}
+{"id":"greedknot","name":"Unbroken Thread","cost":2,"desc":"Every foe you beat without being hurt pays a little more than the one before. One hit cuts the streak."}
+{"id":"briarknot","name":"Basting Stitch","cost":2,"desc":"Bounce on a foe and you tack its shadow to the floor. Small foes are held there. The next Bonk rips the stitches out, and that hurts."}
+{"id":"swiftknot","name":"Gathering Speed","cost":1,"desc":"Keep rolling the same way and you go faster and faster. Stop or turn and you start over."}
+{"id":"cometheart","name":"Tripline","cost":2,"desc":"A dash leaves its thread hanging in the air for a moment. It cuts anything that crosses it."}
+{"id":"dashmaster","name":"Elastic","cost":2,"desc":"Dash, then dash again at once, and you spring back the way you came."}
+{"id":"luckythread","name":"Cat's Cradle","cost":3,"desc":"A Bonk that hits nothing leaves its thread strung in the air. It will catch one shot. String up three and they pull shut on whatever stands between."}
+{"id":"vengeful","name":"A Stitch in Time","cost":2,"desc":"A Snag slows everyone but you for a moment. Then it needs a while."}
+{"id":"wanderer","name":"Itchy Feet","cost":1,"desc":"The first time you set foot in a new room, your thread winds itself full and you get a Coat back."}
+{"id":"kinbeads","name":"Stray Beads","cost":3,"desc":"Each dash drops a bead, three at most. Bonk upward to call them home, through anything in between."}
+{"id":"threadshield","name":"Embroidery Hoop","cost":2,"desc":"Stand still and a hoop opens in front of you. It throws the next shot back, then needs a moment."}
+{"id":"bouncyknot","name":"Bouncy Knot","cost":1,"desc":"Bounce higher off foes and spikes."}
+{"id":"sorrowsong","name":"Overfull Spool","cost":1,"desc":"When there is no room for more Spin, the extra lashes out at the nearest foe."}
 {"id":"firefly","name":"Firefly Knot","cost":1,"desc":"A firefly lights the dark around you."}
-{"id":"wayfinder","name":"Wayfinder","cost":1,"desc":"Marks small lost things on your map, in every room you have already walked."}
-{"id":"leadshell","name":"Lead Shell","cost":2,"desc":"You are no longer knocked back when hurt."}
-{"id":"brittleknot","name":"Brittle Knot","cost":2,"desc":"Bonk far harder, but take double damage."}
-{"id":"steadyknot","name":"Steady Knot","cost":1,"desc":"No recoil when you Bonk."}
+{"id":"wayfinder","name":"Homesick Thread","cost":1,"desc":"Your loose end leans toward lost things nearby. Small ones also show on your map, in every room you have already walked."}
+{"id":"leadshell","name":"Fishing Weight","cost":2,"desc":"Nothing can shove you or drag you. You fall like a weight, too, and a long drop shakes the ground where you land."}
+{"id":"brittleknot","name":"Brittle Thread","cost":2,"desc":"Your Bonks hit half as hard again, but the eighth in a row snaps your thread. It takes a moment to tie it back on."}
+{"id":"steadyknot","name":"Drawstring","cost":1,"desc":"A Bonk moves you the way you lean. Lean in and it pulls you close. Lean back and it throws you clear."}
 {"id":"longline","name":"Long Line","cost":1,"desc":"The Spool Line reaches much further."}
 {"id":"featherknot","name":"Feather Knot","cost":2,"desc":"Float more gently."}
-{"id":"emberknot","name":"Ember Knot","cost":3,"desc":"Bonks set foes smouldering."}
-{"id":"rimeknot","name":"Rime Knot","cost":3,"desc":"Bonks chill foes, slowing them."}
-{"id":"mothersblessing","name":"Mother's Blessing","cost":3,"desc":"Slowly regrow Coats while standing still."}
-{"id":"lintcrown","name":"Crown of Lint","cost":2,"desc":"Foes drop twice as many Glints."}
-{"id":"voidknot","name":"Void Knot","cost":5,"desc":"Cut from nothing. All your power grows."}
+{"id":"emberknot","name":"Ember Knot","cost":3,"desc":"Roll fast for a while and your thread smoulders. The next Bonk sets a foe alight."}
+{"id":"rimeknot","name":"Rime Knot","cost":3,"desc":"Bonks chill small foes and slow them down."}
+{"id":"mothersblessing","name":"Kiss It Better","cost":3,"desc":"On your last Coat, one Buff costs nothing, works standing still and brings back three. Rest at a Spindle to earn another."}
+{"id":"lintcrown","name":"Crown of Lint","cost":2,"desc":"Every Bonk shakes lint onto your head. At ten it topples, and rolls over whatever is ahead of you."}
+{"id":"voidknot","name":"The Other End","cost":5,"desc":"Something is tied to the far end of your thread. It does what you did, half a second later."}

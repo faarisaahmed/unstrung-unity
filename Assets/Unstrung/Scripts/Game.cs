@@ -153,7 +153,7 @@ namespace Unstrung
 
         // ================================================================= things the world asks for
         /// Recount what Bead is made of, after anything is gained, tied or untied.
-        public void Refresh() { stats = new Stats(save); save.maxHp = 5 + save.rings + stats.extraHp; save.maxSpin = 100 + save.bearings * 50; save.hp = Mathf.Min(save.hp, save.maxHp); save.spin = Mathf.Min(save.spin, save.maxSpin); bead.Refresh(); }
+        public void Refresh() { stats = new Stats(save); save.maxHp = 5 + save.rings; save.maxSpin = 100 + save.bearings * 50; save.hp = Mathf.Min(save.hp, save.maxHp); save.spin = Mathf.Min(save.spin, save.maxSpin); bead.Refresh(); }
         public void HitStop(float t) => stop = Mathf.Max(stop, t); public void SlowMo(float k, float t) { slowK = k; slowT = t; } public const float ArenaZoom = 1.24f; public void SetArena(bool shut) { if (shut) bead.Unpin(); arenaLock = shut; cam.SetZoom(shut ? Mathf.Max(room.zoom, ArenaZoom) : room.zoom, false); if (!shut) cam.foe = null; }
         public bool FoeNear(float x, float y, float r) { foreach (var e in ents) if (e is Mob m && !m.dead && m.harmful && Mathf.Abs(e.cx - x) < r + e.b.w / 2 && Mathf.Abs(e.cy - y) < r + e.b.h / 2) return true; return false; }
         public void PinReset() { if (busy) return; Black(() => { bead.Place(bead.safe.x, bead.safe.y); bead.stun = .15f; cam.Snap(new Vector2(bead.cx, bead.cy), room); }, 7); }
@@ -218,11 +218,11 @@ namespace Unstrung
         void Combat()
         {
             var a = bead.AttackBox(); if (a != null && bead.Fresh) Snags(a.Value); if (a != null) { bool landed = false, spin = false, sunk = false; for (int i = 0; i < ents.Count; i++) { var e = ents[i]; if (e.dead || !e.Hittable || e.swungBy == bead.swing) continue; foreach (var h in e.Target()) if (h.Hits(a.Value)) { e.swungBy = bead.swing; if (e.OnBonk(bead.Dmg, bead.dir.x)) { landed = true; spin |= e is Mob; if (e.Harmful && bead.dir.y > 0) foreach (var q in e.HitBoxes()) sunk |= q.Hits(bead.Hurtbox);   // already inside it: no bounce
-                        HitStop(bead.finisher ? .09f : .05f); cam.Kick(bead.dir.x * 2.5f, bead.dir.y * 2.5f); if (e is Mob m && !m.dead) { if (stats["burn"]) m.burnT = 3; if (stats["chill"]) m.chillT = 2.5f; } } break; } } if (landed) bead.Landed(spin, !sunk); }
-            var hb = bead.Hurtbox; bool comet = bead.m.mode == BeadMotor.Mode.Comet, dash = bead.m.dashing && stats["dashRam"], tuck = bead.m.tucked && bead.m.Ramming; for (int i = 0; i < ents.Count; i++)
+                        HitStop(bead.finisher ? .09f : .05f); cam.Kick(bead.dir.x * 2.5f, bead.dir.y * 2.5f); if (e is Mob m && !m.dead) { bead.Struck(m); if (stats["chill"]) m.chillT = 2.5f; } } break; } } if (landed) bead.Landed(spin, !sunk); }
+            var hb = bead.Hurtbox; bool comet = bead.m.mode == BeadMotor.Mode.Comet, tuck = bead.m.tucked && bead.m.Ramming; for (int i = 0; i < ents.Count; i++)
             {
                 var e = ents[i]; if (e.dead) continue; if (e.b.Hits(bead.m.b)) e.OnTouch(); if (e.dead) continue;
-                if (e is Mob g && (comet || dash || tuck) && g.hittable && g.ramT <= 0) { bool touch = false; foreach (var h in g.Target()) if (h.Hits(new Box(bead.m.b.x - 6, bead.m.b.y - 2, bead.m.b.w + 12, bead.m.b.h + 4))) { touch = true; break; } if (touch) { g.ramT = .3f; g.Hurt(bead.Bonk * (comet ? 2 : dash ? 1 : 1.6f), bead.m.vx > 0 ? 1 : -1, "comet"); if (!dash || !g.IsBoss) bead.invuln = Mathf.Max(bead.invuln, .3f); HitStop(.07f); cam.AddTrauma(.25f); snd.Play("bonkWall"); fx.Spark(g.cx, g.cy, 10, Palette.Candle); if (tuck && !g.dead) { bead.m.vx *= -.45f; bead.m.vy = -260; bead.m.tucked = false; } continue; } }
+                if (e is Mob g && (comet || tuck) && g.hittable && g.ramT <= 0) { bool touch = false; foreach (var h in g.Target()) if (h.Hits(new Box(bead.m.b.x - 6, bead.m.b.y - 2, bead.m.b.w + 12, bead.m.b.h + 4))) { touch = true; break; } if (touch) { g.ramT = .3f; g.Hurt(bead.Bonk * (comet ? 2 : 1.6f), bead.m.vx > 0 ? 1 : -1, "comet"); bead.invuln = Mathf.Max(bead.invuln, .3f); HitStop(.07f); cam.AddTrauma(.25f); snd.Play("bonkWall"); fx.Spark(g.cx, g.cy, 10, Palette.Candle); if (tuck && !g.dead) { bead.m.vx *= -.45f; bead.m.vy = -260; bead.m.tucked = false; } continue; } }
                 if (!e.Harmful || bead.invuln > 0) continue; if (bead.m.dashing && e is Mob { IsBoss: false } && save.Can("dashUp")) continue;   // a dash is quick, not safe: it slips past the bodies of small foes and nothing else
                 foreach (var h in e.HitBoxes()) if (h.Hits(hb)) { if (!bead.Snag(e, h) && bead.Hurt(e.Damage, h.cx)) e.OnHitPlayer(); break; }
             }
