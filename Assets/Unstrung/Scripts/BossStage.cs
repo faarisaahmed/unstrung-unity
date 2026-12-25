@@ -23,6 +23,7 @@ namespace Unstrung
         public float feet; float feetA; protected float feetRate = 9;
         void Stand(float dt)
         {
+            if (mode is "intro" or "fight" or "dying") Scenery.Ask(id, met);   // the painted backdrop, for those who have one
             feetA = Mathf.LerpAngle(feetA, feet, U.Damp(feetRate, dt)); if (Mathf.Abs(Mathf.DeltaAngle(feetA, 0)) < .05f) { if (feetA != 0) { feetA = 0; body.localRotation = Quaternion.identity; } return; }
             var q = Quaternion.Euler(0, 0, feetA); var mid = new Vector3(0, h / 64, 0); body.localRotation = q; body.localPosition += mid - q * mid;
         }

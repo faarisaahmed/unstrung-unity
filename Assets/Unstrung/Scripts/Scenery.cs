@@ -14,7 +14,7 @@ namespace Unstrung
         public Scenery(Room room, Look look, Transform parent)
         {
             this.room = room; this.look = look; A = look.id; front_ = Color.Lerp(look.bg, Color.white, .5f); dark = room.dark; if (dark) far = new Color(.16f, .15f, .22f); root = Kit.Node("scenery " + room.id, parent);
-            Fill(); Edges(); Ice(); Blocks(); Planks(); Pins(); Liquid(); Draft(); Guide(); Distance();
+            Fill(); Edges(); Ice(); Blocks(); Planks(); Pins(); Liquid(); Draft(); Guide(); Distance(); if (kept == room && keptK > 0) { stageK = keptK; stageId = keptId; } else { asked = null; askT = keptK = 0; } Stage(0);
         }
         /// What a cell looks like: a secret wall passes for cloth until it has been found.
         char C(int x, int y) { char c = room.At(x, y); return c == '*' ? room.found.Contains(new Vector2Int(x, y)) ? ' ' : '#' : c; }
@@ -70,20 +70,20 @@ namespace Unstrung
             float At(float X) { int i = 0; while (i < l.Count - 2 && l[i + 1].x < X) i++; return Mathf.Lerp(l[i].y, l[i + 1].y, X - l[i].x); }
             while (x < end)
             {
-                int ix = Mathf.FloorToInt(x); float y = At(x); if (x > 0 && x < room.w && C(ix, Mathf.RoundToInt(-y) - 1) is ' ' or '~' or '!') { bool front = H(ix, sy, 4) < .38f; var r = Art.Put(root, A + "/tuft" + (H(ix, sy, 5) < .14f ? 3 : H(ix, sy, 6) < .5f ? 1 : 2), front ? Art.FrontGrass : Art.Deco, new Vector2(x, y - (front ? .16f : .02f)), .42f + H(ix, sy, 7) * .4f, H(ix, sy, 8) * 10 - 5); r.flipX = H(ix, sy, 9) < .5f; if (front) r.color = A == "fray" ? new Color(.55f, .5f, .68f) : front_; }
+                int ix = Mathf.FloorToInt(x); float y = At(x); if (x > 0 && x < room.w && C(ix, Mathf.RoundToInt(-y) - 1) is ' ' or '~' or '!') { bool front = H(ix, sy, 4) < .38f; var r = Art.Put(root, A + "/tuft" + (H(ix, sy, 5) < .14f ? 3 : H(ix, sy, 6) < .5f ? 1 : 2), front ? Art.FrontGrass : Art.Deco, new Vector2(x, y - (front ? .16f : .02f)), .42f + H(ix, sy, 7) * .4f, H(ix, sy, 8) * 10 - 5); r.flipX = H(ix, sy, 9) < .5f; if (front) { r.color = A == "fray" ? new Color(.55f, .5f, .68f) : front_; clutter.Add((r, r.color)); } }
                 x += .5f + H(ix, sy, 10) * 2.1f;
             }
             // bigger keepsakes, behind the action and never crowding anything you can use
             while (keep < end - 1)
             {
                 int ix = Mathf.FloorToInt(keep), v = (int)(H(ix, sy, 11) * 4), flat = Mathf.Abs(At(keep - .8f) - At(keep + .8f)) < .05f ? 1 : 0; float y = At(keep);
-                if (flat == 1 && keep > 1.5f && keep < room.w - 1.5f && Clear(keep, -y, 3) && Clear(keep - 1, -y, 2) && Clear(keep + 1, -y, 2) && !Busy(keep, -y, 2.6f)) { bool fray = A == "fray"; float s = (fray ? FraySize[v] : 1) * (.72f + H(ix, sy, 12) * .4f); var r = Art.Put(root, fray ? FrayProps[v] : A + "/prop" + (v + 1), Art.Back + 5 + n++ % 3, new Vector2(keep, y - .05f), s, H(ix, sy, 13) * 6 - 3); r.flipX = H(ix, sy, 14) < .5f; r.color = new Color(.84f, .82f, .9f); }
+                if (flat == 1 && keep > 1.5f && keep < room.w - 1.5f && Clear(keep, -y, 3) && Clear(keep - 1, -y, 2) && Clear(keep + 1, -y, 2) && !Busy(keep, -y, 2.6f)) { bool fray = A == "fray"; float s = (fray ? FraySize[v] : 1) * (.72f + H(ix, sy, 12) * .4f); var r = Art.Put(root, fray ? FrayProps[v] : A + "/prop" + (v + 1), Art.Back + 5 + n++ % 3, new Vector2(keep, y - .05f), s, H(ix, sy, 13) * 6 - 3); r.flipX = H(ix, sy, 14) < .5f; r.color = new Color(.84f, .82f, .9f); clutter.Add((r, r.color)); }
                 keep += 5.5f + H(ix, sy, 15) * 9;
             }
         }
         void Hang(int x0, int x1, int y)
         {
-            float x = x0 + .8f + H(x0, y, 20) * 5; while (x < x1 - .6f) { int ix = Mathf.FloorToInt(x); if (x > .5f && x < room.w - .5f && y > 0 && y < room.h && C(ix, y) == ' ' && C(ix, y + 1) == ' ' && C(ix, y + 2) == ' ' && C(ix, y + 3) == ' ') { var r = Art.Put(root, A + "/hang" + (H(ix, y, 21) < .55f ? 1 : 2), Art.Back + 2, new Vector2(x, -y + .25f), .6f + H(ix, y, 22) * .5f); r.flipX = H(ix, y, 23) < .5f; r.color = new Color(.84f, .82f, .9f); } x += 3.5f + H(ix, y, 24) * 8; }
+            float x = x0 + .8f + H(x0, y, 20) * 5; while (x < x1 - .6f) { int ix = Mathf.FloorToInt(x); if (x > .5f && x < room.w - .5f && y > 0 && y < room.h && C(ix, y) == ' ' && C(ix, y + 1) == ' ' && C(ix, y + 2) == ' ' && C(ix, y + 3) == ' ') { var r = Art.Put(root, A + "/hang" + (H(ix, y, 21) < .55f ? 1 : 2), Art.Back + 2, new Vector2(x, -y + .25f), .6f + H(ix, y, 22) * .5f); r.flipX = H(ix, y, 23) < .5f; r.color = new Color(.84f, .82f, .9f); clutter.Add((r, r.color)); } x += 3.5f + H(ix, y, 24) * 8; }
         }
 
         // ================================================================= special ground
@@ -173,7 +173,26 @@ namespace Unstrung
         {   // each layer drifts by its own fraction of the camera's travel, measured from the room's floor
             float baseY = -room.h + rig.HalfH; foreach (var l in layers) { float x = cam.x * l.fx, y = l.fx > .98f ? cam.y + l.y : baseY + (cam.y - baseY) * l.fy + l.y; l.t.position = new Vector3(l.t == moon ? cam.x + 4.3f - (cam.x - room.w / 2f) * .02f : x, y, 0); }
             if (skyPic) { var z = skyPic.sprite.bounds.size; float need = Mathf.Max(rig.HalfH * 2.06f * rig.cam.aspect / z.x, rig.HalfH * 2.06f / z.y); skyPic.transform.localScale = Vector3.one * Mathf.Max(1.5f, need); }   // when the camera draws far back the sky grows to fill it
+            Stage(dt); if (stagePic && stagePic.enabled)
+            {   // always a little larger than the view, and slides a little less than the room does
+                var z = stagePic.sprite.bounds.size; float s = Mathf.Max(rig.HalfW * 2 / z.x, rig.HalfH * 2 / z.y) * 1.1f, mx = z.x * s / 2 - rig.HalfW - .05f, my = z.y * s / 2 - rig.HalfH - .05f;
+                stagePic.transform.localScale = Vector3.one * s; stagePic.transform.position = new Vector3(cam.x - Mathf.Clamp((cam.x - room.w / 2f) * .08f, -mx, mx), cam.y - Mathf.Clamp((cam.y - baseY) * .08f, -my, my), 0);
+            }
             foreach (var f in flows) { for (int i = 0; i < f.uv.Count; i++) f.uv[i] += f.v * dt; f.m.SetUVs(0, f.uv); }
+        }
+
+        // ================================================================= the backdrop of a hard fight
+        /// A boss with a picture called stage/<its id> gets it for as long as it keeps asking, every frame: the picture covers the distance, and the keepsakes and the grass in front go away. When nobody asks any more it all comes back.
+        /// A room that is dressed again in the middle of a fight takes over from where the last one was.
+        public static void Ask(string id, bool quick) { if (!Art.Has("stage/" + id)) return; asked = id; askT = .25f; askQuick = quick; }
+        static string asked, keptId; static float askT, keptK; static bool askQuick; static Room kept;
+        readonly List<(SpriteRenderer r, Color c)> clutter = new List<(SpriteRenderer, Color)>(); SpriteRenderer stagePic; string stageId; float stageK, shownK = -1;
+        void Stage(float dt)
+        {
+            if (dt > 0 && askT > 0 && (askT -= dt) <= 0) asked = null; bool on = asked != null; if (on && stageId != asked && stageK <= 0) stageId = asked; bool mine = on && stageId == asked;
+            stageK = Mathf.MoveTowards(stageK, mine ? 1 : 0, dt / (mine && !askQuick ? 1.8f : .9f)); (kept, keptId, keptK) = (room, stageId, stageK); if (stageK == shownK || stageK <= 0 && !stagePic) return; shownK = stageK; float k = Mathf.SmoothStep(0, 1, stageK);
+            if (!stagePic) stagePic = Art.Put(root, "stage/" + stageId, Art.Near + 5, default, 1, 0, false); else if (stagePic.name != "stage/" + stageId) { stagePic.name = "stage/" + stageId; stagePic.sprite = Art.Get(stagePic.name); }
+            stagePic.enabled = k > 0; stagePic.color = Color.white.A(k); foreach (var (r, c) in clutter) if (r) { r.color = c.A(c.a * (1 - k)); r.enabled = k < 1; } foreach (var l in layers) foreach (var r in l.t.GetComponentsInChildren<SpriteRenderer>()) r.enabled = k < 1;
         }
         public void Remove() { foreach (var mf in root.GetComponentsInChildren<MeshFilter>()) Kit.Kill(mf.sharedMesh); Kit.Kill(root.gameObject); }
     }

@@ -691,6 +691,7 @@ boss/hollowthread.fissure 200 0.5 0.7692307692307692
 boss/hollowthread.fore 150 0.15789473684210525 0.5
 boss/hollowthread.frond0 110 0.5 1
 boss/hollowthread.frond1 110 0.5 1
+boss/hollowthread.gaze 200 0.5 0.5
 boss/hollowthread.grip 150 0.10344827586206896 0.5
 boss/hollowthread.halo 200 0.5 0.5
 boss/hollowthread.hand 150 0.10344827586206896 0.5
@@ -708,6 +709,7 @@ boss/hollowthread.maskr 200 0.2222 0.0323
 boss/hollowthread.maw 200 0.5 0.7374
 boss/hollowthread.pale 200 0.5 0.5
 boss/hollowthread.pit 100 0.5 0.7857142857142857
+boss/hollowthread.ribbon 200 0.5 0.5
 boss/hollowthread.rift 200 0.5 0.5
 boss/hollowthread.ring 200 0.5 0.5
 boss/hollowthread.rope 200 0.5 0.5
@@ -771,7 +773,7 @@ boss/lintking.carpet 150 0.5 0.5
 boss/lintking.claw 150 0.8972602739726028 0.5660377358490566
 boss/lintking.cloud 150 0.5 0.7142857142857143
 boss/lintking.collar 150 0.3709677419354839 0.21212121212121215
-boss/lintking.crown 150 0.5 0.2142857142857143
+boss/lintking.crown 150 0.5 0.13043478260869568
 boss/lintking.ct_body 300 0.5 0.42
 boss/lintking.ct_face 300 0.5 0.5
 boss/lintking.ct_leg 300 0.5 0.9
@@ -785,10 +787,10 @@ boss/lintking.farm2 150 0.8787878787878788 0.5
 boss/lintking.flap 150 0.4411764705882353 0.8928571428571429
 boss/lintking.foot 150 0.6818181818181818 0.4347826086956522
 boss/lintking.frame 150 0.5342465753424658 0.18000000000000005
-boss/lintking.hair 150 0.5 0.9763779527559056
+boss/lintking.hair 150 0.5 0.9765625
 boss/lintking.hand 150 0.45 0.5
 boss/lintking.hand2 150 0.5909090909090909 0.5
-boss/lintking.head 150 0.6851851851851852 0.4807692307692307
+boss/lintking.head 150 0.6440677966101694 0.6111111111111112
 boss/lintking.heap 150 0.5 0.05789473684210522
 boss/lintking.heart 150 0.5 0.5
 boss/lintking.heart.glow 150 0.5 0.5
@@ -798,7 +800,7 @@ boss/lintking.mantle2 150 0.1984732824427481 0.6633663366336633
 boss/lintking.mask 129 0.5384615384615384 0.23333333333333328
 boss/lintking.needle 150 0.8173076923076923 0.5
 boss/lintking.pad 150 0.5 0.71875
-boss/lintking.palm 150 0.5822784810126582 0.5121951219512195
+boss/lintking.palm 150 0.5476190476190477 0.6521739130434783
 boss/lintking.pillar 150 0.5 0.015555555555555545
 boss/lintking.pillar2 150 0.5 0.015555555555555545
 boss/lintking.rib 150 0.8921161825726142 0.6
@@ -811,7 +813,7 @@ boss/lintking.shin 150 0.8620689655172413 0.6666666666666667
 boss/lintking.shin2 150 0.8448275862068966 0.5
 boss/lintking.shoe 177 0.7739130434782608 0.7741935483870968
 boss/lintking.shoe2 177 0.7739130434782608 0.7741935483870968
-boss/lintking.skirt 150 0.5 0.8461538461538461
+boss/lintking.skirt 150 0.5 0.8636363636363636
 boss/lintking.slit 150 0.5 0.5
 boss/lintking.swirl 150 0.5 0.5
 boss/lintking.thigh 150 0.8333333333333334 0.6521739130434783
@@ -820,9 +822,9 @@ boss/lintking.torso 150 0.5 0.2978723404255319
 boss/lintking.train 150 0.11194029850746269 0.8956521739130435
 boss/lintking.uarm 150 0.8604651162790697 0.7241379310344828
 boss/lintking.uarm2 150 0.8064516129032258 0.5
-boss/lintking.veil0 150 0.5 0.9277777777777778
-boss/lintking.veil1 150 0.5 0.9422222222222222
-boss/lintking.veil2 150 0.5 0.9121621621621622
+boss/lintking.veil0 150 0.5 0.9565217391304348
+boss/lintking.veil1 150 0.5 0.9487179487179487
+boss/lintking.veil2 150 0.5 0.9393939393939394
 boss/lintking.wild 150 0.5 0.16666666666666663
 boss/lintking.wing 150 0.9111111111111111 0.7333333333333334
 boss/mossmother.ball 170 0.5 0.5
@@ -1525,6 +1527,7 @@ boss/weaver.ray1 144 0.5 0.06779661016949157
 boss/weaver.ray2 144 0.5 0.05633802816901412
 boss/weaver.ray3 144 0.5 0.06374501992031878
 boss/weaver.reed 144 0.5 0.22171945701357465
+boss/weaver.rosette 144 0.5 0.5
 boss/weaver.sac 144 0.5 0.10204081632653061
 boss/weaver.seam 144 0.5 0.5428571428571429
 boss/weaver.sew 144 0.5 0.3846153846153846
@@ -1533,6 +1536,7 @@ boss/weaver.skirt 144 0.5 0.9090909090909091
 boss/weaver.tail1 144 0.5 0.9342105263157895
 boss/weaver.tail2 144 0.5 0.92
 boss/weaver.tail3 144 0.5 0.9431818181818182
+boss/weaver.tapestry 64 0.5 0.5
 boss/weaver.tear 144 0.5 -0.008264462809917328
 boss/weaver.tear.glow 144 0.5 0.17391304347826086
 boss/weaver.up 144 0.10571428571428572 0.5
@@ -2858,6 +2862,13 @@ knot/vengeful 200 0.5 0.5
 knot/voidknot 200 0.5 0.5
 knot/wanderer 200 0.5 0.5
 knot/wayfinder 200 0.5 0.5
+knotfx/bead 200 0.5 0.5
+knotfx/button 200 0.5 0.5
+knotfx/egg 200 0.5 0.5
+knotfx/hoop 200 0.5 0.5
+knotfx/lint 200 0.5 0.5
+knotfx/offcut 200 0.5 0.5
+knotfx/patch 200 0.5 0.5
 lintmite/body 300 0.5 0.42
 lintmite/face 300 0.5 0.5
 lintmite/leg 300 0.5 0.92
