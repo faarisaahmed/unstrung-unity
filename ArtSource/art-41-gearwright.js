@@ -135,5 +135,36 @@
   sprite(B + '.band', 64, 64, 100, .5, .5, c => { const g = c.createLinearGradient(0, 0, 0, 64); for (const [t, a] of [[0, 0], [.18, .1], [.36, .42], [.5, .8], [.64, .42], [.82, .1], [1, 0]]) g.addColorStop(t, `rgba(255,255,255,${a})`); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }, 0);
   sprite(B + '.wire', 256, 32, 300, .5, .5, c => yarn(c, spline([[-20, 16], [276, 16]]), 15, '#d9a440', { seed: 3, hi: .8 }), 3);
 
+  // ---------------------------------------------------------------- the wall he is, before he is anybody: eight iron shutters, 3 px = 1 game px, foot at 0,0
+  const wall = (n, seed, d) => sprite(`${B}.${n}`, 624, 1740, 96, .5, 24 / 1740, c => { c.translate(312, 1716); d(c, seed); }, 6);
+  const PLATE = ['#0a0d1a', '#161c2f', '#27314a', '#3f4c69', '#6f7f9c'], RUSTP = ['#1d0f14', '#3d1f20', '#6b3a28', '#a8663a', '#dfa766'];
+  const shutter = (c, seed, hole) => {
+    const r = Rng(seed), W = 296, rows = [[-1690, -1330], [-1318, -900], [-888, -430], [-418, -8]];
+    G(c, poly([[-W, -1700], [W, -1700], [W, 0], [-W, 0]], seed, 1.5, 60), PLATE, { size: 46, w: 0, seed, sh: .3, tone: (x, y) => .34 - x / 2600 + Math.sin(y / 90 + seed) * .05 });
+    rows.forEach(([a, b], i) => { const cols = (i + seed) % 5 === 3 ? RUSTP : PLATE, e = poly([[-W + 8, a], [W - 8, a], [W - 8, b], [-W + 8, b]], seed + i, 2.2, 50); G(c, e, cols, { size: 40, w: 13, seed: seed + i * 3, sh: .35, tone: (x, y) => .66 - (x + W) / (2 * W) * .26 - (y - a) / (b - a) * .28 }); ink(c, [[-W + 24, a + 16], [0, a + 14], [W - 60, a + 18]], 6, { col: '#93a6c8', a: .5, t0: .2, t1: .5 }); for (const x of [-W + 38, -W / 3, W / 3, W - 38]) for (const y of [a + 40, b - 36]) screw(c, x, y, 11, i % 2 ? STEEL : GOLD, r() * 3); });
+    for (let i = 0; i < 9; i++) { const x = r.r(-W + 40, W - 40), y = r.p(rows)[1] - 6, l = r.r(40, 150); ink(c, spline([[x, y - 20], [x + r.r(-5, 5), y + l * .4], [x + r.r(-8, 8), y + l]]), r.r(6, 14), { col: '#7a4128', a: .4, t0: .2, t1: .7 }); }
+    if (hole) { const e = ell(0, -750, 118, 118, 0, 40), z = [...e, e[0], e[1]]; c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.beginPath(); c.arc(0, -750, 112, 0, TAU); c.fill(); c.restore(); ink(c, z, 60, { closed: true, wob: .03 }); ink(c, z, 40, { col: '#8a5a24', closed: true, wob: .03 }); ink(c, z, 22, { col: '#d9a040', closed: true, wob: .04 }); ink(c, arc(0, -750, 124, 3.3, 4.8), 8, { col: '#fff0b8', t0: .4, t1: .4 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .2; screw(c, Math.cos(a) * 118, -750 + Math.sin(a) * 118, 10, STEEL, a); }
+      scroll(c, -120, -1130, 3.4, 1, .1, 11); scroll(c, 120, -1130, 3.4, -1, .1, 11); }
+    else { // two drawers, and the decal of a maker nobody remembers
+      for (const y of [-800, -600]) { G(c, poly([[-206, y - 78], [206, y - 78], [206, y + 78], [-206, y + 78]], seed + y, 2, 40), K.DARKWOOD, { w: 13, size: 26, seed: seed - y, ang: 0, sh: .4 }); ink(c, [[-190, y - 60], [0, y - 63], [188, y - 60]], 6, { col: '#d9ad7c', a: .6, t0: .3, t1: .4 }); G(c, blob(0, y, 30, 28, 14, .02), GOLD, { round: 1, w: 9 }); ink(c, [[-206, y + 78], [0, y + 80], [206, y + 78]], 12, { a: .8, t0: 0, t1: 0 }); }
+      scroll(c, -40, -1130, 5, 1, 0, 13); G(c, blob(150, -1130, 46, 46, 16, .01), GOLD, { round: 1, w: 9 }); screw(c, 150, -1130, 20, STEEL, 1); }
+    // the hand-holds by which he pulls it open
+    for (const d of [-1, 1]) { ink(c, [[d * 262, -640], [d * 262, -500]], 30, { t0: .02, t1: .02 }); ink(c, [[d * 262, -630], [d * 262, -510]], 15, { col: '#c98f3a', t0: .02, t1: .02 }); }
+    ink(c, [[-W, -1700], [-W + 2, -900], [-W, 0]], 14, { t0: 0, t1: 0 }); ink(c, [[W, -1700], [W - 2, -900], [W, 0]], 14, { t0: 0, t1: 0 });
+  };
+  wall('wallA', 3, (c, s) => shutter(c, s, true)); wall('wallB', 6, (c, s) => shutter(c, s, false));
+  // what is behind them: belts and cogs in the dark, a low fire
+  wall('inside', 9, c => {
+    c.fillStyle = '#0c0812'; c.fillRect(-312, -1716, 624, 1716); const g = c.createLinearGradient(0, -1200, 0, 0); g.addColorStop(0, 'rgba(120,40,20,0)'); g.addColorStop(1, 'rgba(190,74,28,.5)'); c.fillStyle = g; c.fillRect(-312, -1200, 624, 1200);
+    for (const [x, y, R, n] of [[-150, -1290, 170, 12], [170, -1080, 150, 11], [-190, -560, 190, 13], [190, -330, 160, 11], [40, -1540, 130, 10]]) cog(c, x, y, R, n, ['#0b0710', '#1a1018', '#2f1a1c', '#54301f', '#80502c'], '#0a0610');
+    for (const [x, x2] of [[-40, 20], [90, 60]]) { ink(c, [[x, -1716], [x2, -900], [x, 0]], 30, { t0: 0, t1: 0 }); ink(c, [[x, -1716], [x2, -900], [x, 0]], 14, { col: '#4a2a22', t0: 0, t1: 0 }); }
+    for (const x of [-312, 312]) { ink(c, [[x, -1716], [x, 0]], 34, { t0: 0, t1: 0 }); } });
+  // one of them after it has come down: bent, on its own bracket, and good to stand on. Top at 0,0
+  loose('ledge', [-380, -34, 380, 400], [0, 0], c => {
+    for (const d of [-1, 1]) { tb(c, [[d * 300, 30], [d * 250, 170], [d * 285, 384]], [15, 14, 17], IRON, { w: 10, seed: 4 + d, lift: .1 }); tb(c, [[d * 60, 40], [d * 160, 130], [d * 255, 190]], [10, 10, 10], IRON, { w: 9, seed: 6 + d }); screw(c, d * 256, 184, 15, GOLD, d); }
+    G(c, poly([[-366, -8], [-180, -2], [0, -6], [180, 0], [366, -8], [360, 48], [190, 60], [0, 52], [-190, 62], [-362, 46]], 5, 2, 40), PLATE, { w: 13, size: 24, seed: 4, ang: 0, base: .85, sh: .35 }); ink(c, [[-350, 4], [0, 6], [350, 4]], 9, { col: '#b9c9e8', a: .75, t0: .1, t1: .1 }); for (let i = 0; i < 8; i++) screw(c, -320 + i * 91, 30, 11, i % 2 ? GOLD : STEEL, i); });
+  // the seam he sews through the floor, still red from the needle
+  loose('stitch', [-190, -64, 190, 24], [0, 0], c => { for (const d of [-1, 1]) { glow(c, d * 88, -14, 100, '#ff7a2a', .55); const q = spline([[d * 88 - 92, 6], [d * 88 - 60, -26], [d * 88, -38], [d * 88 + 60, -24], [d * 88 + 90, 8]]); ink(c, q, 32, { t0: .05, t1: .05 }); ink(c, q, 19, { col: '#ff8a34', t0: .05, t1: .05 }); ink(c, q.map(([x, y]) => [x, y - 4]), 8, { col: '#fff0b8', t0: .15, t1: .15 }); } }, 2);
+
   sprite('face/gearwright', 300, 300, 200, .5, .5, c => { const o = blob(150, 150, 140, 140, 30, .004, 2); clipTo(c, o, () => { c.fillStyle = '#1c1526'; c.fillRect(0, 0, 300, 300); glow(c, 150, 170, 190, '#d9702a', .8); c.save(); c.translate(178, 158); c.scale(.62, .62); for (const n of ['pins', 'cushion', 'lever', 'maw', 'jaw', 'face', 'lens', 'brow', 'loupe']) D[n](c); c.restore(); }); outline(c, o, 7); }, 5);
 }

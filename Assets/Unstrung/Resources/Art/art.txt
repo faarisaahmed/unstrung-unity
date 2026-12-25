@@ -322,6 +322,8 @@ boss/cindertwins.match 160 0.5 0.5
 boss/cindertwins.maw.flame 160 0.5 0.03225806451612903
 boss/cindertwins.mouth 160 0.5 0.02631578947368421
 boss/cindertwins.pillar.flame 160 0.5 0.016129032258064516
+boss/cindertwins.slag1.flame 160 0.5 0.8736842105263158
+boss/cindertwins.slag2.flame 160 0.5 0.8736842105263158
 boss/cindertwins.wake 160 0.5 0.5
 boss/cindertwins.wheel 160 0.5 0.5
 boss/firstbead.arm_d 160 0.5 0.9470588235294117
@@ -1023,6 +1025,7 @@ boss/quill.stroke 128 0 0.5
 boss/quill.tears 150 0.6923 0.3246
 boss/reflection.aura.glow 256 0.5 0.5
 boss/reflection.ball 256 0.5 0.4842
+boss/reflection.bar 130 0.02702702702702703 0.7560975609756098
 boss/reflection.crack1.glow 256 0.5 0.5
 boss/reflection.crack2.glow 256 0.5 0.5
 boss/reflection.eye.glow 256 0.5 0.5

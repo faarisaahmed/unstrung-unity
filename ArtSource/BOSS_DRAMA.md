@@ -62,3 +62,9 @@ Their movement is good (numbers over the target), so keep the moves. They still 
 - **The First Bead** (hidden, hardest): Bead's own kind, and first of all. Small. Quiet. No roar at all. Respect.
 - **The Reflection**: a mirror that is a beat late.
 - **Twin Glassmoths**, **Gnash**: beauty that turns; a brood that turns out to be a mother.
+
+## Fourth wave
+- **Wickwidow** (wickwidow, catacombs): she was in the dark all along: one small flame, then eight, then her. She spins with wax and light; she crawls ceiling and walls (`Crawl`), and what she blows out stays dark. Last act: only her own flames are left, and Bead must read her by them.
+- **The Tin Choir** (choir, bastion): not a crowd standing in a row. A curtain, a conductor's tap, one voice, then all. They form shapes in the air, stack into a tower, wheel, fall apart, sing beams in chords from every side; losing one changes the song. Last act: the last voice sings alone and takes the whole stage.
+- **The Hush** (hush, hushwood): moves well already; needs an entrance made of silence (all sound and colour goes out first), a lasting change of place, and a last act.
+- **Gullet** (gullet, cistern): measure it; if it is planted, make it travel (pipes, drains, floor and ceiling); in any case an entrance and a change of place.
