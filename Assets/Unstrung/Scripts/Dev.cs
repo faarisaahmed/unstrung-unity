@@ -7,10 +7,15 @@ using UnityEngine.InputSystem;
 namespace Unstrung
 {
     /// Dev mode: go anywhere, fight anyone, have everything. It keeps a thread of its own, so the three real ones are never touched.
-    /// Set Allowed to false to take it out of a release.
+    /// Builds made for the public (Setup.Release) are compiled without it.
     public static class Dev
     {
-        public const bool Allowed = true; const int Slot = 9; const string Room = "__dev";
+#if UNSTRUNG_RELEASE
+        public const bool Allowed = false;
+#else
+        public const bool Allowed = true;
+#endif
+        const int Slot = 9; const string Room = "__dev";
         public static bool On, GatesOpen, FullEntrance, Fair, EndlessSpin; static string fight, fightRoom, atRoom; static Vector2Int at;
         public static bool Tapped { get { var k = Keyboard.current; return k != null && Application.isFocused && (k[Key.Backquote].wasPressedThisFrame || k[Key.F1].wasPressedThisFrame); } }
         public static string Fighting => fight;

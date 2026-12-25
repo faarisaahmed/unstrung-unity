@@ -6,9 +6,23 @@ A hand-drawn 2D metroidvania about Bead, a small ball of red thread, made in Uni
 
 19 areas, over 300 rooms and 33 bosses. Powers are won from bosses, and the thread is your weapon, your rope and your health.
 
-## Run it
+## Download
 
-Open the folder in Unity 6000.0.50f1 and press Play, or use the menu item **Unstrung > Build Mac app** to build `Build/UNSTRUNG.app`.
+### [Mac: UNSTRUNG-Mac.dmg](https://github.com/faarisaahmed/unstrung-unity/releases/latest/download/UNSTRUNG-Mac.dmg)
+
+Open it and drag UNSTRUNG onto Applications. Works on Apple chips and Intel.
+
+The first time, your Mac will say it can't check the game for malware, because I don't pay for an Apple developer account. Press **Done**, open **System Settings > Privacy & Security**, scroll down and press **Open Anyway**. You only do this once.
+
+### [Windows: UNSTRUNG-Windows-Setup.exe](https://github.com/faarisaahmed/unstrung-unity/releases/latest/download/UNSTRUNG-Windows-Setup.exe)
+
+Open it and click through. Needs 64-bit Windows 10 or 11.
+
+If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**. It appears because the installer isn't signed.
+
+To update, download again and install over the old one. Your saves are kept.
+
+## Controls
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
@@ -23,6 +37,10 @@ Open the folder in Unity 6000.0.50f1 and press Play, or use the menu item **Unst
 | Bag | E | Left trigger |
 
 Dash, Backstitch and the other abilities have to be earned first.
+
+## Build it yourself
+
+Open the folder in Unity 6000.0.50f1 and press Play, or use the menu item **Unstrung > Build Mac app** to build `Build/UNSTRUNG.app`. `tools/release/release.sh` makes the two downloads.
 
 ## Where things are
 

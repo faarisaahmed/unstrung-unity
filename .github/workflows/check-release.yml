@@ -1,0 +1,56 @@
+# Installs the two downloads of a release on clean machines, starts the game, and keeps a picture of the title screen.
+name: Check release
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: Release to check (a draft works too), required: true }
+permissions:
+  contents: write # needed to see drafts
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ inputs.tag }}
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - run: gh release download $env:TAG -p '*.exe'
+      - name: Install
+        run: |
+          $t = Get-Date; Start-Process .\UNSTRUNG-Windows-Setup.exe /S -Wait; "installed in $(((Get-Date) - $t).TotalSeconds) s"
+          $d = "$env:LOCALAPPDATA\Programs\UNSTRUNG"; Get-ChildItem $d
+          foreach ($l in "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\UNSTRUNG.lnk", "$([Environment]::GetFolderPath('Desktop'))\UNSTRUNG.lnk", "$d\UNSTRUNG.exe") { if (!(Test-Path $l)) { throw "missing $l" } }
+      - name: Play
+        run: |
+          $d = "$env:LOCALAPPDATA\Programs\UNSTRUNG"; $p = Start-Process "$d\UNSTRUNG.exe" "-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile $PWD\game.log -shot $PWD\title.png" -PassThru
+          if (!$p.WaitForExit(300000)) { $p.Kill(); Get-Content game.log -Tail 60; throw 'did not finish' }
+          Get-Content game.log | Select-Object -First 200; if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }
+          if (!(Test-Path title.png)) { throw 'no picture' }; if (Select-String -Path game.log -Pattern 'Exception|no art:|Crash!!!') { throw 'errors in the log' }
+      - name: Update keeps saves, uninstall keeps saves
+        run: |
+          $d = "$env:LOCALAPPDATA\Programs\UNSTRUNG"; $k = 'HKCU:\Software\Unstrung\UNSTRUNG'; if (!(Test-Path $k)) { New-Item $k -Force | Out-Null }; Set-ItemProperty $k test_save kept
+          Start-Process .\UNSTRUNG-Windows-Setup.exe /S -Wait; if ((Get-ItemProperty $k).test_save -ne 'kept') { throw 'updating lost the save' }
+          Start-Process "$d\Uninstall.exe" "/S _?=$d" -Wait; if (Test-Path "$d\UNSTRUNG.exe") { throw 'still installed' }; if ((Get-ItemProperty $k).test_save -ne 'kept') { throw 'uninstalling lost the save' }; 'saves kept'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: windows, path: "title.png\ngame.log" }
+  mac:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - run: gh release download "$TAG" -p '*.dmg'
+      - name: Install
+        run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/d UNSTRUNG-Mac.dmg | tail -1; ls -la /tmp/d; cp -R /tmp/d/UNSTRUNG.app /Applications/; hdiutil detach /tmp/d
+          codesign --verify --deep --strict /Applications/UNSTRUNG.app; lipo -archs /Applications/UNSTRUNG.app/Contents/MacOS/UNSTRUNG; uname -m
+      - name: Play
+        run: |
+          /Applications/UNSTRUNG.app/Contents/MacOS/UNSTRUNG -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile $PWD/game.log -shot $PWD/title.png & P=$!
+          for i in $(seq 300); do kill -0 $P 2>/dev/null || break; sleep 1; done; if kill -0 $P 2>/dev/null; then kill -9 $P; tail -60 game.log; echo 'did not finish'; exit 1; fi
+          head -200 game.log; test -s title.png; ! grep -E 'Exception|no art:' game.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.os }}", path: "title.png\ngame.log" }
