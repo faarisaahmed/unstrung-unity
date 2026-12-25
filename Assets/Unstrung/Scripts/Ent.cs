@@ -29,6 +29,8 @@ namespace Unstrung
         // ---- being hit
         public virtual bool Hittable => false; public virtual bool Harmful => false; public virtual int Damage => 1;
         public virtual IEnumerable<Box> HurtBoxes() { yield return b; }
+        /// What a blow is really measured against.
+        public virtual IEnumerable<Box> Target() => HurtBoxes();
         public virtual IEnumerable<Box> HitBoxes() { yield return b; }
         /// Bead's thread lands on this. dir is 0 for an upward or downward swing. Return false when the blow glances off.
         public virtual bool OnBonk(float dmg, int dir) => false;

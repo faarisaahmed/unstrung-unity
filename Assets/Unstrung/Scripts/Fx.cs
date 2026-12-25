@@ -102,6 +102,24 @@ namespace Unstrung
         {
             var r = Art.Put(root, "fx/hit", Art.FxO + 1, U.W(x, y), .1f, U.Rand(0, 360), false); drawn.Add(new Drawn { r = r, life = Mathf.Max(life, .1f), star = size / U.T / 2.8f });
         }
+        /// The end of something great: every thread it was made of lets go at once, flies out in long curls and sinks away.
+        public void Unravel(float x, float y, Color c)
+        {
+            Ring(x, y, 20, 520, 1.1f, Palette.Bone); Ring(x, y, 10, 300, .8f, c); var halo = Get(0, c, 1.5f, true, 8); halo.t.position = U.W(x, y, -.74f); halo.tick = (q, f) => { q.t.localScale = Vector3.one * Mathf.Lerp(4, 24, 1 - Mathf.Pow(1 - f, 3)); q.m.SetColor("_Color", c.A(.5f * (1 - f) * (1 - f))); };
+            for (int i = 0; i < 30; i++)
+            {
+                var col = i % 3 == 0 ? Color.white : i % 3 == 1 ? Color.Lerp(c, Palette.Bone, .5f) : Color.Lerp(Palette.Red, Color.white, .1f); var l = Art.Thread(root, .1f, Art.FxO + 1); if (!strand) strand = new Material(Art.Unlit) { mainTexture = Art.Tex("thread/white") }; l.sharedMaterial = strand; l.widthMultiplier = U.Rand(.09f, .2f); l.widthCurve = new AnimationCurve(new Keyframe(0, 0), new Keyframe(.5f, .8f), new Keyframe(.85f, 1), new Keyframe(1, .15f)); l.positionCount = 30; float a = (i + U.Rand(-.4f, .4f)) / 30 * TAU;
+                curls.Add(new Curl { l = l, c = col, at = U.W(x, y), a = a, bend = U.Rand(-2.6f, 2.6f), far = U.Rand(5, 15), len = U.Rand(.4f, .75f), life = U.Rand(1.2f, 2.4f), wave = U.Rand(0, 6) });
+            }
+            Spark(x, y, 40, c, 620, 0, TAU, .14f, .9f); Fluff(x, y, 18, Palette.Cotton, 300, 0, TAU, .3f, 1.3f);
+        }
+        static Material strand; class Curl { public LineRenderer l; public Color c; public Vector3 at; public float a, bend, far, len, life, t, wave; } readonly List<Curl> curls = new List<Curl>();
+        static void Tick(Curl k, float dt)
+        {
+            k.t += dt; float f = k.t / k.life, head = 1 - Mathf.Pow(1 - Mathf.Clamp01(f), 7), tail = Mathf.Max(0, head - k.len * (1 - f * .6f)); if (!k.l) return;
+            for (int i = 0; i < 30; i++) { float u = Mathf.Lerp(tail, head, i / 29f), a = k.a + k.bend * u * u + Mathf.Sin(u * 9 + k.wave + k.t * 2) * .13f, r = u * k.far; k.l.SetPosition(i, k.at + new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r - f * f * 2.6f * (.4f + u), 0)); }
+            k.l.startColor = k.c.A(0); k.l.endColor = k.c.A(Mathf.Clamp01((1 - f) * 2.2f));
+        }
         class Drawn { public SpriteRenderer r; public float t, life, star; } readonly List<Drawn> drawn = new List<Drawn>();
         /// Four drawings of a slash, held on twos like a drawn animation. Angle in sim space; size in pixels.
         public void Slash(float x, float y, float ang, float size, Color c, float life = .16f, bool flip = false)
@@ -158,10 +176,11 @@ namespace Unstrung
         {
             for (int i = scraps.Count - 1; i >= 0; i--) { var k = scraps[i]; k.life -= dt; k.v.y -= 30 * dt; Fall(k, Mathf.Min(dt, .034f)); k.t.Rotate(0, 0, k.spin * dt); k.r.color = k.r.color.A(Mathf.Clamp01(k.life * 3)); if (k.life <= 0) { Kit.Kill(k.t.gameObject); scraps.RemoveAt(i); } }
             for (int i = words.Count - 1; i >= 0; i--) { var k = words[i]; k.t += dt; k.m.transform.position += Vector3.up * dt * .7f; k.m.color = k.m.color.A(Mathf.Clamp01((1.3f - k.t) * 2.5f)); if (k.t > 1.3f) { Kit.Kill(k.m.gameObject); words.RemoveAt(i); } }
+            for (int i = curls.Count - 1; i >= 0; i--) { Tick(curls[i], dt); if (curls[i].t >= curls[i].life) { if (curls[i].l) Kit.Kill(curls[i].l.gameObject); curls.RemoveAt(i); } }
             for (int i = drawn.Count - 1; i >= 0; i--) { Tick(drawn[i], dt); if (drawn[i].t >= drawn[i].life) { Kit.Kill(drawn[i].r.gameObject); drawn.RemoveAt(i); } }
             for (int i = live.Count - 1; i >= 0; i--) { var k = live[i]; k.life -= dt; if (k.life > 0) k.tick(k, 1 - k.life / k.max); if (k.life <= 0) { k.t.gameObject.SetActive(false); live.RemoveAt(i); pool.Push(k); } }
         }
-        public void Clear() { foreach (var k in scraps) Kit.Kill(k.t.gameObject); scraps.Clear(); foreach (var k in words) Kit.Kill(k.m.gameObject); words.Clear(); foreach (var d in drawn) Kit.Kill(d.r.gameObject); drawn.Clear(); foreach (var k in live) { k.t.gameObject.SetActive(false); pool.Push(k); } live.Clear(); foreach (var p in new[] { fluff, bits, spark, dust, motes, air }) p.Clear(); }
+        public void Clear() { foreach (var k in scraps) Kit.Kill(k.t.gameObject); scraps.Clear(); foreach (var k in words) Kit.Kill(k.m.gameObject); words.Clear(); foreach (var d in drawn) Kit.Kill(d.r.gameObject); drawn.Clear(); foreach (var k in curls) if (k.l) Kit.Kill(k.l.gameObject); curls.Clear(); foreach (var k in live) { k.t.gameObject.SetActive(false); pool.Push(k); } live.Clear(); foreach (var p in new[] { fluff, bits, spark, dust, motes, air }) p.Clear(); }
         public int Live => live.Count; public void Simulate(float dt) { foreach (var p in new[] { fluff, bits, spark, dust, motes, air }) p.Simulate(dt, true, false, false); }
         public void Resume() { foreach (var p in new[] { fluff, bits, spark, dust, motes, air }) p.Play(); }
     }

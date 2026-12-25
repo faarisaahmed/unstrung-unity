@@ -16,7 +16,7 @@ namespace Unstrung
         {
             used = 0; if (On)
             {
-                foreach (var e in g.ents) { if (e.dead) continue; if (e.Hittable || e is Boss) foreach (var b in e.HurtBoxes()) Put(g, b, Color.green, 1); if (e.Harmful || e is Boss) foreach (var b in e.HitBoxes()) Put(g, b, Color.red); }
+                foreach (var e in g.ents) { if (e.dead) continue; if (e.Hittable || e is Boss) foreach (var b in e.Target()) Put(g, b, Color.green, 1); if (e.Harmful || e is Boss) foreach (var b in e.HitBoxes()) Put(g, b, Color.red); }
                 Put(g, g.bead.Hurtbox, Color.white); var a = g.bead.AttackBox(); if (a != null) Put(g, a.Value, Color.yellow);
             }
             for (int i = used; i < pool.Count; i++) if (pool[i]) pool[i].enabled = false;

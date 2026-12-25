@@ -20,28 +20,6 @@
     for (let i = 0; i < M + N * 2; i += N) { if (i < M) { seg(i, 1, ...full(edge), INK, 1); seg(i, 2, ...full(0), col, 1); } for (const k of ply) if (k >= i - N && k < i && k < M - 1) mark(k); }
   };
   K20.rope = rope;
-  sprite('ui/logo', 1500, 520, 200, .5, .5, c => {
-    const T = 100, B = 318, M = 206, W = 40, t = 14; let x = 76; const at = (dx, y, w) => [x + dx, y, w], seq = [];
-    const add = (o, ...p) => seq.push([p, o]), link = (...p) => seq.unshift([p, { edge: 5 }]);   // links lie under the letters
-    const U = first => add({ cap0: first ? 0 : 1 }, ...(first ? [at(-40, T + 52, 8), at(-46, T + 14, 13), at(-24, T - 14, 26)] : []), at(0, T + (first ? 8 : 0), W), at(0, T + 70, W), at(1, B - 66, W), at(16, B - 18, W), at(53, B, W), at(90, B - 18, W), at(105, B - 66, W), at(106, T + 70, W), at(106, T, W));
-    const N = () => { add({}, at(0, B, W), at(0, M, W), at(0, T, W)); add({}, at(0, T, W), at(26, T + 46, W), at(59, M + 3, W), at(92, B - 46, W), at(118, B, W)); add({}, at(118, B, W), at(119, M, W), at(118, T, W)); };
-    const hop = (a, b, up = 44) => link(at(a, T + 10, 22), at(a + 6, T - up * .55, t), at((a + b) / 2, T - up, t), at(b - 6, T - up * .55, t), at(b, T + 10, 22));
-    U(true); hop(106, 178); x += 178;
-    N(); link(at(118, T + 10, 22), at(128, T - 34, t), at(186, T - 54, t), at(262, T - 44, t), at(290, T - 8, t), at(286, T + 36, 22)); x += 186;
-    add({}, at(98, T + 42, W), at(80, T + 9, W), at(48, T, W), at(12, T + 20, W), at(5, T + 62, W), at(36, M - 8, W), at(74, M + 16, W), at(100, B - 58, W), at(88, B - 15, W), at(48, B, W), at(14, B - 11, W), at(-1, B - 44, W));
-    link(at(0, B - 34, 22), at(-10, B + 26, t), at(44, B + 52, t), at(130, B + 50, t), at(212, B + 36, t), at(222, B - 8, 22)); x += 158;
-    add({}, at(64, B, W), at(64, M, W), at(64, T + 4, W)); add({}, at(0, T + 5, W), at(32, T + 1, W), at(64, T + 3, W), at(98, T + 1, W), at(128, T - 1, W));
-    hop(126, 186, 40); x += 186;
-    add({}, at(0, B, W), at(1, M, W), at(0, T, W)); add({}, at(0, T, W), at(50, T - 1, W), at(94, T + 18, W), at(103, T + 58, W), at(80, M - 10, W), at(34, M + 2, W), at(4, M + 4, W)); add({}, at(40, M + 6, W), at(66, M + 42, W), at(90, B - 36, W), at(112, B, W));
-    link(at(112, B - 4, 22), at(124, B + 34, t), at(170, B + 52, t), at(222, B + 38, t), at(238, B - 2, 22)); x += 184;
-    U(false); hop(106, 178); x += 178;
-    N(); link(at(118, T + 10, 22), at(128, T - 34, t), at(186, T - 54, t), at(262, T - 46, t), at(292, T - 6, t), at(288, T + 40, 22)); x += 184;
-    // G, whose tail slips its loop, wanders back under the whole word and comes apart
-    add({ cap1: 0 }, at(106, T + 46, W), at(88, T + 12, W), at(54, T, W), at(18, T + 22, W), at(2, M - 24, W), at(2, M + 26, W), at(18, B - 24, W), at(56, B, W), at(92, B - 20, W), at(108, B - 58, W), at(98, M + 14, W - 4), at(66, M + 14, W - 8), at(58, M + 40, W - 12), at(92, M + 48, W - 14), at(126, M + 74, W - 16), at(140, B + 24, 24), at(112, B + 84, 24), at(20, B + 112, 23), at(-130, B + 96, 22), at(-280, B + 84, 21), at(-420, B + 106, 20), at(-474, B + 136, 19), at(-520, B + 118, 18), at(-494, B + 84, 18), at(-452, B + 106, 17), at(-530, B + 140, 16), at(-650, B + 128, 15), at(-750, B + 110, 14), at(-836, B + 104, 13));
-    const tips = [[[-822, 105], [-880, 84], [-940, 74], [-984, 92]], [[-822, 105], [-890, 108], [-950, 118], [-1020, 108]], [[-822, 105], [-880, 128], [-930, 150], [-990, 146], [-1000, 128]]]; tips.forEach((p, k) => seq.push([p.map(([a, b], i) => at(a, B + b, 10 - i * 1.7)), { edge: 3.6, col: k === 1 ? '#ea3a45' : RED }]));
-    c.save(); c.globalAlpha = .42; const sh = new OffscreenCanvas(1500, 520), d = sh.getContext('2d'); for (const [p, o] of seq) rope(d, p, { ...o, shadow: 1 }); c.drawImage(sh, 5, 12); c.restore();
-    seq.forEach(([p, o], i) => rope(c, p, { seed: i, ...o }));
-  }, 5);
   // under the chosen line of a menu: a needle, drawing its thread along behind it
   sprite('ui/pick', 600, 60, 200, .5, .5, c => { cord(c, spline([[14, 34], [90, 28], [180, 35], [290, 29], [400, 33], [456, 30]]), 8.5, RED, { t0: .35, seed: 3, fuzz: .7 }); G(c, [[440, 30], [452, 23], [480, 22], [588, 30], [480, 38], [452, 37]], STEEL, { w: 4.5, sh: 0, tone: (x, y) => .95 - (y - 22) / 18 }); fill(c, ell(460, 30, 7, 2.8), INK); cord(c, spline([[444, 32], [454, 29], [463, 30]]), 6, RED, { fuzz: 0 }); }, 3);
   sprite('ui/cursor', 120, 80, 200, .5, .5, c => { yarn(c, spline([[32, 40], [20, 26], [11, 34], [13, 52], [24, 64], [42, 64]]), 8, RED, { t1: .4 }); G(c, poly([[18, 40], [26, 32], [58, 31], [114, 40], [58, 49], [26, 48]], 2, .3, 14), STEEL, { w: 6, tone: (x, y) => .95 - (y - 32) / 20 }); const e = ell(34, 40, 9, 3.6); fill(c, e, INK); yarn(c, spline([[30, 41], [34, 36], [40, 28], [50, 22]]), 7, RED, { t1: .3 }); }, 3);

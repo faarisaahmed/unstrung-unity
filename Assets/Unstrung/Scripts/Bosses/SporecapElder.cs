@@ -155,7 +155,7 @@ namespace Unstrung
         Raft Nearest(float X, Raft not = null) { Raft b = null; foreach (var r in rafts) if (r != not && r.mode == 0 && !r.steed && r.hy > GY - 230 && (b == null || Abs(r.x - X) < Abs(b.x - X))) b = r; return b; }
 
         // ================================================================= the song
-        /// A ring of it, growing. Harmless while dashing, or in the breath between the words.
+        /// A ring of it, growing. Harmless only in the breath between the words.
         Song Verse(float? gap, float speed)
         {
             Hand(new Vector3(freeTo.x < -10 ? 8 : -26, 3.6f, freeTo.x < -10 ? 10 : -10));
@@ -166,7 +166,7 @@ namespace Unstrung
         {
             for (int i = rings.Count - 1; i >= 0; i--)
             {
-                var s = rings[i]; s.r += s.speed * speedMul * dt; if (s.r > s.max) { Drop(s); rings.RemoveAt(i); continue; } if (s.ghost || mode != "fight") continue; float dx = bead.cx - s.x, dy = bead.cy - s.y; if (Abs(Hypot(dx, dy) - s.r) > 15 || bead.invuln > 0 || bead.dead || bead.m.dashing) continue; if (s.gw > 0 && Abs(Mathf.DeltaAngle(Atan2(dy, dx) * Mathf.Rad2Deg, s.gapA * Mathf.Rad2Deg)) < s.gw * Mathf.Rad2Deg) continue; if (bead.Hurt(1, s.x)) fx.Spark(bead.cx, bead.cy, 10, look.mote, 260);
+                var s = rings[i]; s.r += s.speed * speedMul * dt; if (s.r > s.max) { Drop(s); rings.RemoveAt(i); continue; } if (s.ghost || mode != "fight") continue; float dx = bead.cx - s.x, dy = bead.cy - s.y; if (Abs(Hypot(dx, dy) - s.r) > 15 || bead.invuln > 0 || bead.dead) continue; if (s.gw > 0 && Abs(Mathf.DeltaAngle(Atan2(dy, dx) * Mathf.Rad2Deg, s.gapA * Mathf.Rad2Deg)) < s.gw * Mathf.Rad2Deg) continue; if (bead.Hurt(1, s.x)) fx.Spark(bead.cx, bead.cy, 10, look.mote, 260);
             }
         }
         float? GapTo(float X, float Y = -1) { var f = FaceW; return Atan2((Y < 0 ? GY - 14 : Y) - f.y, Clamp(X, arena.x + 40, arena.x + arena.w - 40) - f.x); }

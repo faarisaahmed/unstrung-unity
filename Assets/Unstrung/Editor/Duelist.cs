@@ -31,7 +31,7 @@ public static class Duelist
             // rings of sound: where they are, how fast they grow and where the gaps lie
             var hoops = new List<(float x, float y, float r, float v, float th, float gw, float[] gaps)>(); if (boss.GetType().GetField("rings", Any)?.GetValue(boss) is System.Collections.IEnumerable rl) foreach (var o in rl) { var T = o.GetType(); object F(string n) => T.GetField(n)?.GetValue(o); if (F("gaps") is float[] gp && F("gw") is float gw && F("ghost") is bool gh && !gh && !(F("hum") is bool hm && hm)) hoops.Add(((float)F("x"), (float)F("y"), (float)F("r"), (float)F("v"), (float)F("th"), gw, gp)); }
             // what can be struck
-            Box? prey = null; float near = 1e9f; foreach (var e in G.ents) if (e is Mob m && !m.dead && m.hittable) foreach (var h in m.HurtBoxes()) { float dx = Mathf.Max(0, Mathf.Abs(h.cx - bead.cx) - h.w / 2), dy = Mathf.Max(0, Mathf.Abs(h.cy - bead.cy) - h.h / 2), d = dx + dy * 1.4f + (m == boss ? 0 : 90); if (d < near) { near = d; prey = h; } }
+            Box? prey = null; float near = 1e9f; foreach (var e in G.ents) if (e is Mob m && !m.dead && m.hittable) foreach (var h in m.Target()) { float dx = Mathf.Max(0, Mathf.Abs(h.cx - bead.cx) - h.w / 2), dy = Mathf.Max(0, Mathf.Abs(h.cy - bead.cy) - h.h / 2), d = dx + dy * 1.4f + (m == boss ? 0 : 90); if (d < near) { near = d; prey = h; } }
             float best = -1e9f; int bx = 0, bk = 0; for (int dir = -1; dir <= 1; dir++) for (int k = 0; k < 3; k++)
             {
                 if (k == 2 && (dir == 0 || bead.m.dashCd > 0)) continue; var m = (BeadMotor)clone.Invoke(bead.m, null); foreach (var f in typeof(BeadMotor).GetFields(Any)) if (typeof(Delegate).IsAssignableFrom(f.FieldType)) f.SetValue(m, null); float score = 0; int n = 0;

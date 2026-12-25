@@ -43,12 +43,13 @@ Shader "Unstrung/Glow"
                 else if (_Shape < 2.5) { a = smoothstep(_Size.x, 0, abs(r - 0.82)); }
                 else if (_Shape < 3.5)
                 {
-                    // tailor's chalk: a rough outline drawn on the cloth, hatched in as the blow comes
-                    float2 px = i.uv * _Size.xy; float wob = (vn(px * 1.7 + _Size.yx) - .5) * .13; float rad = min(.32, .4 * min(_Size.x, _Size.y)); float2 d = abs(px - _Size.xy * .5) - (_Size.xy * .5 - .1 - rad);
-                    float sd = length(max(d, 0)) + min(max(d.x, d.y), 0) - rad + wob, grain = smoothstep(.3, .62, vn(px * 11 + 3) * .55 + vn(px * 27) * .45), inside = smoothstep(-.02, -.09, sd);
-                    float rim = smoothstep(.075, .025, abs(sd + .06)) * (.35 + .65 * grain), up = smoothstep(.05, -.05, i.uv.y - _Fill * 1.06);
-                    float hatch = smoothstep(.2, .09, abs(frac((px.x + px.y) * 1.9 + wob * 3) - .5)) * (.25 + .75 * grain);
-                    a = saturate(rim * (.55 + .4 * _Fill) + inside * (.05 + up * (.1 + .42 * hatch)));
+                    // danger, basted on the air: a running stitch that marches round the place, light rising inside it like threads being drawn up, and a bright lip where it has got to
+                    float2 px = i.uv * _Size.xy; float rad = min(.4, .45 * min(_Size.x, _Size.y)); float2 d = abs(px - _Size.xy * .5) - (_Size.xy * .5 - .06 - rad);
+                    float sd = length(max(d, 0)) + min(max(d.x, d.y), 0) - rad, lie = step(d.x, d.y), run = lerp(px.y, px.x, lie), way = lerp(sign(q.x), -sign(q.y), lie), beam = step(5, _Size.x / max(_Size.y, .01)) * step(.99, _Fill), inside = smoothstep(.02, -.05, sd);
+                    float dash = smoothstep(.36, .3, abs(frac(run * 1.55 + way * _Time.y * .9) - .5)), rim = smoothstep(.055, .025, abs(sd + .05)) * dash, halo = exp(-max(0, -sd) * 5) * inside;
+                    float2 g = lerp(float2(px.x, px.y), float2(px.y, px.x), beam); float fib = vn(float2(g.x * 8, g.y * .5 - _Time.y * 2.4)); fib = fib * fib * (.5 + .9 * vn(float2(g.x * 21, g.y * .8 - _Time.y * 3.1)));
+                    float lvl = i.uv.y * _Size.y - _Fill * (_Size.y + .3), up = lerp(smoothstep(.05, -.25, lvl), 1, beam), lip = exp(-abs(lvl) * 9) * inside * (1 - beam) * step(.02, _Fill);
+                    a = saturate(rim * (.75 + .25 * _Fill) + halo * (.16 + .22 * _Fill) + inside * (.035 + up * (.07 + .5 * fib)) + lip * .45);
                 }
                 else if (_Shape < 4.5)
                 {

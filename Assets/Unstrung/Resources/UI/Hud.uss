@@ -69,12 +69,13 @@
 .key { min-width: 50px; height: 52px; padding: 0 14px 10px 14px; margin: 0 6px; align-items: center; justify-content: center; background-image: resource("Art/ui/key"); -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 40; -unity-slice-bottom: 50; -unity-slice-scale: 0.45px; }
 .key-text { font-size: 28px; color: #2A1B3C; }
 .prompt { position: absolute; padding: 12px 26px 18px 26px; translate: -50% -100%; }
-.boss { position: absolute; left: 0; right: 0; bottom: 34px; height: 130px; align-items: center; }
+.boss { position: absolute; left: 0; right: 0; bottom: 0; height: 178px; align-items: center; }
 .boss-name { -unity-text-align: middle-center; font-size: 42px; margin-bottom: -4px; }
-.boss-bar { width: 1080px; height: 70px; }
-.boss-fill { position: absolute; left: 0; top: 0; width: 1080px; height: 70px; }
-.boss-cut { position: absolute; left: 0; top: 0; height: 70px; overflow: hidden; }
-.boss-thread { position: absolute; left: 0; top: 0; width: 1080px; height: 70px; }
+.boss-bar { width: 1080px; height: 123px; }
+.boss-fill { position: absolute; left: 0; top: 0; width: 1080px; height: 123px; }
+.boss-end { position: absolute; left: 0; top: 0; width: 131px; height: 123px; transform-origin: 35% 39%; }
+.boss-cut { position: absolute; left: 0; top: 0; height: 123px; overflow: hidden; }
+.boss-thread { position: absolute; left: 0; top: 0; width: 1080px; height: 123px; }
 .boss-ghost { -unity-background-image-tint-color: #FFE9C8; opacity: 0.75; }
 
 /* ---- pages and panels */

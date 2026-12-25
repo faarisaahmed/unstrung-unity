@@ -15,6 +15,21 @@ namespace Unstrung
         public bool staged; public float meet;
     }
 
+    /// Ties many small boxes into a few big ones, wasting as little air as it can. The same boxes stay together from frame to frame, so that nothing flickers.
+    public class Bundle
+    {
+        readonly List<Box> all = new List<Box>(), few = new List<Box>(); int[] of = new int[0]; int groups; float waste;
+        static Box Both(Box a, Box b) { float x = Mathf.Min(a.x, b.x), y = Mathf.Min(a.y, b.y); return new Box(x, y, Mathf.Max(a.x + a.w, b.x + b.w) - x, Mathf.Max(a.y + a.h, b.y + b.h) - y); }
+        float Tie() { few.Clear(); var on = new bool[groups]; for (int i = 0; i < groups; i++) few.Add(default); for (int i = 0; i < all.Count; i++) { int k = of[i]; few[k] = on[k] ? Both(few[k], all[i]) : all[i]; on[k] = true; } float s = 0; foreach (var q in few) s += q.w * q.h; return s; }
+        public List<Box> Few(IEnumerable<Box> src, int most)
+        {
+            all.Clear(); foreach (var q in src) all.Add(q); int n = all.Count; if (n <= most) { few.Clear(); few.AddRange(all); of = new int[0]; return few; } if (of.Length == n && Tie() < waste * 1.3f) return few;
+            of = new int[n]; for (int i = 0; i < n; i++) of[i] = i; var g = new List<Box>(all);
+            while (g.Count > most) { int a = 0, b = 1; float best = 1e18f; for (int i = 0; i < g.Count; i++) for (int j = i + 1; j < g.Count; j++) { var u = Both(g[i], g[j]); float w = u.w * u.h - Mathf.Max(g[i].w * g[i].h, g[j].w * g[j].h); if (w < best) { best = w; a = i; b = j; } } g[a] = Both(g[a], g[b]); g.RemoveAt(b); for (int i = 0; i < n; i++) if (of[i] == b) of[i] = a; else if (of[i] > b) of[i]--; }
+            groups = g.Count; waste = Tie(); return few;
+        }
+    }
+
     /// One thing a boss can do. Weight 0 or a false condition takes it out of the hat.
     public class Attack { public string name; public Func<IEnumerator> fn; public Func<bool> cond; public float w = 1; public Attack(string name, Func<IEnumerator> fn, float w = 1, Func<bool> cond = null) { this.name = name; this.fn = fn; this.w = w; this.cond = cond; } }
 
@@ -100,7 +115,9 @@ namespace Unstrung
         /// false: touching it does no harm just now (reeling, opened up, asleep).
         protected virtual bool Solid => true;
         public override IEnumerable<Box> HurtBoxes() => Shape();
-        public override IEnumerable<Box> HitBoxes() { if (Solid) foreach (var q in Shape()) { float m = Min(6, Min(q.w, q.h) * .16f); yield return new Box(q.x + m, q.y + m, q.w - 2 * m, q.h - 2 * m); } foreach (var q in hits) yield return q; }
+        public override IEnumerable<Box> HitBoxes() { if (Solid) foreach (var q in touch.Few(Shape(), Most)) { float m = Min(12, Min(q.w, q.h) * .2f); yield return new Box(q.x + m, q.y + m, q.w - 2 * m, q.h - 2 * m); } foreach (var q in hits) yield return q; }
+        /// The figure may be described by as many little boxes as it likes; what a needle meets is a few big ones.
+        protected virtual int Most => 4; readonly Bundle target = new Bundle(), touch = new Bundle(); public override IEnumerable<Box> Target() => target.Few(HurtBoxes(), Most);
         /// Boxes of half-size r (px) strung along a drawn part, from a to b. Both are in the part's own units measured from its pivot, as drawn (facing left, y up; 1 unit = 32 px at scale 1).
         protected IEnumerable<Box> Limb(string part, float ax, float ay, float bx, float by, float r)
         {
@@ -114,16 +131,18 @@ namespace Unstrung
         {
             if (!hittable) return false; if (Shielded(dir)) { g.snd.Play("clink"); g.fx.Spark(bead.cx + bead.m.facing * 30, bead.cy, 6, Palette.Steel); return false; } Hurt(dmg, dir, "bonk"); return true;
         }
+        /// What it takes to knock it off its feet: a long unbroken run of blows, however sharp the needle is. Each time it is harder, and for a while after one it cannot be done at all.
+        float Poise => Max(cfg.stagger * 1.3f, (5 + 4f * g.save.polish) * 8.5f) * (1 + .45f * reels); int reels; float poised;
         public override void Hurt(float dmg, int dir, string src)
         {
             if (!hittable || mode != "fight") return; if (g.stats["desperate"] && save.hp == 1 && src != "bonk") dmg *= 1.75f; hp -= dmg; flashT = .09f; Sfx("bossHit"); vsx += 2.2f; vsy -= 2.6f; g.fx.Fluff(Clamp(bead.cx, x, x + w), Clamp(bead.cy, y, y + h), 3, Palette.Cotton, 220); OnHurt(dmg, src);
-            if (cfg.stagger > 0 && !stunned && hp > 0 && !noStagger) { staggerDmg += dmg; staggerT = cfg.staggerWindow; if (staggerDmg >= cfg.stagger) { staggerDmg = 0; Interrupt(Staggered()); } }
+            if (cfg.stagger > 0 && !stunned && hp > 0 && !noStagger) { if (age < poised) staggerDmg = 0; else { staggerDmg += dmg; staggerT = cfg.staggerWindow; if (staggerDmg >= Poise) { staggerDmg = 0; reels++; Interrupt(Staggered()); } } }
             while (phase - 1 < cfg.phases.Length && hp / maxHp <= cfg.phases[phase - 1]) { phase++; OnPhase(phase); } if (hp <= 0) BeginDeath();
         }
         public void BeginDeath()
         {
             if (mode == "dying") return; mode = "dying"; dieT = 0; hittable = harmful = false; co.Clear(); combo.Clear(); ClearWarnings(); stunned = false; foreach (var m in minions) if (!m.dead) m.Die(); foreach (var e in g.ents) if (e is Shot s && !s.friendly) s.dead = true;
-            g.HitStop(.4f); g.SlowMo(.4f, 1.1f); g.hud.Flash(Palette.Bone.A(.7f), .6f); g.cam.AddTrauma(.9f); g.cam.Punch(1); g.fx.Pop(cx, cy, 420, Palette.Bone, .35f); g.snd.Play("bossDie"); g.snd.Music(null); g.hud.Boss(null); OnDeath();
+            g.HitStop(.4f); g.SlowMo(.4f, 1.1f); g.hud.Flash(Palette.Bone.A(.7f), .6f); g.cam.AddTrauma(.9f); g.cam.Punch(1); g.fx.Unravel(cx, cy, cfg.warn); g.snd.Play("bossDie"); g.snd.Music(null); g.hud.Boss(null); OnDeath();
         }
         void Finish()
         {
@@ -177,7 +196,7 @@ namespace Unstrung
         /// Hit hard enough in a short time, a boss reels and is open for a moment.
         protected virtual IEnumerator Staggered()
         {
-            stunned = true; Sfx("bossHit"); Shake(6); g.fx.Spark(cx, y + h * .3f, 14, Palette.Candle, 360); Squash(1.25f, .75f); if (cfg.air) { float y0 = y, y1 = groundY - h; for (float t = 0; t < .4f; t += 1 / 60f) { y = y0 + (y1 - y0) * (t / .4f) * (t / .4f); yield return null; } } yield return cfg.staggerTime; stunned = false; OnRecover(); yield return .25f;
+            stunned = true; Sfx("bossHit"); Shake(6); g.fx.Spark(cx, y + h * .3f, 14, Palette.Candle, 360); Squash(1.25f, .75f); if (cfg.air) { float y0 = y, y1 = groundY - h; for (float t = 0; t < .4f; t += 1 / 60f) { y = y0 + (y1 - y0) * (t / .4f) * (t / .4f); yield return null; } } yield return Max(.85f, cfg.staggerTime * .7f); stunned = false; poised = age + 9; OnRecover(); yield return .25f;
         }
 
         // ================================================================= the puppet

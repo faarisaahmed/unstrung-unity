@@ -114,13 +114,16 @@ namespace Unstrung
                 Ribbon(new List<Vector2> { new Vector2(a, -y), new Vector2(b, -y) }, "tile/plank", Art.Deco - 2, Vector2.up, 30 / 128f, 90 / 128f, 8); if (!l) Art.Put(root, "tile/plankend", Art.Deco - 1, new Vector2(x, -y)); if (!r) Art.Put(root, "tile/plankend", Art.Deco - 1, new Vector2(x + n, -y)).transform.localScale = new Vector3(-1, 1, 1); x += n - 1;
             }
         }
+        static Material sting;
         void Pins()
         {
             bool P(int x, int y) => room.In(x, y) && room.g[x, y] == '^'; bool S(int x, int y) => Mass(x, y) || Slope(x, y);
             // 0 up from the floor, 1 down from a ceiling, 2/3 out of a wall
             int Way(int x, int y) => !P(x, y) ? -1 : S(x, y + 1) || P(x, y + 1) ? 0 : S(x, y - 1) || P(x, y - 1) ? 1 : S(x - 1, y) ? 2 : S(x + 1, y) ? 3 : 0;
-            const float up = 1.16f, W = 3.1f; for (int y = 0; y < room.h; y++) for (int x = 0; x < room.w; x++) { int w = Way(x, y); if (w < 0 || w > 1) continue; int n = 1; while (Way(x + n, y) == w) n++; float Y = w == 0 ? -y - 1.04f : -y + .04f; Ribbon(new List<Vector2> { new Vector2(x, Y), new Vector2(x + n, Y) }, "tile/pins", Art.Side - 1, w == 0 ? Vector2.up : Vector2.down, up, 0, W); x += n - 1; }
-            for (int x = 0; x < room.w; x++) for (int y = 0; y < room.h; y++) { int w = Way(x, y); if (w < 2) continue; int n = 1; while (Way(x, y + n) == w) n++; float X = w == 2 ? x - .04f : x + 1.04f; Ribbon(new List<Vector2> { new Vector2(X, -y), new Vector2(X, -y - n) }, "tile/pins", Art.Side - 1, w == 2 ? Vector2.right : Vector2.left, up, 0, W); y += n - 1; }
+            // the points are red-hot and shine by themselves, so that they are seen in the dark and against any stone
+            const float up = 1.42f, W = 4; if (!sting) sting = new Material(Art.Unlit) { mainTexture = Art.Tex("tile/pinsglow") }; void Row(Vector2 from, Vector2 to, Vector2 way) { Ribbon(new List<Vector2> { from, to }, "tile/pins", Art.Side - 1, way, up, 0, W); Ribbon(new List<Vector2> { from, to }, "tile/pinsglow", Art.Side, way, up, 0, W).sharedMaterial = sting; }
+            for (int y = 0; y < room.h; y++) for (int x = 0; x < room.w; x++) { int w = Way(x, y); if (w < 0 || w > 1) continue; int n = 1; while (Way(x + n, y) == w) n++; float Y = w == 0 ? -y - 1.08f : -y + .08f; Row(new Vector2(x, Y), new Vector2(x + n, Y), w == 0 ? Vector2.up : Vector2.down); x += n - 1; }
+            for (int x = 0; x < room.w; x++) for (int y = 0; y < room.h; y++) { int w = Way(x, y); if (w < 2) continue; int n = 1; while (Way(x, y + n) == w) n++; float X = w == 2 ? x - .08f : x + 1.08f; Row(new Vector2(X, -y), new Vector2(X, -y - n), w == 2 ? Vector2.right : Vector2.left); y += n - 1; }
         }
         void Liquid()
         {

@@ -114,7 +114,7 @@ namespace Unstrung
         void Charms(float dt)
         {
             if (K["regen"]) { bool still = m.grounded && Mathf.Abs(m.vx) < 1 && atkT < 0 && !Full && !g.FoeNear(cx, cy, 200); regenT = still ? regenT + dt : 0; if (regenT > 10) { regenT = 0; S.hp++; g.hud.Coats(1); g.snd.Play("mend"); g.fx.Ring(cx, cy, 6, 44, .4f, Palette.Bone); } }
-            if (!K["orbitals"]) return; orbitA += dt * 3; for (int n = 0; n < 3; n++) { var o = OrbitAt(n); foreach (var e in g.ents) if (e is Mob f && !f.dead && f.hittable) foreach (var hb in f.HurtBoxes()) if (o.x > hb.x && o.x < hb.x + hb.w && o.y > hb.y && o.y < hb.y + hb.h) { if (f.HitAgo(orbitId[n], .6f)) f.Hurt(4, f.cx > cx ? 1 : -1, "spell"); break; } }
+            if (!K["orbitals"]) return; orbitA += dt * 3; for (int n = 0; n < 3; n++) { var o = OrbitAt(n); foreach (var e in g.ents) if (e is Mob f && !f.dead && f.hittable) foreach (var hb in f.Target()) if (o.x > hb.x && o.x < hb.x + hb.w && o.y > hb.y && o.y < hb.y + hb.h) { if (f.HitAgo(orbitId[n], .6f)) f.Hurt(4, f.cx > cx ? 1 : -1, "spell"); break; } }
         }
         Vector2 OrbitAt(int n) => new Vector2(cx + Mathf.Cos(orbitA + n * 2.094f) * 44, cy + Mathf.Sin(orbitA + n * 2.094f) * 32);
         public void Knock(float v, float t) { knock = v; stun = Mathf.Max(stun, t); }
@@ -153,7 +153,7 @@ namespace Unstrung
         public bool Hurt(int dmg, float fromX, bool pins = false)
         {
             // Pins never miss: being untouchable after a blow is no way across them. Knocked onto them by that very blow, Bead only pays once.
-            if (dead || g.Safe || g.god || !pins && (invuln > 0 || m.dashing && S.Can("dashUp"))) return false; if (pins && clock - hurtT < .6f) { g.PinReset(); return true; } hurtT = clock;
+            if (dead || g.Safe || g.god || !pins && invuln > 0) return false; if (pins && clock - hurtT < .6f) { g.PinReset(); return true; } hurtT = clock;
             if (!pins && K["shield"] && shieldCd <= 0) { shieldCd = 6; invuln = .6f; g.snd.Play("parry"); g.fx.Ring(cx, cy, 14, 60, .4f, Palette.Gold); return false; } if (!pins && K["lucky"] && Random.value < .15f) { invuln = .5f; g.snd.Play("clink"); g.fx.Text(cx, cy - 30, "Lucky!", Palette.Gold); return false; }
             dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * K.damageTaken)); S.hp -= dmg; g.hud.Coats(-1); invuln = K.invuln; flash = 1; stun = .2f; buffing = false; focusT = 0; m.Release(); m.tucked = false; if (K["hurtThread"]) S.spin = Mathf.Min(S.maxSpin, S.spin + 15); if (K["briar"]) g.Add(new Shot(g, cx, cy, 0, 0, new Opt { friendly = true, dmg = 12, art = "unravel", life = .35f, r = 0, boxW = 150, boxH = 150, follow = () => new Vector2(cx, cy) }));
             float d = cx < fromX ? -1 : 1; if (!K["noKnock"]) { m.vx = d * 215; knock = d * 215; } m.vy = -335; m.lockX = .2f; m.grounded = false; Impulse(1.4f, .6f);

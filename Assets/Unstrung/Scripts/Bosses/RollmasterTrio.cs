@@ -390,6 +390,7 @@ namespace Unstrung
         }
         IEnumerable<Box> Legs(Master m) { if (m.curl > .5f || m.dash || mode == "dormant" && m.k > 0) yield break; var h = Hips(m); float w = m.k == 1 ? 50 : 26; if (Aloft(m) < .5f && h.y > .9f) for (int i = 0; i < 2; i++) yield return Sq(Sim(m, V2(h.x * .6f, h.y * (.25f + i * .5f) - .1f)), w, h.y * 16); }
         /// Trunk, head and legs can all be struck; only trunk and head, or the whole of a rolling ball, do harm. Fans, trains and moustaches are nothing.
+        protected override int Most => 6;
         protected override IEnumerable<Box> Shape() { foreach (var m in ms) if (m.active) { foreach (var q in Trunk(m)) yield return q; foreach (var q in Legs(m)) yield return q; } }
         public override IEnumerable<Box> HitBoxes() { if (mode == "fight" && !stunned) foreach (var m in ms) if (m.active && !m.dizzy) foreach (var q in Trunk(m)) yield return new Box(q.x + 4, q.y + 4, q.w - 8, q.h - 8); foreach (var q in hits) yield return q; }
 
