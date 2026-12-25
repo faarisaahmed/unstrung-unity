@@ -42,7 +42,7 @@ namespace Unstrung
         readonly Stack<IEnumerator> co = new Stack<IEnumerator>(); float wait, staggerDmg, staggerT; readonly List<string> history = new List<string>(); string last; readonly List<object> combo = new List<object>(); readonly List<object> warnings = new List<object>();
         /// The puppet: `rig` faces left like every drawing; `body` holds it and is mirrored, squashed and shaken by the base.
         public readonly Transform body; public Rig rig; protected float sx = 1, sy = 1, vsx, vsy, turn = 1; protected bool faceTurns = true;
-        public override bool IsBoss => true; public override float Weight => 99; public override int Damage => Heavy && hits.Count > 0 ? 2 : cfg.contact;
+        public override bool IsBoss => true; public override float Weight => 99; public override int Damage => Heavy && (hits.Count > 0 || rush) ? 2 : cfg.contact; bool rush; Vector2 wasAt;
         /// The great blows of the hard ones cost two Coats ("heavy" in bosses.txt names them). They are always chalked in red, and nothing else is.
         protected bool Heavy { get; private set; } HashSet<string> heavies; public static readonly Color Dire = Palette.Css("#ff3b30"); public float floorY => groundY;
 
@@ -74,7 +74,7 @@ namespace Unstrung
                 case "intro": { float q = met ? dt * 1.6f : dt; introT += q; IntroUpdate(q, introT); if (framing && introT > introEnd * .72f) { framing = false; if (g.cam.focus == framed) g.cam.focus = null; } else if (framing && g.cam.focus == framed) g.cam.focus = framed = new Vector2(cx, cy); if (introT > introEnd) { mode = "fight"; hittable = harmful = true; g.cutscene = null; g.scene.Framed = false; if (framing && g.cam.focus == framed) g.cam.focus = null; } } PhysicsStep(dt); return;
                 case "dying": dieT += dt; if (Rnd() < .5f) { float X = cx + Rand(-.5f, .5f) * w, Y = cy + Rand(-.5f, .5f) * h; g.fx.Fluff(X, Y, 2, Palette.Cotton, 220, 0, TAU, .4f); g.fx.Bits(X, Y, 2, Palette.Red, 260); } if (dieT > 2.2f) Finish(); return;
             }
-            minions.RemoveAll(m => m.dead); Run(dt); PhysicsStep(dt); Think(dt);
+            minions.RemoveAll(m => m.dead); Run(dt); PhysicsStep(dt); Think(dt); var at = new Vector2(cx, cy); rush = (at - wasAt).magnitude > 420 * dt; wasAt = at;
         }
         void PhysicsStep(float dt)
         {

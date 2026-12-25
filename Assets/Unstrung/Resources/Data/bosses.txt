@@ -23,11 +23,11 @@
 {"id":"stingercourt","heavy":"judgment pincer","name":"The Stinger Court","epithet":"Three Blades, One Throne","area":"warrens","hp":2500,"polish":3,"optional":true,"reward":[{"item":"ability","id":"shardUp"},{"item":"knot","id":"luckythread"},{"item":"ore"}]}
 {"id":"rimehorn","heavy":"charge icefall","name":"Rimehorn","epithet":"The Frozen Stag","area":"frost","hp":3300,"polish":3,"reward":[{"item":"ability","id":"unravel"},{"item":"greatBead","id":"frost"}]}
 {"id":"sentinel","heavy":"plunge surf","name":"Frostbound Sentinel","epithet":"Who Guards the Last Warmth","area":"frost","hp":1900,"polish":3,"optional":true,"reward":[{"item":"knot","id":"rimeknot"},{"item":"bearing"}]}
-{"id":"weaver","heavy":"batten embrace","name":"The Weaver","epithet":"Who Made the Strand","area":"loom","hp":3200,"polish":4,"reward":[{"item":"key","id":"moonKey"}]}
+{"id":"weaver","heavy":"batten embrace tapestry","name":"The Weaver","epithet":"Who Made the Strand","area":"loom","hp":3200,"polish":4,"reward":[{"item":"key","id":"moonKey"}]}
 {"id":"selene","heavy":"tide grasp","name":"Selene","epithet":"The Unstrung Moon","area":"cradle","hp":3900,"polish":4,"reward":[]}
-{"id":"hollowthread","heavy":"surge bind","name":"The Hollow Thread","epithet":"What Was Always Missing","area":"cradle","hp":1900,"polish":4,"reward":[]}
-{"id":"unraveller","heavy":"sever cut","name":"The Unraveller","epithet":"End of Every Thread","area":"unwoven","hp":2150,"polish":4,"optional":true,"reward":[{"item":"key","id":"voidThread"},{"item":"knot","id":"voidknot"}]}
-{"id":"lintking","heavy":"storm sweep","name":"The Lint King","epithet":"Sovereign of Fluff","area":"dunes","hp":980,"polish":2,"optional":true,"reward":[{"item":"knot","id":"lintcrown"},{"item":"ring"}]}
+{"id":"hollowthread","heavy":"surge bind ribbons","name":"The Hollow Thread","epithet":"What Was Always Missing","area":"cradle","hp":1900,"polish":4,"reward":[]}
+{"id":"unraveller","heavy":"sever cut unpicked","name":"The Unraveller","epithet":"End of Every Thread","area":"unwoven","hp":2150,"polish":4,"optional":true,"reward":[{"item":"key","id":"voidThread"},{"item":"knot","id":"voidknot"}]}
+{"id":"lintking","heavy":"hand curtain","name":"The Lint King","epithet":"All That Was Never Swept","area":"dunes","hp":980,"polish":2,"optional":true,"reward":[{"item":"knot","id":"lintcrown"},{"item":"ring"}]}
 {"id":"hoarder","heavy":"avalanche deathroll","name":"Glint Hoarder","epithet":"Who Kept Everything","area":"dunes","hp":1550,"polish":2,"optional":true,"reward":[{"item":"glints","value":1500},{"item":"knot","id":"greedknot"}]}
 {"id":"rollmasters","heavy":"scissors drill","name":"The Rollmaster Trio","epithet":"Whirl, Carom, Vortice","area":"town","hp":1180,"polish":2,"optional":true,"reward":[{"item":"notch"},{"item":"knot","id":"steadyknot"}]}
 {"id":"firstbead","heavy":"pound snare comet","name":"The First Bead","epithet":"Before the Strand","area":"echoes","hp":3000,"polish":4,"optional":true,"reward":[]}
