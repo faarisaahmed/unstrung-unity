@@ -26,7 +26,7 @@ namespace Unstrung
             string[] names = { "wingB", "wing2B", "fem0", "tib0", "fem1", "tib1", "armB", "bladeB", "sting", "belly", "rip", "belly.glow", "wing2", "wing", "thorax", "ruff", "ant1", "ant2", "throat", "jawL", "jawU", "head", "eyes.glow", "eyes", "hot", "fem2", "tib2", "fem3", "tib3", "arm", "blade" };
             for (int i = 0; i < names.Length && i < rig.root.childCount; i++) { var t = rig.root.GetChild(i); part[names[i]] = t; pic[names[i]] = t.GetComponent<SpriteRenderer>(); } Nest(); far = new[] { "wingB", "wing2B", "fem0", "tib0", "fem1", "tib1", "armB", "bladeB" };
         }
-        public override void Gone() { foreach (var k in kids) k.Kill(); kids.Clear(); foreach (var k in bearers) k.Kill(); bearers.Clear(); foreach (var l in ropes) if (l) Kit.Kill(l.gameObject); ropes.Clear(); foreach (var r in heap) if (r) Kit.Kill(r.gameObject); heap.Clear(); foreach (var q in peeps) if (q.r) Kit.Kill(q.r.gameObject); peeps.Clear(); foreach (var q in combs) { Kit.Kill(q.r.gameObject); Kit.Kill(q.a.gameObject); Kit.Kill(q.b.gameObject); room.dyn.Remove(q.solid); } combs.Clear(); if (gloom) Kit.Kill(gloom.gameObject); if (mound) Kit.Kill(mound.gameObject); if (fissure) Kit.Kill(fissure.gameObject); foreach (var s in smears) if (s.r) Kit.Kill(s.r.gameObject); smears.Clear(); }
+        public override void Gone() { foreach (var k in kids) k.Kill(); kids.Clear(); foreach (var k in bearers) k.Kill(); bearers.Clear(); foreach (var l in ropes) if (l) Kit.Kill(l.gameObject); ropes.Clear(); foreach (var r in heap) if (r) Kit.Kill(r.gameObject); heap.Clear(); foreach (var q in peeps) if (q.r) Kit.Kill(q.r.gameObject); peeps.Clear(); foreach (var q in combs) { Kit.Kill(q.r.gameObject); Kit.Kill(q.a.gameObject); Kit.Kill(q.b.gameObject); room.dyn.Remove(q.solid); } combs.Clear(); if (gloom) Kit.Kill(gloom.gameObject); if (shade) Kit.Kill(shade.gameObject); if (mound) Kit.Kill(mound.gameObject); if (fissure) Kit.Kill(fissure.gameObject); foreach (var s in smears) if (s.r) Kit.Kill(s.r.gameObject); smears.Clear(); }
 
         // ================================================================= body
         float GY => groundY; float F => speedMul / 60; float Lo => arena.x; float Hi => arena.x + arena.w; float FlyY => Max(arena.y + 80, GY - h - 200); float ClampX(float X) => Clamp(X, Lo + 40, Hi - w - 40); float Front(float W, float gap) => facing > 0 ? cx + gap : cx - gap - W;
@@ -46,13 +46,13 @@ namespace Unstrung
         class Kid { public Rig rig; public Transform root; public float x, y, hop, ph, size = 1, a = 1; public int face = -1; public bool gone; public void Kill() { if (root) Kit.Kill(root.gameObject); } }
         readonly List<Kid> kids = new List<Kid>(), bearers = new List<Kid>(); readonly List<SpriteRenderer> heap = new List<SpriteRenderer>(); readonly List<Vector2> heapAt = new List<Vector2>(); readonly List<LineRenderer> ropes = new List<LineRenderer>();
         class Peep { public SpriteRenderer r; public float x, y, k, ph, size; } readonly List<Peep> peeps = new List<Peep>(); float watch;
-        class Comb { public SpriteRenderer r; public LineRenderer a, b; public DynSolid solid; public float x, y, w, drop; } readonly List<Comb> combs = new List<Comb>(); SpriteRenderer gloom; float gloomK, gloomTo;
+        class Comb { public SpriteRenderer r; public LineRenderer a, b; public DynSolid solid; public float x, y, w, drop; } readonly List<Comb> combs = new List<Comb>(); SpriteRenderer gloom, shade; float gloomK, gloomTo, shadeK, crumbT; bool leaning;
         Kid Child(string id, int ord, float X, float Y, float size) { var k = new Kid { root = Kit.Node("kid", g.actors), x = X, y = Y, ph = Rand(0, 6), size = size }; k.rig = new Rig(k.root, id, ord, 1); return k; }
         void Nest()
         {
             sink = 1; moundX = cx; moundK = 1; hittable = false; for (int i = 0; i < 6; i++) { float dx = (i - 2.5f) * 25, up = 34 - Abs(i - 2.5f) * 9 + (i % 2) * 6; heapAt.Add(new Vector2(dx, up)); var r = Art.Put(g.actors, A_ + "egg", Art.Actor + 4, U.W(cx + dx, GY - up), .62f, (i - 2.5f) * -9); heap.Add(r); }
             foreach (var (dx, f) in new[] { (-96f, -1), (104f, 1), (-134f, 1), (146f, -1) }) kids.Add(Child("foe/gnash_larva", Art.Actor + 5, cx + dx, GY, 1)); for (int i = 0; i < 4; i++) kids[i].face = i % 2 == 0 ? -1 : 1;
-            for (int i = 0; i < 34; i++) { float X = arena.x + 60 + (arena.w - 120) * ((i * 13 % 34 + .5f) / 34), Y = GY - 110 - (i * 7 % 11) * 34; peeps.Add(new Peep { x = X, y = Y, ph = i * 1.7f, size = .5f + (i * 5 % 7) * .06f, r = Art.Put(g.actors, A_ + "peek.glow", Art.Guide - 2, U.W(X, Y), .6f, 0, false) }); } gloom = Art.Put(g.actors, "fx/white", Art.Guide - 5, default, 1, 0, false); gloom.enabled = false; Young(0);
+            for (int i = 0; i < 34; i++) { float X = arena.x + 60 + (arena.w - 120) * ((i * 13 % 34 + .5f) / 34), Y = GY - 110 - (i * 7 % 11) * 34; peeps.Add(new Peep { x = X, y = Y, ph = i * 1.7f, size = .5f + (i * 5 % 7) * .06f, r = Art.Put(g.actors, A_ + "peek.glow", Art.Guide - 2, U.W(X, Y), .6f, 0, false) }); } gloom = Art.Put(g.actors, "fx/white", Art.Guide - 5, default, 1, 0, false); gloom.enabled = false; shade = Art.Put(g.actors, A_ + "shade", Art.Prop - 1); shade.enabled = false; Young(0);
         }
         void Young(float dt)
         {
@@ -61,12 +61,21 @@ namespace Unstrung
             int open_ = 0; foreach (var q in peeps) { bool on = open_++ < watch; q.ph += dt; q.k = Mathf.MoveTowards(q.k, on ? 1 : 0, dt * (on ? 1.8f : .7f)); q.r.enabled = q.k > .02f; if (!q.r.enabled) continue; float dx = Mathf.Clamp((bead.cx - q.x) / 300, -1, 1), lid = Sin(q.ph * 1.1f) > .985f ? .1f : 1; q.r.transform.position = U.W(q.x + dx * 6, q.y); q.r.transform.localScale = new Vector3(q.size, q.size * lid * q.k, 1); q.r.color = Color.white.A(q.k * .85f); }
             gloomK = Mathf.MoveTowards(gloomK, gloomTo, dt * .7f); gloom.enabled = gloomK > .01f; if (gloom.enabled) { var p = g.cam.cam.transform.position; gloom.transform.position = new Vector3(p.x, p.y, 0); gloom.transform.localScale = new Vector3(60, 40, 1); gloom.color = new Color(.07f, .035f, .09f, gloomK); }
             foreach (var q in combs) { q.drop = Mathf.MoveTowards(q.drop, 1, dt * 1.6f); float e = 1 - (1 - q.drop) * (1 - q.drop), Y = Lerp(arena.y - 160, q.y, e) + Sin(age * 1.1f + q.x) * 2; q.solid.active = q.drop >= 1; q.r.transform.position = U.W(q.x, Y); int i = 0; foreach (var l in new[] { q.a, q.b }) { float X = q.x + (i++ == 0 ? -.415f : .415f) * q.w; l.positionCount = 2; l.SetPosition(0, U.W(X, Y)); l.SetPosition(1, U.W(X, arena.y - 60)); } }
+            Where(dt);
             // those who carry her
             float bx = cx, by = y; for (int i = 0; i < bearers.Count; i++)
             {
                 var k = bearers[i]; float u = i - (bearers.Count - 1) / 2f; k.ph += dt; float tx = bx + u * 58, ty = Max(arena.y + 24, by - 128 + Abs(u) * 16 + Sin(k.ph * 6) * 5); if (slack) ty = Max(arena.y + 24, FlyY - 128 + Abs(u) * 16 + Sin(k.ph * 15) * 8); if (k.gone) { ty = arena.y - 120; tx += u * 90; } float d = U.Damp(slack ? 5 : 11, dt); k.x += (tx - k.x) * d; k.y += (ty - k.y) * d; k.root.position = U.W(k.x, k.y); k.face = bead.cx < k.x ? -1 : 1; k.root.localScale = new Vector3(-k.face, 1, 1); k.rig.look = rig.look; k.rig.Pose(dt); var l = ropes[i]; l.enabled = carried && !k.gone; if (!l.enabled) continue;
                 Vector2 at = new Vector2(bx + facing * -10 + u * 40, by + 34 - (2.5f - Abs(u)) * 7), top = new Vector2(k.x, k.y + 8); float L = Hypot(top.x - at.x, top.y - at.y), sag = slack ? 46 : Max(0, 14 - L * .05f); l.positionCount = 7; for (int j = 0; j < 7; j++) { float v = j / 6f; l.SetPosition(j, U.W(Lerp(top.x, at.x, v) + (slack ? Sin(v * 9 + i) * 8 : 0), Lerp(top.y, at.y, v) + Sin(v * PI) * sag)); }
             }
+        }
+
+        /// Above the floor she throws a shadow on it. Out of the picture the lens leans over to take her in, and if that is not enough, crumbs of comb come down at the edge she is behind.
+        void Where(float dt)
+        {
+            float up = GY - y - h; bool high = mode == "fight" && sink < .3f && (up > 24 || feet != 0); shadeK = Mathf.MoveTowards(shadeK, high ? 1 : 0, dt * 5); shade.enabled = shadeK > .02f; if (shade.enabled) { float k = Mathf.Clamp01(up / 420); shade.transform.position = U.W(Clamp(cx, Lo + 30, Hi - 30), GY - 9); shade.transform.localScale = new Vector3(1.6f - k * .4f, 1.25f, 1); shade.color = Color.white.A(shadeK * (1 - k * .2f)); }
+            if (mode != "fight") { if (leaning) { leaning = false; if (mode != "dying") g.cam.focus = null; } return; } float dx = cx - bead.cx, full = 27.5f; bool far = Abs(dx) > 430 && sink < .5f && !out_ && hittable; if (far && (g.cam.focus == null || leaning)) { leaning = true; float baseHalf = CameraRig.ViewH / 2 * g.cam.cam.aspect * Game.ArenaZoom, need = Abs(dx) / 64 + 4.5f; g.cam.focusZoom = Clamp(need / baseHalf, 1, 1.32f); g.cam.focus = new Vector2(bead.cx + Clamp(dx / 2, -(baseHalf * g.cam.focusZoom - 3.5f) * 32, (baseHalf * g.cam.focusZoom - 3.5f) * 32), Min(bead.cy, GY - 150) - 20); } else if (leaning) { leaning = false; g.cam.focus = null; }
+            float edge = g.cam.HalfW * 32, mid = g.cam.pos.x * 32; crumbT -= dt; bool climbing = crawl || feet != 0; if ((Abs(cx - mid) > edge - 20 || climbing) && sink < .5f && crumbT < 0) { crumbT = .07f; float X = Abs(cx - mid) > edge - 20 ? mid + (cx > mid ? edge - Rand(6, 60) : -edge + Rand(6, 60)) : cx + Rand(-50, 50), Y = Abs(cx - mid) > edge - 20 ? GY - Rand(180, 420) : cy; bool off = Abs(cx - mid) > edge - 20; fx.Bits(X, Y, off ? 4 : 2, Palette.Css("#f0dc86"), 120, 1.57f, .7f, off ? .6f : .3f, 1.2f); if (Rnd() < (off ? .8f : .35f)) fx.Dust(X, GY, off ? 4 : 2, look.dust, 150); if (off && Rnd() < .3f) Shake(1.5f, .1f); if (Rnd() < .12f) Sfx("rustle", .3f, 1.3f); }
         }
 
         // ================================================================= waking
@@ -176,25 +185,25 @@ namespace Unstrung
         // ================================================================= moves
         protected override IEnumerable<Attack> Attacks()
         {
-            if (carried) { yield return new Attack("swing", Swing, 3); yield return new Attack("letgo", LetGo, 2.6f); yield return new Attack("strafe", Strafe, 1.1f); yield break; } float d = DistX(); bool behind = (bead.cx - cx) * facing < -30 && d < 290; int p = phase;
+            if (carried) { yield return new Attack("swing", () => Go(Swing()), 3); yield return new Attack("letgo", () => Go(LetGo()), 2.6f); yield return new Attack("strafe", () => Go(Strafe()), 1.1f); yield break; } float d = DistX(); bool behind = (bead.cx - cx) * facing < -30 && d < 290; int p = phase;
             if (p > 2)
             {
-                yield return new Attack("strafe", Strafe, 3, () => flying); yield return new Attack("dive", Dive, 3, () => flying); yield return new Attack("bombs", Bombs, 1.6f, () => flying && Brooding < 3 && airN < 3); yield return new Attack("land", Crash, airN >= 3 ? 100 : 0, () => flying && airN > 0);
-                yield return new Attack("takeoff", Takeoff, 4, () => !flying); yield return new Attack("cradle", Cradle, 1.6f, () => !flying); yield return new Attack("pounce", Pounce, 1.4f, () => !flying); yield return new Attack("reap", Reap, d < 260 ? 2 : 0, () => !flying); yield return new Attack("sting", Sting, behind ? 3 : 0, () => !flying); yield break;
+                yield return new Attack("strafe", () => Go(Strafe()), 3, () => flying); yield return new Attack("dive", () => Go(Dive()), 3, () => flying); yield return new Attack("bombs", () => Go(Bombs()), 1.6f, () => flying && Brooding < 3 && airN < 3); yield return new Attack("land", () => Go(Crash()), airN >= 3 ? 100 : 0, () => flying && airN > 0);
+                yield return new Attack("takeoff", Takeoff, 4, () => !flying); yield return new Attack("cradle", () => Go(Cradle()), 1.6f, () => !flying); yield return new Attack("pounce", () => Go(Pounce()), 2, () => !flying && WallNear); yield return new Attack("reap", () => Go(Reap()), d < 260 ? 2 : 0, () => !flying); yield return new Attack("sting", () => Go(Sting()), behind ? 3 : 0, () => !flying); yield break;
             }
-            yield return new Attack("reap", Reap, behind ? 1 : d < 260 ? 4 : .2f); yield return new Attack("sting", Sting, behind ? 5 : 0); yield return new Attack("burrow", Burrow, 2.2f); yield return new Attack("mortar", Mortar, d > 220 ? 2.2f : .9f); yield return new Attack("brood", Brood, p > 1 ? 1.6f : 1.2f, () => Brooding < 3); yield return new Attack("skitter", Skitter, d > 320 ? 2 : 0); yield return new Attack("vault", Vault, p > 1 ? 2.2f : 1.3f); yield return new Attack("pounce", Pounce, d > 200 ? 3.4f : 2.6f); yield return new Attack("cradle", Cradle, p > 1 ? 1.7f : 0);
+            yield return new Attack("reap", () => Go(Reap()), behind ? 1 : d < 260 ? 4 : .2f); yield return new Attack("sting", () => Go(Sting()), behind ? 5 : 0); yield return new Attack("burrow", () => Go(Burrow()), 2.2f); yield return new Attack("mortar", () => Go(Mortar()), d > 220 ? 2.2f : .9f); yield return new Attack("brood", () => Go(Brood()), p > 1 ? 1.6f : 1.2f, () => Brooding < 3); yield return new Attack("skitter", Skitter, d > 320 ? 2 : 0); yield return new Attack("vault", () => Go(Vault()), p > 1 ? 2.2f : 1.3f); yield return new Attack("pounce", () => Go(Pounce()), d > 200 ? 5 : 4, () => WallNear); yield return new Attack("cradle", () => Go(Cradle()), p > 1 ? 1.7f : 0);
         }
         IEnumerator Skitter() { FacePlayer(); Near(Raise); want[Crouch] = .4f; Sfx("rustle", 1.2f, 1.2f); for (float t = 0; t < .7f && DistX() > 210 && !hitWall; t += 1 / 60f) { vx = facing * 380 * speedMul; if (Rnd() < .3f) Dirt(cx - facing * 60, 1, 100); yield return null; } vx = 0; want[Crouch] = 0; Chain("reap"); }
 
         IEnumerator Reap()
         {   // low blade (jump it), a snap of the jaws at head height (stay down), and from phase 2 both blades held high, then brought down
-            FacePlayer(); int f = facing; Near(Raise); want[Crouch] = .5f; want[Reach] = -.5f; tele = .5f; Sfx("rustle"); float x1 = Front(236, 26); Warn(x1, GY - 52, 236, 52, .5f); yield return .5f;
+            FacePlayer(); int f = facing; Near(Raise); want[Crouch] = .5f; want[Reach] = -.5f; tele = .5f; Sfx("rustle"); float x1 = Front(236, 26); Warn(x1, GY - 52, 236, 52, .5f); yield return Wind(.5f, 64);
             strikeT = .3f; Near(Swept); want[Reach] = 1.2f; want[Crouch] = .9f; Sfx("slash", 1.2f, .85f); Zone(x1, GY - 52, 236, 52, .12f); Trail("sweep", cx + f * 146, GY - 28, 246, 56); fx.Spark(cx + f * 240, GY - 8, 8, Palette.Bone, 420, f > 0 ? -.5f : PI + .5f, 1); Dirt(cx + f * 150, 5); yield return .22f;
-            FacePlayer(); f = facing; Near(Fold); want[Rear] = .5f; want[Mand] = 1; want[Crouch] = 0; want[Reach] = -.9f; tele = .42f; Sfx("screech", .9f, 1.1f); float x2 = Front(170, 60) + f * 80; Warn(x2, GY - 150, 170, 110, .42f); yield return .42f;
+            FacePlayer(); f = facing; Near(Fold); want[Rear] = .5f; want[Mand] = 1; want[Crouch] = 0; want[Reach] = -.9f; tele = .42f; Sfx("screech", .9f, 1.1f); float x2 = Front(170, 60) + f * 80; Warn(x2, GY - 150, 170, 110, .42f); yield return Wind(.42f, 56);
             want[Rear] = -.15f; want[Reach] = 3.4f; Sfx("slash"); yield return Lunge(f, 80, .12f); want[Mand] = 0; Zone(Front(170, 60), GY - 150, 170, 110, .12f); Sfx("clink", 1, .7f); Shake(3); var m = Mouth; fx.Spark(m.x + f * 50, m.y, 9, Palette.Bone, 420); yield return .1f;
             if (phase > 1)
             {
-                yield return .1f; FacePlayer(); f = facing; Both(High); want[Rear] = 1; want[Mand] = .5f; want[Reach] = -.4f; want[Fly] = .5f; tele = .8f; Sfx("charge"); float x3 = Front(250, 20); Warn(x3, GY - 130, 250, 130, .8f); yield return .8f;
+                Both(Raise); for (int j = 0; j < 9; j++) { vx = -f * 400 * speedMul; yield return null; } vx = 0; FacePlayer(); f = facing; Both(High); want[Rear] = 1; want[Mand] = .5f; want[Reach] = -.4f; want[Fly] = .5f; tele = .8f; Sfx("charge"); float x3 = Front(250, 20); Warn(x3, GY - 130, 250, 130, .8f); yield return Wind(.8f, 90);
                 strikeT = .3f; Both(Stuck); want[Rear] = -.3f; want[Crouch] = 1; want[Reach] = 1.2f; want[Fly] = 0; Sfx("slam", 1.2f); Shake(9, .3f); g.HitStop(.05f); g.cam.Kick(0, 6); Zone(x3, GY - 130, 250, 130, .14f); Trail("arc", cx + f * 162, GY - 76, 256, 152, .24f); Dirt(x3 + 125, 14, 260);
             }
             else yield return .1f;
@@ -218,7 +227,7 @@ namespace Unstrung
 
         IEnumerator Burrow()
         {   // down into the hive; a heap with her crown in it hunts you, the floor cracks, and she comes up blades first
-            FacePlayer(); want[Rear] = 1; want[Mand] = .8f; Both(High); tele = .5f; Sfx("screech", 1, .9f); yield return .5f; strikeT = .3f; want[Rear] = -.4f; want[Crouch] = 1; Both(Stuck); Sfx("rockBreak", 1.2f); Shake(5, .4f); for (int f = 0; f <= 24; f++) { sink = f / 24f; if (f % 3 == 0) Dirt(cx + Rand(-90, 90), 3); yield return null; }
+            FacePlayer(); want[Rear] = 1; want[Mand] = .8f; Both(High); tele = .5f; Sfx("screech", 1, .9f); yield return Wind(.5f, 60); strikeT = .3f; want[Rear] = -.4f; want[Crouch] = 1; Both(Stuck); Sfx("rockBreak", 1.2f); Shake(5, .4f); for (int f = 0; f <= 24; f++) { sink = f / 24f; if (f % 3 == 0) Dirt(cx + Rand(-90, 90), 3); yield return null; }
             hittable = harmful = false; moundX = cx; float hunt = phase > 1 ? 1.05f : 1.3f, sp = (phase > 1 ? 360 : 300) * speedMul; float rum = 0; for (float t = 0; t < hunt; t += 1 / 60f) { moundX = Clamp(moundX + Clamp(bead.cx - moundX, -sp / 60, sp / 60), Lo + w / 2, Hi - w / 2); if (Rnd() < .35f) Dirt(moundX + Rand(-40, 40), 1); if ((rum -= 1 / 60f) < 0) { rum = .22f; Sfx("rustle", .8f, .6f); Shake(2, .1f); } x = moundX - w / 2; yield return null; }
             float ex = OffPit(moundX); moundX = ex; Sfx("warn"); Shake(3, .5f); Warn(ex - 72, GY - 250, 144, 250, .55f); fissure.enabled = true; x = ex - w / 2; FacePlayer(); Both(High); want[Rear] = 1.3f; want[Mand] = 1; want[Crouch] = 0; yield return .55f;
             Sfx("burst", 1.3f, .8f); Sfx("screech"); Shake(10, .45f); g.cam.Kick(0, -8); Zone(ex - 72, GY - 250, 144, 250, .3f); Dirt(ex, 22, 420); fx.Bits(ex, GY, 14, Palette.Bone, 460, -1.57f, 1.6f); fissure.enabled = false; moundX = -1; for (int f = 0; f <= 10; f++) { sink = 1 - f / 10f; if (f > 2) hits.Add(BodyBox()); yield return null; }
@@ -245,28 +254,46 @@ namespace Unstrung
         {   // one pass along the roof, laying bile on marked spots with gaps between
             airN++; int s = bead.cx < arena.cx ? 1 : -1; float x0 = s > 0 ? Lo + 60 : Hi - w - 60, x1 = s > 0 ? Hi - w - 60 : Lo + 60; facing = x0 < x ? -1 : 1; yield return GlideTo(x0, FlyY, Max(.5f, Abs(x - x0) / 1000)); noPhysics = true; facing = s; want[Throat] = want[Mand] = 1; want[Rear] = -.5f; tele = .5f; Sfx("charge", .9f, .7f); const float sp = 460; float dist = Abs(x1 - x0), y0 = y + h - 40, fall = Mathf.Sqrt(2 * (GY - 11 - y0) / 1500);
             float Drop(int i) => 70 + i * 140; for (int i = 0; Drop(i) < dist; i++) { float X = x0 + w / 2 + s * Drop(i) + s * 60; WarnFloor(X - 34, 68, .5f + Drop(i) / sp + fall * speedMul, 20); } yield return .5f; int k = 0; for (float t = 0; ; t += F) { float moved = Min(dist, t * sp); x = x0 + s * moved; while (Drop(k) < dist && moved >= Drop(k)) { Acid(x0 + w / 2 + s * (Drop(k) + 60), y0, 0, 0, 1500); Sfx("spit", .7f, Rand(.9f, 1.1f)); k++; } if (moved >= dist) break; yield return null; }
-            want[Throat] = want[Rear] = 0; want[Mand] = .15f; yield return .5f;
+            want[Throat] = want[Rear] = 0; want[Mand] = .15f; yield return .12f;
         }
         IEnumerator Dive()
         {   // down a shown line, jaws first; she skids, lies open a moment, and climbs
-            airN++; FacePlayer(); want[Mand] = 1; Both(Raise); want[Rear] = .5f; tele = .6f; Sfx("screech"); float Aim() => Clamp(bead.cx, Lo + w / 2 + 40, Hi - w / 2 - 40); float tx = Aim(), y1 = GY - 40; var l = WarnLine(cx, cy, tx, y1, 90, .65f); for (float t = 0; t < .65f; t += F) { if (t < .42f) tx = Aim(); facing = tx < cx ? -1 : 1; l.a = new Vector2(cx, cy); l.b = new Vector2(tx, y1); yield return null; }
+            airN++; FacePlayer(); want[Mand] = 1; Both(Raise); want[Rear] = .5f; tele = .6f; Sfx("screech"); float Aim() => Clamp(bead.cx, Lo + w / 2 + 40, Hi - w / 2 - 40); float tx = Aim(), y1 = GY - 40; var l = WarnLine(cx, cy, tx, y1, 90, .65f); for (float t = 0; t < .65f; t += F) { if (t < .42f) tx = Aim(); facing = tx < cx ? -1 : 1; x = ClampX(x - facing * 95 * F); y -= 34 * F; l.a = new Vector2(cx, cy); l.b = new Vector2(tx, y1); yield return null; }
             Sfx("leap", 1.2f, .7f); want[Fly] = .35f; want[Rear] = -.6f; Both(Plunge); var it = GlideTo(tx - w / 2, GY - h, Max(.25f, Hypot(tx - cx, GY - cy) / 1150), "in"); while (it.MoveNext()) { var m = Mouth; hits.Add(new Box(facing > 0 ? m.x - 20 : m.x - 70, m.y - 34, 90, 64)); yield return null; } noPhysics = true;
             Sfx("slam", 1.2f); Shake(8, .3f); g.cam.Kick(facing * 5, 5); strikeT = .3f; Both(Stuck); want[Mand] = .2f; want[Crouch] = want[Open] = 1; want[Rear] = -.2f; want[Reach] = .8f; want[Fly] = 0; Zone(cx - 100, GY - 60, 200, 60, .14f); Dirt(cx, 14, 280); for (float t = 0; t < .25f; t += 1 / 60f) { x = ClampX(x + facing * 5 * (1 - t / .25f)); yield return null; } yield return .75f; Rest(); want[Fly] = 1; Sfx("buzz", 1.2f, .7f); yield return .25f; yield return GlideTo(ClampX(x), FlyY, .55f, "out"); noPhysics = true;
         }
-        IEnumerator Bombs() { airN++; FacePlayer(); want[Swell] = 1; want[Tail] = -.6f; tele = .5f; Sfx("rustle"); yield return .5f; for (int i = 0; i < 2; i++) { Lay(bead.cx + (i > 0 ? 1 : -1) * Rand(80, 200), .8f); want[Swell] = .2f; yield return .15f; want[Swell] = 1; yield return .15f; } want[Swell] = want[Tail] = 0; yield return .5f; }
+        IEnumerator Bombs() { airN++; FacePlayer(); want[Swell] = 1; want[Tail] = -.6f; tele = .5f; Sfx("rustle"); yield return .5f; for (int i = 0; i < 2; i++) { Lay(bead.cx + (i > 0 ? 1 : -1) * Rand(80, 200), .8f); want[Swell] = .2f; yield return .15f; want[Swell] = 1; yield return .15f; } want[Swell] = want[Tail] = 0; yield return .12f; }
         IEnumerator Crash()
         {   // three passes and she is spent
             noStagger = true; want[Fly] = .2f; want[Rear] = -.4f; Both(Limp); Sfx("screech", 1, .7f); tele = .4f; Warn(x - 10, GY - 60, w + 20, 60, .72f); yield return .35f; yield return GlideTo(x, GY - h, .4f, "in"); noPhysics = flying = false; vy = 0; airN = 0; Zone(x - 6, GY - 56, w + 12, 56, .1f); Sfx("slam", 1.4f, .8f); Shake(10, .4f); g.cam.Kick(0, 6); Dirt(cx - 60, 12, 280); Dirt(cx + 60, 12, 280); Ichor(Belly, 14, 360); noStagger = false; want[Fly] = 0; want[Crouch] = 1.3f; want[Open] = 1; Squash(1.2f, .8f); shiver = 1.6f; yield return 1.7f; Rest(); yield return .25f;
         }
 
+        // ================================================================= from one thing to the next
+        IEnumerator Go(IEnumerator f) { yield return f; if (mode != "fight") yield break; if (flying) yield return Sweep(); else yield return Scuttle(); }
+        IEnumerator Wind(float secs, float back)
+        {
+            float x0 = x, T = secs / speedMul; int f = facing; for (float t = 0; t < T; t += 1 / 60f) { float k = t / T; x = Clamp(x0 - f * back * Sin(PI * Mathf.Pow(k, .8f)), Lo + 4, Hi - w - 4); if (Rnd() < .2f) Dirt(cx - f * 50, 1, 80); yield return null; } x = x0;
+        }
+        IEnumerator Scuttle()
+        {
+            float d = cx < bead.cx ? -1 : 1, gap = Abs(bead.cx - cx) > 340 ? Rand(230, 270) : Rand(410, 470), to = bead.cx + d * gap; if (to < Lo + 110 || to > Hi - 110) to = bead.cx + d * 215; to = Clamp(to, Lo + 105, Hi - 105); FacePlayer(); Sfx("rustle", .5f, 1.3f); for (float t = 0; t < .75f && Abs(to - cx) > 14 && !hitWall; t += 1 / 60f) { vx = Clamp((to - cx) * 9, -520, 520) * speedMul; if (Rnd() < .25f) Dirt(cx - Sign(vx) * 60, 1, 90); yield return null; } vx = 0;
+        }
+        IEnumerator Sweep()
+        {
+            if (carried) { yield return GlideTo(ClampX(bead.cx + (cx < bead.cx ? 1 : -1) * Rand(120, 260) - w / 2), FlyY + Rand(-30, 20), .42f); noPhysics = true; yield break; }
+            int s = cx < bead.cx ? 1 : -1; float X = ClampX(bead.cx + s * Rand(170, 330) - w / 2); facing = s; yield return GlideTo(X, FlyY + Rand(-46, 24), .45f); noPhysics = true; FacePlayer();
+        }
+
         // ================================================================= up the wall
         float oy, drift; bool crawl;
+        /// The wall behind her, if it is near enough to Bead for both of them to be in the picture.
+        bool WallNear { get { float d = cx < bead.cx ? bead.cx - Lo : Hi - bead.cx; return d > 290 && d < 770; } }
         IEnumerator Pounce()
         {   // she runs up the nearer wall, looks down at you, and comes across the room
             int n = phase > 1 ? 2 : 1; for (int i = 0; i < n; i++)
             {
-                bool left = cx < arena.cx; if (i == 0 && Abs(bead.cx - arena.cx) > 260) left = bead.cx > arena.cx; if (i > 0) left = cx < arena.cx; facing = left ? -1 : 1; want[Crouch] = .4f; tele = .3f; Sfx("rustle", .9f, 1.2f); yield return .22f; crawl = true; surface = "floor"; feetRate = 14; yield return Crawl(left ? "left" : "right", Rand(200, 250), 1000, CeilY()); crawl = false;
-                want[Crouch] = .9f; Both(Raise); want[Mand] = .8f; tele = .6f; Sfx("screech", .55f, 1.15f); float Aim() => Clamp(bead.cx, Lo + 110, Hi - 110); float tx = Aim(); var z = Warn(tx - 112, GY - 74, 224, 74, .62f + .42f * speedMul); for (float t = 0; t < .62f; t += F) { if (t < .34f) tx = Aim(); z.box.x = tx - 112; yield return null; }
+                bool left = cx < bead.cx; if (i > 0 && !WallNear) break; facing = left ? -1 : 1; want[Crouch] = .4f; tele = .3f; Sfx("rustle", .9f, 1.2f); yield return .22f; crawl = true; surface = "floor"; feetRate = 14; yield return Crawl(left ? "left" : "right", Rand(200, 250), 1000, CeilY()); crawl = false;
+                want[Crouch] = .9f; Both(Raise); want[Mand] = .8f; tele = .6f; Sfx("screech", .55f, 1.15f); float Aim() => Clamp(bead.cx, Lo + 110, Hi - 110); float tx = Aim(); var z = Warn(tx - 112, GY - 74, 224, 74, .62f + .42f * speedMul); for (float t = 0; t < .62f; t += F) { y += Sin(t * 10) * 1.6f; if (t < .34f) tx = Aim(); z.box.x = tx - 112; yield return null; }
                 feet = 0; surface = "floor"; facing = tx < cx ? -1 : 1; Sfx("leap", 1, .7f); want[Fly] = .8f; want[Crouch] = 0; want[Rear] = -.5f; Both(Plunge); fx.Dust(cx, cy, 8, look.dust, 180); float x0 = x, y0 = y, x1 = ClampX(tx - w / 2), T = .42f; for (float t = 0; t < T; t += 1 / 60f) { float k = Min(1, t / T); x = Lerp(x0, x1, k); y = Lerp(y0, GY - h, k * k) - Sin(k * PI) * 34; yield return null; }
                 x = x1; y = GY - h; vy = 0; noPhysics = false; Sfx("slam", 1.1f, .9f); Shake(7, .3f); g.cam.Kick(facing * 4, 5); strikeT = .3f; Both(Stuck); want[Fly] = 0; want[Rear] = -.2f; want[Crouch] = want[Open] = 1; want[Reach] = .8f; Zone(cx - 112, GY - 74, 224, 74, .12f); Dirt(cx - 70, 9, 260); Dirt(cx + 70, 9, 260); if (i < n - 1) { yield return .3f; Rest(); }
             }
@@ -289,10 +316,10 @@ namespace Unstrung
         }
         IEnumerator Cradle()
         {   // one big egg, thrown at you slowly. Let it land and it hatches three; hit it back up and she drops everything to catch it
-            FacePlayer(); want[Swell] = 1.6f; want[Rear] = .5f; want[Tail] = 1; tele = .7f; Sfx("rustle", 1, .6f); if (!told) { told = true; g.hud.Line("", "Hit the big egg. She will come and catch it.", 2.6f); } yield return .7f;
+            FacePlayer(); want[Swell] = 1.6f; want[Rear] = .5f; want[Tail] = 1; tele = .7f; Sfx("rustle", 1, .6f); if (!told) { told = true; g.hud.Line("", "Hit the big egg. She will come and catch it.", 2.6f); } yield return Wind(.7f, 80);
             var p = Tip; float X = Clamp(OffPit(bead.cx), Lo + 120, Hi - 120), y0 = p.y - 30; const float T = 1.75f; float vy0 = (GY - 32 - y0 - .5f * 520 * T * T) / T; var b = ball = new Ball(this, p.x, y0, new Vector2((X - p.x) / T, vy0)); g.Add(b); WarnFloor(X - 46, 92, T * speedMul, 40); want[Swell] = -.3f; want[Tail] = -1; Sfx("throw", 1, .8f); Ichor(p, 10, 200); yield return .2f; Rest();
             // she keeps you busy while it falls
-            FacePlayer(); int f = facing; bool swung = false; for (float t = 0; t < 2.6f && !b.landed && !b.tossed && !b.dead; t += 1 / 60f) { if (t < .9f && DistX() > 260 && !hitWall) { FacePlayer(); vx = facing * 260 * speedMul; } else if (t < 1 && DistX() < 270 && !hitWall) { FacePlayer(); vx = -facing * 300 * speedMul; } else vx = 0; want[Mand] = .5f + Sin(t * 12) * .3f; yield return null; } vx = 0;
+            FacePlayer(); int f = facing; bool swung = false; for (float t = 0; t < 2.6f && !b.landed && !b.tossed && !b.dead; t += 1 / 60f) { if (t < .9f && DistX() > 260 && !hitWall) { FacePlayer(); vx = facing * 260 * speedMul; } else if (t < 1 && DistX() < 270 && !hitWall) { FacePlayer(); vx = -facing * 300 * speedMul; } else { FacePlayer(); vx = Sin(t * 4) * 170; } want[Mand] = .5f + Sin(t * 12) * .3f; yield return null; } vx = 0;
             if (b.tossed && !b.dead)
             {   // everything else can wait
                 harmful = false; holding = true; ClearWarnings(); Sfx("screech", .5f, 1.5f); want[Mand] = .9f; want[Rear] = .3f; want[Fly] = .7f; yield return .1f; for (float t = 0; t < 3 && !b.dead; t += 1 / 60f) { float to = Clamp(b.LandX, Lo + w / 2 + 10, Hi - w / 2 - 10) - facing * 92, dx = to - cx; if (Abs(b.LandX - cx) > 130) facing = b.LandX < cx ? -1 : 1; vx = 0; x = Clamp(x + Clamp(dx, -13, 13), Lo + 4, Hi - w - 4); if (Rnd() < .4f) Dirt(cx - facing * 60, 1, 120); if (b.y + b.h > GY - 74 && b.vy > 0) break; yield return null; }

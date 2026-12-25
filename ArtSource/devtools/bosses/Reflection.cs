@@ -35,7 +35,7 @@ namespace Unstrung
 
         // ================================================================= the body: Bead's own motor, with a script for hands
         void Neutral() { inp.x = inp.y = 0; inp.jump = inp.dash = false; } void Jump(bool held = true) { inp.jumpP = true; inp.jump = held; } void Dash() => inp.dashP = inp.dash = true; void Face() => mot.facing = DirTo(); void After(float t, Action fn) => timers.Add((t / speedMul, fn));
-        float L0 => arena.x; float L1 => arena.x + arena.w; float Rec(float t) => t * (red ? .5f : phase >= 3 ? .58f : phase == 2 ? .7f : .85f); int To(float dead = 8) { float d = bead.cx - cx; return Abs(d) > dead ? d > 0 ? 1 : -1 : 0; } bool NearWall(float m) => x - L0 < m || L1 - x - w < m; bool Low => mot.grounded && y + h > groundY - 6;
+        float L0 => arena.x; float L1 => arena.x + arena.w; float Rec(float t) => t * (red ? .5f : phase >= 3 ? .52f : phase == 2 ? .58f : .76f); int To(float dead = 8) { float d = bead.cx - cx; return Abs(d) > dead ? d > 0 ? 1 : -1 : 0; } bool NearWall(float m) => x - L0 < m || L1 - x - w < m; bool Low => mot.grounded && y + h > groundY - 6;
         void Body(float dt)
         {
             if (stunT > 0) { stunT -= dt; inp.x = 0; }
@@ -122,7 +122,7 @@ namespace Unstrung
         struct Look_ { public float t, x, up, vx, vy; public int face, swing; public bool air; } readonly List<Look_> seen = new List<Look_>();
         Look_ Late(float by) { if (seen.Count == 0) return new Look_ { x = bead.cx, face = bead.m.facing }; float want = clock - by; int i = seen.Count - 1; while (i > 0 && seen[i].t > want) i--; return seen[i]; }
         class Glass_ { public float x, y, vy, show, crack; public bool broke, front = true, glare, landed = true; public SpriteRenderer frame, sheen; public Twin img; public Look_ look; }
-        readonly List<Glass_> glasses = new List<Glass_>(); class Bar { public SpriteRenderer r; public DynSolid solid; public float x, w, from, to, k; } readonly List<Bar> bars = new List<Bar>(); SpriteRenderer veil; float veilK, veilTo; int real = -1, picked = -1, tried; bool asking, red; float axisX;
+        readonly List<Glass_> glasses = new List<Glass_>(); class Bar { public SpriteRenderer r; public DynSolid solid; public float x, w, from, to, k; } readonly List<Bar> bars = new List<Bar>(); SpriteRenderer veil; float veilK, veilTo; int real = -1, picked = -1, tried; float big; bool asking, red; float axisX;
         void Mirrors(float dt)
         {
             foreach (var q in glasses)
@@ -150,9 +150,13 @@ namespace Unstrung
         // ---- Which One: it goes into the glass. All three mirrors show Bead, and one of them is late. Hop, look, and hit that one
         IEnumerator Which()
         {
-            noStagger = true; yield return Into(); noStagger = true; int before = real; do real = UnityEngine.Random.Range(0, glasses.Count); while (real == before && glasses.Count > 1); picked = -1; asking = true; if (tried++ < 2) fx.Text(bead.cx, bead.cy - 74, "One of them is late.", Pale, 16); float T = phase >= 3 ? 4 : tried < 2 ? 5.4f : 4.4f;
+            noStagger = true; yield return Into(); noStagger = true; int before = real; do real = UnityEngine.Random.Range(0, glasses.Count); while (real == before && glasses.Count > 1); picked = -1; asking = true; if (tried++ < 2) fx.Text(arena.cx, groundY - 218, "One of them is late.", Pale, 16); float T = phase >= 3 ? 3.3f : tried < 2 ? 4.2f : 3.5f, spit = 1.7f; int from = 0; yield return .12f; if (bead.m.grounded) { bead.m.vy = -400; bead.Impulse(.76f, 1.3f); } fx.Ring(bead.cx, groundY - 8, 6, 70, .3f, Pale); Shake(3, .2f); Sfx("glassHit", .7f, .7f);
             for (float t = 0; t < T && asking; t += 1 / 60f)
             {
+                if (t > spit && picked < 0 && t < T - .7f)
+                {   // a splinter out of one of them, whichever
+                    spit = t + (phase >= 3 ? .95f : 1.2f); var m = glasses[from++ % glasses.Count]; var o = new Vector2(m.x, groundY - 92); float a = Atan2(bead.cy - o.y, bead.cx - o.x); WarnLine(o.x, o.y, o.x + Cos(a) * 900, o.y + Sin(a) * 900, 18, .5f); Sfx("tick", .9f, .6f); After(.5f, () => { if (ctl == "glass" && mode == "fight") { Fire(o.x, o.y, Cos(a) * 620, Sin(a) * 620, new Opt { art = "shot/reflection_shard", r = 9, life = 1.6f, parry = true, parryDmg = 12, color = "#5fd8dc" }).tr.localScale = Vector3.one * 1.35f; Glass(o.x, o.y, 6, 200); Sfx("glassHit", .6f, 1.2f); } });
+                }
                 if (picked >= 0)
                 {
                     var q = glasses[picked]; if (picked == real)
@@ -169,7 +173,7 @@ namespace Unstrung
         // ---- Through: in at one mirror and out of another
         IEnumerator Through()
         {
-            for (int n = 0; n < (phase >= 3 ? 2 : 1); n++) { yield return Into(); Glass_ to = null; float best = -1; foreach (var q in glasses) { float d = Abs(q.x - bead.cx); if (q != ripple && d > 60 && (best < 0 || d < best)) { best = d; to = q; } } to ??= glasses[0]; to.glare = true; Sfx("tick", 1.2f, .6f); yield return .3f; OutOf(to); fx.Ring(to.x, groundY - 40, 6, 80, .3f, Pale); Sfx("phase", .8f, 1.1f); yield return Rush(DirTo(), .42f); yield return .2f; }
+            for (int n = 0; n < 2; n++) { yield return Into(); Glass_ to = null; float best = -1; foreach (var q in glasses) { float d = Abs(q.x - bead.cx); if (q != ripple && d > 60 && (best < 0 || d < best)) { best = d; to = q; } } to ??= glasses[0]; to.glare = true; Sfx("tick", 1.2f, .6f); yield return .3f; OutOf(to); fx.Ring(to.x, groundY - 40, 6, 80, .3f, Pale); Sfx("phase", .8f, 1.1f); yield return Rush(DirTo(), .42f); yield return .2f; }
             Neutral(); yield return Rec(.6f);
         }
 
@@ -194,9 +198,9 @@ namespace Unstrung
         // ================================================================= choosing: between attacks it plays neutral like a person would
         protected override IEnumerable<Attack> Attacks()
         {
-            float d = DistX(); bool two = phase >= 2; if (red) yield return new Attack("late", () => Play(Behind()), 3); if (two && !red) { yield return new Attack("which", () => Play(Which()), 1.2f); yield return new Attack("through", () => Play(Through()), 2.4f); }
+            float d = DistX(); bool two = phase >= 2; if (red) yield return new Attack("late", () => Play(Behind()), 3); if (two && !red) { yield return new Attack("which", () => Play(Which()), .9f); yield return new Attack("through", () => Play(Through()), 2.4f); }
             yield return new Attack("string", () => Play(String()), d < 320 ? 3 : 1.2f); yield return new Attack("pogo", () => Play(PogoHunt()), 2.3f); yield return new Attack("shard", () => Play(ShardToss()), d > 220 ? 2.4f : .8f); yield return new Attack("wall", () => Play(WallDance()), 1.5f); yield return new Attack("pound", () => Play(LeadHeart()), 1.6f); yield return new Attack("comet", () => Play(CometRoll()), 1.5f);
-            yield return new Attack("copy", () => Play(Copycat()), 1.8f, () => lastAct != ""); yield return new Attack("mirror", () => Play(MirrorDance()), 1.2f, () => phase >= 2 && !red); yield return new Attack("buff", () => Play(Buff()), 2.2f, () => two && !red && buffs < 2 && hp < maxHp * .62f);
+            yield return new Attack("copy", () => Play(Copycat()), 1.8f, () => lastAct != ""); yield return new Attack("mirror", () => Play(MirrorDance()), 1.2f, () => phase >= 2 && !red); yield return new Attack("buff", () => Play(Buff()), 2.2f, () => two && !red && buffs < 1 && hp < maxHp * .62f);
         }
         IEnumerator Play(IEnumerator move) { hurry = false; yield return move; Neutral(); if (!hurry) yield return Footsies(); }
         /// Onto the arena floor, dropping through a bar if it stands on one.
@@ -204,7 +208,7 @@ namespace Unstrung
         void Signal(float t) { cue = ovalL = t / speedMul; ovalT = 0; tele = t; Sfx("charge", .9f, 1.15f); fx.Spark(cx + mot.facing * 5, cy - 2, 4, Pale, 160); }
         IEnumerator Footsies()
         {
-            float T = Rand(.2f, .55f) * (red ? .3f : phase >= 3 ? .6f : 1), want = Rand(150, 230);
+            float T = Rand(.12f, .38f) * (red ? .3f : phase >= 3 ? .6f : 1), want = Rand(150, 230);
             for (float t = 0; t < T; t += 1 / 60f)
             {
                 if (Whiffed() && (phase >= 2 || Rnd() < .02f)) { Neutral(); answered = true; yield return String(.35f); yield break; }
@@ -377,8 +381,8 @@ namespace Unstrung
             for (int i = 0; i < glasses.Count; i++)
             {
                 var q = glasses[i]; string want = A + (q.broke ? "mirror2" : "mirror"); if (q.frame.sprite.name != want) q.frame.sprite = Art.Get(want); q.frame.color = Color.Lerp(q.frame.color, woke && phase < 2 ? new Color(.72f, .6f, .74f) : Color.white, U.Damp(1.5f, dt)); q.sheen.color = Color.white.A(q.broke ? 0 : q.front ? 1 : .34f); q.sheen.sortingOrder = q.front ? Art.Actor + 4 : Art.Prop + 3; var at = U.W(q.x, groundY + q.y); q.frame.transform.position = q.sheen.transform.position = at;
-                if (q.show > .02f && q.img == null) q.img = new Twin(new Rig(g.actors, "boss/reflection", Art.Prop + 2), g.actors, Art.Prop + 2, false); if (q.img == null) continue; bool on = q.show > .02f; q.img.On(on); if (!on) continue; q.img.red = !q.glare; var e = q.glare ? new Look_ { x = bead.cx, face = bead.cx < q.x ? -1 : 1, swing = 0 } : Late(i == real ? .55f : 0);
-                float off = Clamp((e.x - q.x) * .16f, -40, 40); var foot = U.W(q.x + off, groundY - 24 - Min(105, e.up * .6f)); q.img.rig.Pose(dt); q.img.rig.root.position = foot; var z = new Vector2(q.show, q.show); q.img.rig.root.localScale = new Vector3(z.x, z.y, 1); q.img.Show(new Shot_ { x = q.x, y = 0, vx = Abs(off) < 40 ? e.vx * .3f : 0, vy = e.vy * .5f, atk = -1, sx = 1, sy = 1, face = e.face, air = e.air }, foot, z, dt, false, 0, q.glare ? 1 : 0, 0, 0, 0, g.frozen, false, 1);
+                if (q.show > .02f && q.img == null) q.img = new Twin(new Rig(g.actors, "boss/reflection", Art.Prop + 2), g.actors, Art.Prop + 2, false); if (q.img == null) continue; bool on = q.show > .02f; q.img.On(on); if (!on) continue; q.img.red = !q.glare; var e = q.glare ? new Look_ { x = bead.cx, face = bead.cx < q.x ? -1 : 1, swing = 0 } : Late(i == real ? .6f : 0);
+                float off = asking ? Clamp((e.x - bead.cx) * .3f + Clamp((bead.cx - q.x) * .06f, -18, 18), -44, 44) : Clamp((e.x - q.x) * .16f, -40, 40); var foot = U.W(q.x + off, groundY - 24 - Min(105, e.up * (asking ? 1.05f : .6f))); q.img.rig.Pose(dt); q.img.rig.root.position = foot; big = Mathf.MoveTowards(big, asking ? 1 : 0, dt * 2); float zz = q.show * (1 + .6f * big); var z = new Vector2(zz, zz); q.img.rig.root.localScale = new Vector3(z.x, z.y, 1); q.img.Show(new Shot_ { x = q.x, y = 0, vx = Abs(off) < 40 ? e.vx * .3f : 0, vy = e.vy * .5f, atk = -1, sx = 1, sy = 1, face = e.face, air = e.air }, foot, z, dt, false, 0, q.glare ? 1 : 0, 0, 0, 0, g.frozen, false, 1);
             }
             foreach (var q in bars) { float k = q.k < 1 ? q.k * q.k * (3 - 2 * q.k) : 1; q.r.transform.position = U.W(q.x, Mathf.Lerp(q.from, q.to, k)); q.r.color = Color.white.A(mode == "dying" ? Mathf.Clamp01(1.5f - dieT) : 1); }
         }

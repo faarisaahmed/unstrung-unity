@@ -94,6 +94,8 @@
   sprite(B + '.pool', 480, 130, P, .5, 34 / 130, c => { const s = S([[14, 102], [60, 74], [130, 78], [190, 58], [260, 74], [330, 60], [410, 80], [466, 104], [400, 118], [240, 122], [80, 118]]); G(c, s, LIME, { w: 9, seed: 4, sh: .1, base: .66, size: 14 }); for (const [x, y, r] of [[110, 74, 19], [214, 50, 25], [318, 58, 18], [392, 84, 13]]) { const e = ell(x, y, r, r * .95); fill(c, e, '#f4ffb0', .9); outline(c, e, 6); K.hi(c, [[x - r * .5, y], [x - r * .2, y - r * .5]], 5); } K.hi(c, [[60, 92], [150, 90], [240, 82]], 6, '#fdffd9'); }, 3);
   // two small eyes in the wall
   sprite(B + '.peek.glow', 170, 110, P, .5, .5, c => { for (const d of [-1, 1]) { glow(c, 85 + d * 30, 55, 40, '#ffcf54', .5); fill(c, ell(85 + d * 30, 55, 14, 19, 0, 18), '#fff3c0'); } }, 0);
+  // her shadow on the floor when she is above it
+  sprite(B + '.shade', 620, 110, P, .5, .5, c => { for (const [R, a] of [[1, .5], [.86, .55], [.7, .6]]) fill(c, ell(310, 55, 300 * R, 48 * R, 0, 24, .03, R * 7), '#0b0612', a); }, 3);
   // a slab of comb to stand on, hung on two threads. 0,0 = the middle of its upper edge; 6 units long
   sprite(B + '.comb', 980, 330, P, .5, 1 - 60 / 330, c => { const R = 44, hex = (x, y, r) => poly([...Array(6)].map((_, i) => [x + Math.cos(i * 1.0472 + .5236) * r, y + Math.sin(i * 1.0472 + .5236) * r]), (x + y) | 0, 2, 16), r = Rng(6), cells = [];
     for (let j = 0; j < 3; j++) for (let i = 0; i < 12 - j * 3; i++) cells.push([72 + i * 76 + j * 114, 104 + j * 66, j]);

@@ -14,13 +14,13 @@
 {"id":"vitrius","name":"Vitrius","epithet":"The Glassblower","area":"kilns","hp":950,"reward":[{"item":"ability","id":"pound"},{"item":"greatBead","id":"kilns"}]}
 {"id":"cindertwins","name":"Cinder Twins","epithet":"Ash & Ember","area":"kilns","hp":980,"optional":true,"reward":[{"item":"knot","id":"emberknot"},{"item":"ore"}]}
 {"id":"prismwarden","name":"Prism Warden","epithet":"Keeper of the Many Lights","area":"mirror","hp":880,"reward":[{"item":"ability","id":"comet"},{"item":"greatBead","id":"mirror"}]}
-{"id":"reflection","name":"The Reflection","epithet":"Bead, Again","area":"mirror","hp":1170,"optional":true,"reward":[{"item":"knot","id":"echoshard"},{"item":"ring"}]}
+{"id":"reflection","name":"The Reflection","epithet":"Bead, Again","area":"mirror","hp":1060,"optional":true,"reward":[{"item":"knot","id":"echoshard"},{"item":"ring"}]}
 {"id":"carillon","name":"Carillon","epithet":"The Great Bell Wakes","area":"bellfry","hp":1320,"reward":[{"item":"ability","id":"dbljump"},{"item":"greatBead","id":"bellfry"}]}
 {"id":"galeharrow","name":"Galeharrow","epithet":"Wind Without Rest","area":"bellfry","hp":1050,"optional":true,"reward":[{"item":"knot","id":"featherknot"},{"item":"notch"}]}
 {"id":"quill","name":"Archivist Quill","epithet":"Who Writes Every Ending","area":"archive","hp":950,"reward":[{"item":"ability","id":"shrink"},{"item":"greatBead","id":"archive"}]}
 {"id":"inkwraith","name":"Inkwraith","epithet":"A Blot That Learned to Hate","area":"archive","hp":1080,"optional":true,"reward":[{"item":"ability","id":"howl"}]}
-{"id":"gnash","name":"Broodmother Gnash","epithet":"Queen of the Warrens","area":"warrens","hp":1500,"reward":[{"item":"ability","id":"hook"},{"item":"greatBead","id":"warrens"}]}
-{"id":"stingercourt","name":"The Stinger Court","epithet":"Three Blades, One Throne","area":"warrens","hp":1560,"optional":true,"reward":[{"item":"ability","id":"shardUp"},{"item":"knot","id":"luckythread"},{"item":"ore"}]}
+{"id":"gnash","name":"Broodmother Gnash","epithet":"Queen of the Warrens","area":"warrens","hp":1350,"reward":[{"item":"ability","id":"hook"},{"item":"greatBead","id":"warrens"}]}
+{"id":"stingercourt","name":"The Stinger Court","epithet":"Three Blades, One Throne","area":"warrens","hp":1200,"optional":true,"reward":[{"item":"ability","id":"shardUp"},{"item":"knot","id":"luckythread"},{"item":"ore"}]}
 {"id":"rimehorn","name":"Rimehorn","epithet":"The Frozen Stag","area":"frost","hp":2560,"reward":[{"item":"ability","id":"unravel"},{"item":"greatBead","id":"frost"}]}
 {"id":"sentinel","name":"Frostbound Sentinel","epithet":"Who Guards the Last Warmth","area":"frost","hp":950,"optional":true,"reward":[{"item":"knot","id":"rimeknot"},{"item":"bearing"}]}
 {"id":"weaver","name":"The Weaver","epithet":"Who Made the Strand","area":"loom","hp":3200,"reward":[{"item":"key","id":"moonKey"}]}
