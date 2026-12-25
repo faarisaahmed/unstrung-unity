@@ -78,6 +78,9 @@
   lone('mirror', [-300, -900, 300, 10], [0, 0], mirror(0), 130, 7); lone('mirror2', [-300, -900, 300, 10], [0, 0], mirror(1), 130, 7);
   lone('sheen', [-220, -706, 220, -78], [0, 0], c => { const [x, y, w, h] = glassOf, q = ell(x, y, w - 4, h - 4, 0, 40); clipTo(c, q, () => { fill(c, q, '#1b2a55', .42); fill(c, [[x - w, y + 150], [x + 40, y - h], [x + 150, y - h], [x - w, y + 290]], '#ffffff', .22); fill(c, [[x - 60, y + h], [x + w, y - 60], [x + w, y - 20], [x - 20, y + h]], '#ffffff', .14); }); }, 130, 0);
 
+  // a bar of the room as it is on the other side: the same bar, in glass. 0,0 = its upper left corner; 7 units long
+  lone('bar', [-26, -20, 936, 62], [0, 0], c => { const q = poly([[-14, 2], [40, -4], [880, -4], [924, 4], [918, 34], [860, 42], [30, 42], [-10, 32]], 5, 1.4, 60); G(c, q, SILV, { size: 14, seed: 6, w: 0, base: .5, sh: .3 }); clipTo(c, q, () => { fill(c, [[-20, -6], [930, -6], [930, 6], [-20, 6]], '#ffffff', .75); for (let i = 0; i < 9; i++) { const x = 40 + i * 104; fill(c, [[x, 50], [x + 40, -10], [x + 62, -10], [x + 22, 50]], i % 2 ? PALE : CYAN, .32); ink(c, [[x + 70, 44], [x + 84, 16], [x + 78, -4]], 3.5, { col: '#4a5c90', a: .7 }); } }); outline(c, q, 9, { seed: 3 }); for (const x of [120, 450, 790]) for (const k of [0, 12, 24]) yarn(c, spline([[x + k, -8], [x + k + 4, 18], [x + k, 46]]), 11, CYAN, { seed: x + k }); }, 130, 5);
+
   // ================================================================= its head, for the hoop
   sprite('face/reflection', 300, 300, 200, .5, .5, c => {
     c.save(); trace(c, ell(150, 150, 140, 140)); c.closePath(); c.clip(); c.translate(150, 158); for (const [a, L, i] of [[-1.05, 100, 1], [-.62, 120, 2], [-.2, 104, 3], [.2, 124, 4], [.62, 106, 5], [1.05, 118, 6]]) { c.save(); c.rotate(a); c.translate(0, -88); splinter(c, L * .62, 42, 0, 1, i); c.restore(); }
