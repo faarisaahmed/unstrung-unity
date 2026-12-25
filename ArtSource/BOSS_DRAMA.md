@@ -36,3 +36,11 @@ Standing rules from the player: true 2D and hand-drawn; plain simple eyes, no de
 - **Prism Warden**: one white light split. In phase 2 it becomes coloured selves in different places that fight as a team (each colour one behaviour); mirrors hang in the room and beams turn corners; it steps out of mirrors, stands on walls. Last act: white again, everything at once but in a learnable round.
 - **Petalmaw**: rooted, so the *room* is its body. Entrance: a pretty flower and a quiet room; Bead is already standing on it. Heads on long necks come from the floor, walls and ceiling, vines swing, the jaw is under the floor. Phase 2 it tears itself out by the roots and walks on them, up the walls. Last act: it blooms.
 - **Inkwraith**: (being done by the lead) the scary one.
+
+## The bar: the Inkwraith (done)
+`Inkwraith.cs` + `InkwraithCrawl.cs`. It enters as Bead's own shadow, which walks on when Bead stops, stands up, opens two eyes, grows eight legs and goes up the wall while the lamps go out one by one. It has two bodies (one tall, one that runs round the inside edge of the room), hangs head down and swings like a clock weight, hides among false eyes in the dark, and drowns the floor for good in its last act. From 99 % standing still and 2-3 cells to 55 % and 14.
+What that taught:
+- `Mood()` below 1 also darkens the painted distance now, so .4 is dusk and .08 is night. Keep the first act bright (.9+), or the dark means nothing later. Give the boss its own lamp (`Art.Lamp(g.actors, colour, intensity, radius)`, killed in `Gone()`) and raise it as the room falls.
+- `Wide(1.12f)` in `OnStart` keeps the ceiling in the picture.
+- `strip.sh <id> @Method ...` runs any script of the class by name (phase changes: `@Dark`).
+- A connecting move (run, leap, dive) before every standing move is what fixes "planted". The standing moves can stay as they were.

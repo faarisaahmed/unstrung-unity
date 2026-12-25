@@ -122,10 +122,16 @@ namespace Unstrung
         public void Mood(Color c, float strength, float seconds = 1, float exposure = 0) { if (mood < .02f) { moodC = c; moodI = strength; moodE = exposure; } else { float k = mood; moodC = Color.Lerp(look.sun, moodC, k); moodI = Mathf.Lerp(BaseI, moodI, k); (fromC, fromI, fromE, moodX) = (moodC, moodI, moodE * k, 0); moodC = c; moodI = strength; moodE = exposure; mood = 1; } moodTo = 1; moodRate = 1 / Mathf.Max(.02f, seconds); }
         public void Unmood(float seconds = 1) { moodTo = 0; moodRate = 1 / Mathf.Max(.02f, seconds); }
         Color fromC; float fromI, fromE, moodX = 1; float BaseI => room.dark ? .1f : look.sunI; Color BaseC => room.dark ? Color.Lerp(look.sun, new Color(.55f, .6f, 1), .5f) : look.sun;
+        // the painted distance is not lit by the lamps, so when they go down a dark sheet comes between it and the room
+        SpriteRenderer veil; void Veil(Color c, float dark)
+        {
+            if (dark < .01f) { if (veil) veil.enabled = false; return; } if (!veil) { var n = Kit.Node("veil", cam.cam.transform); veil = n.gameObject.AddComponent<SpriteRenderer>(); veil.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(.5f, .5f), 4); veil.sharedMaterial = Art.Unlit; veil.sortingOrder = Art.Guide - 4; n.localPosition = new Vector3(0, 0, 10); n.localScale = new Vector3(120, 80, 1); }
+            veil.enabled = true; var v = c * .05f; v.a = Mathf.Pow(dark, .8f) * .94f; veil.color = v;
+        }
         void Light(float dt = 0)
         {
             if (dt == 0) { mood = moodTo = 0; moodX = 1; } if (dt > 0 && mood == 0 && moodTo == 0) return; mood = Mathf.MoveTowards(mood, moodTo, dt * moodRate); moodX = Mathf.MoveTowards(moodX, 1, dt * moodRate); float e = Mathf.SmoothStep(0, 1, moodX), k = Mathf.SmoothStep(0, 1, mood); var c = e < 1 ? Color.Lerp(fromC, moodC, e) : moodC; float i = e < 1 ? Mathf.Lerp(fromI, moodI, e) : moodI, x = e < 1 ? Mathf.Lerp(fromE, moodE, e) : moodE;
-            sun.color = Color.Lerp(BaseC, c, k); sun.intensity = Mathf.Lerp(BaseI, i, k); var bg = room.dark ? look.bg.X(.35f) : look.bg; cam.cam.backgroundColor = Color.Lerp(bg, bg * c * Mathf.Min(1, i), k); cam.Tint(Color.Lerp(Color.white, c, k * .35f), .08f + x * k);
+            sun.color = Color.Lerp(BaseC, c, k); sun.intensity = Mathf.Lerp(BaseI, i, k); var bg = room.dark ? look.bg.X(.35f) : look.bg; cam.cam.backgroundColor = Color.Lerp(bg, bg * c * Mathf.Min(1, i), k); cam.Tint(Color.Lerp(Color.white, c, k * .35f), .08f + x * k); Veil(c, k * Mathf.Clamp01(1 - i));
         }
 
         // ---- walls that break, and walls that were never there

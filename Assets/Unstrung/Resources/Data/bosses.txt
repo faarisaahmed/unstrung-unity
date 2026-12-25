@@ -18,7 +18,7 @@
 {"id":"carillon","name":"Carillon","epithet":"The Great Bell Wakes","area":"bellfry","hp":1320,"reward":[{"item":"ability","id":"dbljump"},{"item":"greatBead","id":"bellfry"}]}
 {"id":"galeharrow","name":"Galeharrow","epithet":"Wind Without Rest","area":"bellfry","hp":1050,"optional":true,"reward":[{"item":"knot","id":"featherknot"},{"item":"notch"}]}
 {"id":"quill","name":"Archivist Quill","epithet":"Who Writes Every Ending","area":"archive","hp":1720,"reward":[{"item":"ability","id":"shrink"},{"item":"greatBead","id":"archive"}]}
-{"id":"inkwraith","name":"Inkwraith","epithet":"A Blot That Learned to Hate","area":"archive","hp":1320,"optional":true,"reward":[{"item":"ability","id":"howl"}]}
+{"id":"inkwraith","name":"Inkwraith","epithet":"A Blot That Learned to Hate","area":"archive","hp":1080,"optional":true,"reward":[{"item":"ability","id":"howl"}]}
 {"id":"gnash","name":"Broodmother Gnash","epithet":"Queen of the Warrens","area":"warrens","hp":1500,"reward":[{"item":"ability","id":"hook"},{"item":"greatBead","id":"warrens"}]}
 {"id":"stingercourt","name":"The Stinger Court","epithet":"Three Blades, One Throne","area":"warrens","hp":1560,"optional":true,"reward":[{"item":"ability","id":"shardUp"},{"item":"knot","id":"luckythread"},{"item":"ore"}]}
 {"id":"rimehorn","name":"Rimehorn","epithet":"The Frozen Stag","area":"frost","hp":2560,"reward":[{"item":"ability","id":"unravel"},{"item":"greatBead","id":"frost"}]}
