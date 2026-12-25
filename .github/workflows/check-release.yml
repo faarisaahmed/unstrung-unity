@@ -27,7 +27,7 @@ jobs:
           $d = "$env:LOCALAPPDATA\Programs\UNSTRUNG"; $p = Start-Process "$d\UNSTRUNG.exe" "-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile $PWD\game.log -shot $PWD\title.png" -PassThru
           if (!$p.WaitForExit(300000)) { $p.Kill(); Get-Content game.log -Tail 60; throw 'did not finish' }
           Get-Content game.log | Select-Object -First 200; if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }
-          if (!(Test-Path title.png)) { throw 'no picture' }; if (Select-String -Path game.log -Pattern 'Exception|no art:|Crash!!!|decompressing texture') { throw 'errors in the log' }
+          if (!(Test-Path title.png)) { throw 'no picture' }; if (Select-String -Path game.log -Pattern 'Exception|no art:|Crash!!!|decompress') { throw 'errors in the log' }
       - name: Update keeps saves, uninstall keeps saves
         run: |
           $d = "$env:LOCALAPPDATA\Programs\UNSTRUNG"; $k = 'HKCU:\Software\Unstrung\UNSTRUNG'; if (!(Test-Path $k)) { New-Item $k -Force | Out-Null }; Set-ItemProperty $k test_save kept
@@ -50,7 +50,25 @@ jobs:
         run: |
           /Applications/UNSTRUNG.app/Contents/MacOS/UNSTRUNG -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile $PWD/game.log -shot $PWD/title.png & P=$!
           for i in $(seq 300); do kill -0 $P 2>/dev/null || break; sleep 1; done; if kill -0 $P 2>/dev/null; then kill -9 $P; tail -60 game.log; echo 'did not finish'; exit 1; fi
-          head -200 game.log; test -s title.png; ! grep -E 'Exception|no art:|decompressing texture' game.log
+          head -200 game.log; test -s title.png; ! grep -E 'Exception|no art:|decompress' game.log
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "${{ matrix.os }}", path: "title.png\ngame.log" }
+  looks:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: docs }
+      - uses: actions/download-artifact@v4
+        with: { path: shots }
+      - run: pip install -q pillow
+      - name: Every title screen looks like docs/title.jpg
+        shell: python
+        run: |
+          import glob, sys
+          from PIL import Image, ImageChops, ImageStat
+          small = lambda p: Image.open(p).convert('RGB').resize((32, 18), Image.BOX); bad = False
+          for p in sorted(glob.glob('shots/*/title.png')):
+              d = sum(ImageStat.Stat(ImageChops.difference(small(p), small('docs/title.jpg'))).mean) / 3; print(p, round(d, 1)); bad |= d > 25
+          sys.exit(bad)
