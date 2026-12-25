@@ -1,5 +1,5 @@
-// The Glint Hoarder, Who Kept Everything: an old velvet coin purse that learned to eat. Its jaws are the brass clasp, its teeth bent pins,
-// and it has carried everything it ever swallowed on its back. Drawn in one shared space at 128 px a unit, feet on 0, looking left.
+// The Glint Hoarder, Who Kept Everything: a thin old crocodile sewn out of coin purses. Its jaws are the brass clasp, its teeth bent pins,
+// and it walks upright because everything it ever kept is roped to its back. 128 px a unit, looking left; the engine poses every bone.
 {
   const K = window.K20, { S, G, ell, poly } = K, B = 'boss/hoarder', P = 128;
   const HIDE = ['#06121c', '#0f2b36', '#1d4d51', '#3a7b72', '#7fb99b', '#d8f0c8'], HIDE2 = ['#040c14', '#0a1e28', '#143839', '#28574f', '#4f8470'], LINE = ['#16040f', '#360a22', '#661835', '#9c3247', '#d97a68'];
@@ -33,79 +33,126 @@
   const velvet = (c, s, o = {}) => G(c, s, o.cols || HIDE, { size: 26, w: 12, base: .62, gx: .16, gy: .3, sh: .55, seed: 3, ...o, in: b => { const r = Rng(o.seed || 3), n = b.w * b.h / 190; for (let i = 0; i < n; i++) { const x = b.x + r.r(-b.w, b.w), y = b.y + r.r(-b.h, b.h), li = (b.x - x) / b.w * .5 + (b.y - y) / b.h * .8 + r.r(-.4, .4), a = 1.9 + r.r(-.3, .3), L = r.r(9, 24); ink(c, [[x, y], [x + Math.cos(a) * L, y + Math.sin(a) * L]], r.r(2, 3.6), { col: li > .1 ? (o.cols || HIDE)[4] : (o.cols || HIDE)[0], a: li > .1 ? .5 : .6, t0: .3, t1: .8 }); } o.on?.(b); } });
   // sequins sewn on in rows, like the scales of a pangolin
   const sequin = (c, x, y, r, a, t, sd) => at(c, x, y, a, 1, () => { const s = S([[-r * .8, -r * .5], [0, -r * .75], [r * .8, -r * .5], [r * .84, r * .2], [0, r], [-r * .84, r * .2]], 2); G(c, s, HIDE, { size: 9, w: 6, seed: sd, sh: .2, tone: (X, Y) => t - Y / r * .2 - X / r * .1 }); ink(c, spline([[-r * .72, r * .22], [0, r * .84], [r * .72, r * .22]]), 5.5, { col: GOLD[t > .5 ? 3 : 2], t0: .2, t1: .2 }); fill(c, ell(0, -r * .32, 4, 4), INK); if (t > .5) K.hi(c, [[-r * .5, -r * .1], [-r * .2, -r * .42]], 4); });
-  const body = c => {
-    velvet(c, S([[-262, -214], [-214, -300], [-90, -352], [70, -364], [236, -330], [330, -246], [346, -150], [290, -72], [160, -34], [-40, -26], [-190, -54], [-258, -120]]), { seed: 5, on: () => {
-      const e = spline([[-280, -196], [-226, -128], [-90, -92], [90, -92], [260, -60], [300, 0]]), q = [...e, [300, 20], [-300, 20], [-300, -200]]; G(c, q, BELLY, { w: 9, size: 22, seed: 4, base: .7, gx: .2, gy: .3 }); for (let i = 0; i < 9; i++) { const x = -262 + i * 62; ink(c, spline([[x, -200], [x + 24, -90], [x + 10, -20]]), 6, { col: BELLY[0], a: .8 }); } K.stitch(c, e.map(([x, y]) => [x, y + 15]), 22, 12, 4.5, GOLD[3], 0);
-      for (let j = 0; j < 4; j++) for (let i = 8 - j; i >= 0; i--) { const x = -196 + i * 62 + j * 29, y = -300 + j * 46 + Math.pow((x - 40) / 260, 2) * 34; if (y < -118 + (x > 200 ? 30 : 0)) sequin(c, x, y, 37, (x - 40) / 900, .78 - j * .1 - i * .035, i + j * 9); }
-    } });
-    // the seam it was closed with, and closed again
-    for (let i = 0; i < 6; i++) ink(c, spline([[-236 + i * 14, -206 + i * 17], [-216 + i * 14, -216 + i * 17]]), 6, { col: '#f3dcb8' });
-  };
-  // -------------------------------------------------------------- head: hinge of the jaw at 0,0
   const frame = (c, p, w = 25) => { ink(c, p, w + 13, { t0: 0, t1: 0 }); ink(c, p, w, { col: FRAME[2], t0: 0, t1: 0 }); ink(c, p.map(([x, y]) => [x, y - w * .2]), w * .46, { col: FRAME[4], t0: .1, t1: .1 }); ink(c, p.map(([x, y]) => [x, y + w * .34]), w * .2, { col: FRAME[1], t0: 0, t1: 0 }); };
   const tooth = (c, x, y, L, a, w = 17) => at(c, x, y, a, 1, () => G(c, [[-w, 0], [w, 0], [w * .42, L * .55], [-w * .3, L], [-w * .7, L * .5]], TOOTH, { w: 7, size: 8, sh: .25, tone: X => .85 - X / w * .2 }));
-  const skullS = [[60, 30], [92, -36], [66, -112], [4, -162], [-70, -176], [-128, -160], [-184, -120], [-262, -104], [-322, -84], [-352, -46], [-346, -6], [-180, 6]];
-  const skull = c => {
-    // the far socket has nothing in it but a coin
-    coin(c, -196, -138, 40, .96, -.1, .72, 4); ink(c, spline([[-238, -128], [-222, -176], [-184, -184], [-152, -160]]), 15);
-    for (const [x, L] of [[-316, 60], [-262, 44], [-212, 58], [-160, 42], [-112, 54], [-66, 38]]) tooth(c, x, 0, L, r3(x), 17);
-    velvet(c, S(skullS), { seed: 8, size: 20, on: () => {
-      // gathers, where the cloth is caught in the clasp
-      for (let i = 0; i < 13; i++) { const x = -330 + i * 29, h = 58 + (i % 3) * 22 + (i > 7 ? 26 : 0); ink(c, spline([[x, 8], [x + 5, -h * .5], [x + 20, -h]]), 9, { col: HIDE[0], a: .85, t0: .1, t1: .9 }); ink(c, spline([[x + 11, 8], [x + 15, -h * .45], [x + 27, -h * .85]]), 6, { col: HIDE[4], a: .75, t0: .1, t1: .9 }); }
-      for (const [x, y, k] of [[34, -110, 30], [62, -64, 30], [-6, -146, 26]]) sequin(c, x, y, k, .5, .6, x);
-    } });
-    for (const [x, y] of [[-318, -64], [-300, -72]]) fill(c, ell(x, y, 5, 9, .5), INK);
-    fill(c, ell(-104, -78, 66, 56, -.1), '#07101a'); ink(c, spline([[-172, -58], [-140, -24], [-84, -22], [-42, -52]]), 8, { col: HIDE[4], a: .7 });
-    frame(c, spline([[-352, 0], [-250, 9], [-120, 11], [8, 4]])); G(c, ell(4, 4, 36, 36), FRAME, { round: 1, w: 10, size: 11 }); ink(c, [[-14, -8], [22, 16]], 8, { t0: 0, t1: 0 });
-    G(c, S([[-356, 6], [-372, -20], [-366, -54], [-340, -58], [-330, -24], [-334, 6]]), FRAME, { w: 9, size: 9 }); G(c, ell(-352, -76, 31, 31), FRAME, { round: 1, w: 10, size: 11 }); K.hi(c, [[-370, -82], [-356, -96]], 8);
-  };
   const r3 = x => Math.sin(x * 3.1) * .12;
-  const jawS = [[30, 6], [-120, 14], [-326, 6], [-344, 34], [-310, 74], [-220, 108], [-110, 122], [-10, 104], [46, 60]];
-  const jaw = c => {
-    for (const [x, L] of [[-290, 50], [-238, 38], [-188, 50], [-138, 36], [-90, 46]]) tooth(c, x, 14, L, 3.1416 + r3(x), 16);
-    velvet(c, S(jawS), { seed: 6, size: 18, base: .5, on: () => { const q = spline([[-350, 50], [-230, 62], [-100, 72], [50, 50]]); G(c, [...q, [60, 150], [-360, 150]], BELLY, { w: 7, size: 14, seed: 3 }); for (let i = 0; i < 12; i++) { const x = -320 + i * 30; ink(c, spline([[x, 12], [x + 6, 40], [x + 14, 66]]), 8, { col: HIDE[0], a: .8 }); ink(c, spline([[x + 8, 66], [x + 18, 92], [x + 26, 124]]), 5, { col: BELLY[0], a: .8 }); } } });
-    frame(c, spline([[-336, 18], [-240, 26], [-120, 26], [4, 14]]), 23); G(c, ell(-312, 4, 27, 27), FRAME, { round: 1, w: 9, size: 10 }); K.hi(c, [[-328, -2], [-316, -14]], 7);
-  };
-  // -------------------------------------------------------------- limbs. Arm: shoulder at 0,0, hangs to the left; claw: wrist at 0,0
-  const arm = cols => c => { velvet(c, S([[34, -52], [60, 6], [26, 56], [-70, 58], [-170, 46], [-226, 34], [-232, -20], [-160, -44], [-60, -62]]), { cols, seed: 4, size: 18, on: () => { for (let i = 0; i < 5; i++) if (cols === HIDE) sequin(c, 6 - i * 40, -26 + i * 3, 27, 1.4, .72 - i * .04, i + 3); } }); G(c, S([[-196, -48], [-236, -40], [-242, 36], [-200, 52], [-192, 4]]), cols === HIDE ? FRAME : GOLD.slice(0, 4), { w: 10, size: 11, ang: 1.5 }); };
-  const claw = cols => c => {
-    const gilt = cols === HIDE ? FRAME : GOLD.slice(0, 4); for (const [a, L, y] of [[.5, 118, -26], [.2, 142, -8], [-.08, 146, 12], [-.36, 122, 32]]) { const X = -70 + Math.abs(y) * .3; G(c, S([[X + 14, y - 14], [X - L * .5, y - 22 + a * -14], [X - L * .95, y + 12 - a * 30], [X - L, y + 34 - a * 34], [X - L * .8, y + 20 - a * 24], [X - L * .4, y + 8], [X + 12, y + 14]]), gilt, { w: 8, size: 10, seed: L, tone: (x, Y) => .74 - (Y - y) / 60 }); }
-    velvet(c, S([[24, -34], [34, 6], [18, 42], [-50, 52], [-92, 36], [-100, -6], [-80, -44], [-30, -50]]), { cols, seed: 9, size: 14 }); for (const y of [-26, -4, 18, 38]) fill(c, ell(-70 + Math.abs(y - 6) * .3, y, 12, 10), cols[3]), outline(c, ell(-70 + Math.abs(y - 6) * .3, y, 12, 10), 5);
-  };
-  const leg = cols => c => { velvet(c, S([[-70, -120], [10, -146], [78, -100], [84, -30], [40, 26], [44, 72], [-20, 92], [-110, 92], [-126, 64], [-84, 44], [-66, 10], [-92, -50]]), { cols, seed: 7, size: 20, on: () => { if (cols === HIDE) for (const [x, y] of [[-30, -84], [28, -92], [0, -42], [50, -44], [18, 0]]) sequin(c, x, y, 34, .1, .66 - (y + 90) / 400, x + 90); } }); for (const x of [-112, -78, -44]) G(c, S([[x + 16, 58], [x - 12, 60], [x - 34, 92], [x + 2, 92], [x + 18, 80]]), cols === HIDE ? FRAME : GOLD.slice(0, 4), { w: 7, size: 8 }); };
-  const neck = c => { velvet(c, ell(0, 0, 92, 100, .1), { seed: 12, size: 20, on: () => { const q = spline([[-110, 10], [-40, 56], [40, 74], [110, 70]]); G(c, [...q, [120, 130], [-120, 130]], BELLY, { w: 7, size: 14 }); sequin(c, -28, -44, 38, -.2, .74, 2); sequin(c, 34, -40, 38, .2, .6, 3); sequin(c, 4, -8, 38, 0, .64, 4); } }); };
-  // horns: two hat-pin scrolls of gilded wire
   const horn = far => c => { const q = spline([[0, 0], [70, -64], [160, -92], [226, -54], [214, 6], [166, 8], [160, -34]]), cols = far ? GOLD.slice(0, 4) : FRAME; const a = [], b = []; q.forEach(([x, y], i) => { const A = q[Math.max(0, i - 1)], D = q[Math.min(q.length - 1, i + 1)], d = Math.hypot(D[0] - A[0], D[1] - A[1]) || 1, w = lerp(34, 7, i / q.length); a.push([x - (D[1] - A[1]) / d * w, y + (D[0] - A[0]) / d * w]); b.push([x + (D[1] - A[1]) / d * w, y - (D[0] - A[0]) / d * w]); }); G(c, [...a, ...b.reverse()], cols, { w: 10, size: 14, tone: (x, y) => .72 - y / 260 - x / 900 }); for (let i = 1; i < 11; i++) { const k = Math.floor(i / 12 * q.length); ink(c, [a[k], b[q.length - 1 - k]], 5, { col: cols[1], a: .9 }); } };
-  // what it has been carrying
-  const hoard = (k, tear) => c => { const X = 60, Y = -270, f = u => tear ? Math.max(0, 300 * Math.sqrt(1 - u * u) * (1 + Math.sin(u * 7 + 1) * .16) * (u < -.1 ? .72 : 1.05)) : 470 * Math.pow(1 - u * u, .62) * (1 + Math.sin(u * 9) * .05);
-    if (!tear) { at(c, 178, -700, .4, 1.15, crown); at(c, -30, -716, -.2, 1.05, cup); at(c, 262, -470, .62, 1, spool); at(c, -120, -590, 2.72, 1, hilt); } else { at(c, 150, -560, .6, 1, cup); at(c, -52, -512, 2.6, 1, hilt); }
-    pile(c, X, Y, 316, f, tear ? 150 : 270, 7 + tear, () => { if (!tear) { at(c, -112, -486, -.3, .95, watch); gem(c, 120, -560, 40, .2, ROSE, 3); } else gem(c, 70, -470, 36, .3, LEAF, 3); });
-    if (!tear) { pearls(c, [[-196, -470], [-150, -402], [-60, -376], [30, -410], [90, -480]], 13); at(c, 196, -392, .3, 1, x => gem(x, 0, 0, 40, 0, SEA, 2)); } else pearls(c, [[-190, -330], [-110, -300], [-20, -330], [40, -420]], 13); };
-  // third phase: nothing left up there but the wire it was built on, and what it truly keeps
-  const ribs = c => { const r = Rng(5); velvet(c, S([[-226, -250], [-190, -352], [-120, -330], [-60, -372], [20, -338], [90, -374], [160, -330], [240, -346], [290, -250], [30, -214]]), { cols: HIDE2, seed: 5 }); fill(c, S([[-180, -262], [-110, -318], [40, -330], [190, -312], [246, -262], [30, -236]]), '#0b0210');
-    for (const s of [0, 1]) for (let i = 0; i < 5; i++) { const x = -150 + i * 92 + s * 22, h = 250 + Math.sin(i / 4 * 3.14) * 90 - s * 30, p = spline([[x, -262], [x - 46, -262 - h * .5], [x - 10, -262 - h * .9], [x + 70, -262 - h]]); ink(c, p, 34 - s * 8, { t0: 0, t1: .5 }); ink(c, p, 20 - s * 8, { col: s ? FRAME[1] : FRAME[2], t0: 0, t1: .5 }); if (!s) ink(c, p.map(([X, Y]) => [X - 4, Y]), 7, { col: FRAME[4], t0: .1, t1: .7 }); }
-    for (let i = 0; i < 24; i++) { const u = r.r(-1, 1); coin(c, 40 + u * 230, -258 + r.r(-22, 12) - (1 - u * u) * 26, r.r(20, 29), r.r(.4, .8), r.r(-.5, .5), .7 - u * .2, i); } for (const [x, y, l] of [[-196, -330, 70], [250, -330, 84], [120, -350, 50]]) yarn(c, spline([[x, y], [x + 16, y + l * .5], [x - 6, y + l]]), 9, HIDE[3], { t1: .6 }); };
+  // ---- figure drawing: limbs and tongues of cloth as tapering tubes, lit from the upper left, with one hard shadow plane
+  const tube = (pts, ws, o = {}) => {
+    const q = spline(pts, false, o.step || 4), n = q.length, L = [0]; for (let i = 1; i < n; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); const T = L[n - 1] || 1, R = Rng(o.seed || 1);
+    const at = u => { const t = clamp(u) * (ws.length - 1), i = Math.min(ws.length - 2, Math.floor(t)), f = t - i; return lerp(ws[i], ws[i + 1], f * f * (3 - 2 * f)) / 2; };
+    const e = q.map((p, i) => { const A = q[Math.max(0, i - 1)], D = q[Math.min(n - 1, i + 1)], d = Math.hypot(D[0] - A[0], D[1] - A[1]) || 1, u = L[i] / T; return { x: p[0], y: p[1], nx: (D[1] - A[1]) / d, ny: -(D[0] - A[0]) / d, w: at(u), u, a: Math.atan2(D[1] - A[1], D[0] - A[0]) }; });
+    const side = s => e.map((p, i) => { const j = o.rag ? (n1(L[i] / (o.rl || 13) + s * 40 + (o.seed || 1) * 9) - .42) * o.rag * Math.min(1, p.w / 12) : 0; return [p.x + p.nx * s * (p.w + j), p.y + p.ny * s * (p.w + j)]; });
+    const cap = (p, s) => { if (p.w < 4) return []; const o = []; for (let k = 1; k < 7; k++) { const a = k / 7 * 3.1416, X = Math.cos(a), Y = Math.sin(a) * s; o.push([p.x + (p.nx * X + Math.cos(p.a) * Y) * p.w, p.y + (p.ny * X + Math.sin(p.a) * Y) * p.w]); } return o; };
+    const l = side(1), r = side(-1), sh = [...l, ...(o.flat ? [] : cap(e[n - 1], 1)), ...r.slice().reverse(), ...(o.flat ? [] : cap(e[0], -1).reverse())], few = e.filter((_, i) => i % 5 === 0 || i === n - 1);
+    const near = (x, y) => { let m = 1e9, b = few[0]; for (const p of few) { const d = (x - p.x) ** 2 + (y - p.y) ** 2; if (d < m) { m = d; b = p; } } return b; };
+    return { sh, e, l, r, near, line: (v, a = 0, b = 1) => e.filter(p => p.u >= a && p.u <= b).map(p => [p.x + p.nx * p.w * v, p.y + p.ny * p.w * v]) };
+  };
+  const LX = -.6, LY = -.8;
+  // paint a tube: t0 -> t1 is its base tone from root to tip
+  const limb = (c, t, cols, o = {}) => {
+    const { t0 = .5, t1 = .5, form = .3, w = 10, sh = .4, cut = .3, seed = 3, size = 16, n = .12, sc = '#1c0a3c' } = o;
+    paint(c, t.sh, { cols, size, seed, alpha: .8, flow: (x, y) => t.near(x, y).a, bend: .2, tone: (x, y) => { const p = t.near(x, y), s = clamp(((x - p.x) * p.nx + (y - p.y) * p.ny) / (p.w || 1), -1, 1); return lerp(t0, t1, p.u) + form * s * (p.nx * LX + p.ny * LY) + (n2(x / 24 + seed, y / 21) - .5) * n + (o.fold ? o.fold(p.u, s) : 0); } });
+    clipTo(c, t.sh, () => { if (sh) { const A = [], B = []; for (const p of t.e) { const d = p.nx * LX + p.ny * LY, k = d > 0 ? -1 : 1, c0 = cut + (1 - Math.min(1, Math.abs(d) * 2.2)) * (.9 - cut) + Math.sin(p.u * 11 + seed) * .07; A.push([p.x + p.nx * k * p.w * c0, p.y + p.ny * k * p.w * c0]); B.push([p.x + p.nx * k * p.w * 1.6, p.y + p.ny * k * p.w * 1.6]); } fill(c, [...A, ...B.reverse()], sc, sh); } if (o.in) o.in(t); });
+    if (w) outline(c, t.sh, w, { seed }); return t;
+  };
+  // a flat plane of paint over what is already there
+  const plane = (c, pts, col, a = .5, close = true) => fill(c, close ? spline(pts, true) : spline(pts), col, a);
+  // ---------------------------------------------------------------- the beast: a thin old crocodile reared up on its hind legs. Limbs point left from the joint.
+  const PLATE = (c, x, y, r, a, t = .6) => at(c, x, y, a, 1, () => G(c, S([[-r, r * .5], [-r * .5, -r * .7], [r * .1, -r * 1.05], [r * .5, -r * .3], [r, r * .5]]), FRAME, { w: 8, size: 9, tone: X => t + .2 - X / r * .25 }));
+  // hatching of the nap, only in the shadow
+  const nap = (c, t, n, sd, cols = HIDE) => { const r = Rng(sd); for (let i = 0; i < n; i++) { const a = r.r(0, .9), v = r.r(-.9, .9), l = t.line(v, a, a + r.r(.04, .09)); if (l.length > 2) ink(c, l, r.r(3, 5), { col: v > 0 ? cols[4] : cols[0], a: v > 0 ? .45 : .5, t0: .4, t1: .7, seed: i }); } };
+  const bandB = (c, pts, n) => { for (let i = 1; i < n; i++) { const k = pts.length * i / n | 0; ink(c, pts[k], 5, { col: BELLY[0], a: .85 }); } };
+  // body. Pivot: hip. Chest at 0,-282. Belly to the left, a strap round it that holds the tower on
+  const body = c => {
+    const s = S([[-40, 74], [-96, 20], [-92, -70], [-112, -160], [-128, -240], [-96, -318], [-24, -346], [52, -318], [88, -240], [78, -130], [92, -30], [104, 40], [50, 92]]);
+    velvet(c, s, { seed: 5, base: .58, on: () => {
+      const e = spline([[-20, 100], [-52, 20], [-44, -80], [-62, -170], [-70, -250], [-40, -350]]), q = [...e, [-260, -360], [-260, 100]]; G(c, q, BELLY, { w: 9, size: 22, seed: 4, base: .74, gx: .12, gy: .3 }); for (let i = 0; i < 8; i++) { const y = -300 + i * 50; ink(c, spline([[-150, y + 14], [-96, y + 20], [-46, y - 4]]), 7, { col: BELLY[0], a: .8, t0: .1, t1: .5 }); }
+      fill(c, S([[60, -340], [36, -200], [28, -60], [60, 110], [160, 110], [160, -340]]), '#06121c', .5);
+      for (const [x, y, k] of [[14, -250, 34], [24, -186, 34], [10, -120, 32], [30, -56, 32], [30, 6, 30]]) sequin(c, x, y, k, .1, .66 - (y + 250) / 1200, x + 20);
+    } });
+    for (const [a, b] of [[[-136, -196], [96, -262]], [[-104, -40], [98, -120]]]) { const p = spline([a, [(a[0] + b[0]) / 2 - 6, (a[1] + b[1]) / 2 + 22], b]); ink(c, p, 44, { t0: 0, t1: 0 }); ink(c, p, 30, { col: '#7a2a3a', t0: 0, t1: 0 }); ink(c, p.map(([x, y]) => [x, y - 7]), 9, { col: '#c06a5a', t0: .1, t1: .1 }); const m = p[p.length * .42 | 0]; G(c, poly([[m[0] - 26, m[1] - 28], [m[0] + 24, m[1] - 34], [m[0] + 28, m[1] + 24], [m[0] - 22, m[1] + 30]], 2, 1, 10), FRAME, { w: 9, size: 9 }); fill(c, poly([[m[0] - 10, m[1] - 12], [m[0] + 9, m[1] - 15], [m[0] + 11, m[1] + 8], [m[0] - 8, m[1] + 12]], 2, 1, 10), '#360a22'); }
+  };
+  const thigh = cols => c => { const t = tube([[8, 0], [-70, -6], [-150, 0]], [150, 132, 74]); limb(c, t, cols, { t0: .56, t1: .6, w: 12, cut: .16, size: 20 }); if (cols === HIDE) for (const [x, y, k] of [[14, -22, 36], [-44, -30, 34], [-22, 20, 32]]) sequin(c, x, y, k, 1.5, .62, x + 60); nap(c, t, 16, 3, cols); };
+  const shin = cols => c => { const t = tube([[6, 0], [-60, -8], [-146, 0]], [84, 74, 46]); limb(c, t, cols, { t0: .55, t1: .5, w: 11, cut: .16, size: 16 }); nap(c, t, 10, 4, cols); };
+  const foot = cols => c => { const gilt = cols === HIDE ? FRAME : GOLD.slice(0, 4); for (const [x, y] of [[-116, 30], [-84, 38], [-46, 42]]) G(c, S([[x + 26, y - 14], [x - 10, y - 16], [x - 44, y + 12], [x - 8, y + 12], [x + 24, y + 10]]), gilt, { w: 8, size: 8 }); const t = tube([[26, -8], [-30, 10], [-112, 28]], [66, 68, 40]); limb(c, t, cols, { t0: .55, t1: .62, w: 11, cut: .2, size: 14 }); const h = tube([[16, 0], [52, 22], [74, 46]], [44, 30, 8]); limb(c, h, cols, { t0: .4, t1: .4, w: 10, size: 10 }); };
+  const uarm = cols => c => { const t = tube([[6, 0], [-60, 4], [-124, 0]], [92, 78, 54]); limb(c, t, cols, { t0: .62, t1: .6, w: 11, cut: .16, size: 16 }); if (cols === HIDE) for (const x of [-6, -46]) sequin(c, x, -12, 30, 1.5, .7, x + 60); nap(c, t, 10, 5, cols); };
+  const farm = cols => c => { const t = tube([[6, 0], [-50, -4], [-116, 0]], [60, 62, 44]); limb(c, t, cols, { t0: .62, t1: .62, w: 11, cut: .16, size: 14 }); nap(c, t, 8, 6, cols); G(c, S([[-94, -34], [-124, -30], [-128, 28], [-98, 34], [-92, 2]]), cols === HIDE ? FRAME : GOLD.slice(0, 4), { w: 9, size: 10, ang: 1.5 }); };
+  // a grasping hand: long gilt nails on thin fingers, always half closed on something
+  const claw = cols => c => {
+    const gilt = cols === HIDE ? FRAME : GOLD.slice(0, 4), fin = (p, w) => { const t = tube(p.slice(0, 3), [w, w * .9, w * .7]); limb(c, t, cols, { t0: .56, t1: .62, w: 9, size: 9 }); const a = p[2], b = p[3], z = p[4]; limb(c, tube([a, b, z], [w * .84, w * .6, 3], { flat: 1 }), gilt, { t0: .6, t1: .85, w: 9, size: 8, sh: .3 }); };
+    fin([[-40, 10], [-84, 40], [-104, 70], [-132, 96], [-168, 98]], 28); fin([[-46, -16], [-104, -34], [-146, -26], [-196, 0], [-214, 44]], 30); fin([[-44, -2], [-104, -6], [-142, 10], [-186, 40], [-194, 82]], 30);
+    limb(c, tube([[14, 0], [-30, 0], [-66, 2]], [46, 76, 68]), cols, { t0: .62, t1: .6, w: 11, size: 14, cut: .2 }); fin([[-34, 24], [-40, 58], [-60, 78], [-92, 88], [-116, 76]], 26);
+  };
+  // the neck and the tail are strips the engine bends: root at the left, the back uppermost
+  const neckArt = c => { const Y = 120, t = tube([[0, Y], [320, Y], [640, Y]], [178, 126, 118], { flat: 1 }); for (let i = 0; i < 8; i++) PLATE(c, 44 + i * 78, Y - 82 + i * 3 - (i < 2 ? 0 : 0) + (i > 3 ? 10 : 0), 24, .1, .6);
+    limb(c, t, HIDE, { t0: .56, t1: .62, w: 0, size: 22, sh: 0, in: () => { const e = spline([[0, Y + 34], [160, Y + 22], [340, Y + 16], [640, Y + 16]]), q = [...e, [640, 300], [0, 300]]; G(c, q, BELLY, { w: 9, size: 20, base: .62, gx: 0, gy: .35 }); for (let i = 0; i < 17; i++) ink(c, spline([[18 + i * 38, Y + 14], [10 + i * 38, Y + 50], [20 + i * 38, Y + 100]]), 6, { col: BELLY[0], a: .8 }); for (let i = 0; i < 11; i++) sequin(c, 30 + i * 58, Y - 26 + (i % 2) * 8, 32, -1.5, .7 - i * .01, i + 3); } }); ink(c, t.line(1), 13, { t0: 0, t1: 0 }); ink(c, t.line(-1), 13, { t0: 0, t1: 0 }); };
+  const tailArt = c => { const Y = 130, t = tube([[0, Y], [360, Y], [720, Y], [1040, Y]], [170, 124, 70, 26], { flat: 1 }); for (let i = 0; i < 13; i++) PLATE(c, 30 + i * 76, Y - lerp(84, 14, Math.pow(i / 12.5, .9)), 34 - i * 1.6, .25, .62);
+    limb(c, t, HIDE, { t0: .5, t1: .62, w: 0, size: 22, sh: 0, in: () => { const e = spline([[0, Y + 32], [360, Y + 20], [720, Y + 12], [1040, Y + 6]]), q = [...e, [1040, 300], [0, 300]]; G(c, q, BELLY, { w: 8, size: 18, base: .55, gx: 0, gy: .35 }); for (let i = 0; i < 26; i++) ink(c, spline([[16 + i * 40, Y], [8 + i * 40, Y + 40], [18 + i * 40, Y + 90]]), 5, { col: BELLY[0], a: .8 }); for (let i = 0; i < 15; i++) sequin(c, 26 + i * 64, Y - lerp(24, 2, i / 14), lerp(36, 13, i / 14), -1.5, .64, i + 3); } }); ink(c, t.line(1), 13, { t0: 0, t1: 0 }); ink(c, t.line(-1), 13, { t0: 0, t1: 0 }); };
+  // ---- the head: jaw hinge at 0,0. A long narrow crocodile snout caught in the brass clasp of a purse
+  const pinT = (c, x, y, L, a, w = 12) => at(c, x, y, a, 1, () => { const t = tube([[0, -6], [-3, L * .5], [4, L]], [w * 2, w * 1.3, 2], { flat: 1 }); fill(c, t.sh, '#fff3dc'); clipTo(c, t.sh, () => fill(c, [...t.line(-.1), ...t.line(-1.3).reverse()], '#b98f9c', .8)); outline(c, t.sh, 7); });
+  const skull = c => {
+    for (const [x, L] of [[-392, 74], [-340, 42], [-286, 66], [-232, 36], [-180, 54], [-128, 36]]) pinT(c, x, 2, L, r3(x));
+    const s = S([[70, 40], [96, -20], [78, -84], [24, -128], [-46, -138], [-104, -112], [-160, -76], [-260, -58], [-360, -52], [-404, -74], [-440, -62], [-454, -22], [-440, 6], [-200, 10]]);
+    velvet(c, s, { seed: 8, size: 20, base: .64, on: () => {
+      fill(c, S([[-460, 0], [-380, -20], [-240, -22], [-130, -34], [-60, -10], [40, -20], [110, -60], [120, 60], [-460, 40]]), '#06121c', .42);
+      for (let i = 0; i < 9; i++) { const x = -390 + i * 34, h = 26 + (i % 3) * 9; ink(c, spline([[x, 8], [x + 6, -h * .5], [x + 16, -h]]), 7, { col: HIDE[0], a: .8, t0: .1, t1: .9 }); }
+      for (const [x, y, k] of [[44, -76, 28], [52, -28, 26]]) sequin(c, x, y, k, .7, .56, x);
+    } });
+    for (const [x, y] of [[-428, -48]]) fill(c, ell(x, y, 13, 6, -.5), INK);
+    fill(c, S([[-120, -70], [-84, -98], [-30, -104], [14, -84], [-16, -62], [-80, -52]]), '#07101a'); ink(c, spline([[-142, -74], [-90, -112], [-26, -120], [36, -94]]), 15, { t0: .5, t1: .5 });
+    frame(c, spline([[-446, 4], [-320, 12], [-160, 14], [8, 4]]), 21); G(c, ell(4, 4, 32, 32), FRAME, { round: 1, w: 10, size: 11 }); ink(c, [[-12, -8], [20, 16]], 8, { t0: 0, t1: 0 }); G(c, ell(-458, -4, 24, 24), FRAME, { round: 1, w: 9, size: 10 }); K.hi(c, [[-472, -8], [-462, -20]], 7);
+  };
+  const jaw = c => {
+    for (const [x, L] of [[-412, 66], [-362, 38], [-308, 58], [-256, 34], [-204, 50], [-150, 32]]) pinT(c, x, 18, L, 3.1416 + r3(x));
+    const s = S([[40, 0], [-120, 14], [-300, 12], [-420, 6], [-446, 26], [-416, 54], [-300, 70], [-160, 84], [-40, 86], [50, 56]]);
+    velvet(c, s, { seed: 6, size: 18, base: .5, on: () => { const q = spline([[-450, 42], [-300, 42], [-120, 50], [60, 44]]); G(c, [...q, [60, 130], [-460, 130]], BELLY, { w: 7, size: 14, seed: 3 }); for (let i = 0; i < 15; i++) ink(c, spline([[-420 + i * 31, 42], [-412 + i * 31, 62], [-404 + i * 31, 96]]), 5, { col: BELLY[0], a: .8 }); } });
+    frame(c, spline([[-430, 18], [-300, 24], [-140, 26], [4, 12]]), 18); G(c, ell(-434, 10, 21, 21), FRAME, { round: 1, w: 9, size: 10 });
+  };
+  const maw = c => { const t = [];  for (let i = 0; i <= 16; i++) { const v = i / 8 - 1; t.push([-120 - 230 * Math.pow(Math.abs(v), 2) + (n1(i * 1.9) - .5) * 16, 40 + v * 62]); } const s = S([[20, -20], ...t, [16, 74]]); G(c, s, LINE, { w: 8, size: 18, base: .3, gy: -.35, gx: -.2, sh: 0 }); const q = spline([[-10, 50], [-120, 40], [-230, 56], [-300, 36]]); ink(c, q, 27, { t0: 0, t1: .5 }); ink(c, q, 16, { col: '#c8384e', t0: 0, t1: .5 }); };
+  const EYE = S([[-84, -4], [-46, -26], [0, -30], [30, -16], [2, 4], [-46, 14]]);
+  const eye = c => { fill(c, EYE, '#ffe9a0'); clipTo(c, EYE, () => fill(c, S([[-90, 2], [-30, -6], [40, -16], [40, 30], [-90, 30]]), '#e09a3a', .95)); };
+  // ---- the hoard. Not a heap: a tower of whole things, roped to a pack frame, leaning back and coming apart at one side. Pivot: where it meets the back.
+  const trunk = (c, w, h, cols, sd) => { G(c, poly([[-w, -h], [w, -h], [w * .94, 0], [-w * .94, 0]], sd, 1.6, 26), cols, { w: 12, size: 24, seed: sd, base: .6, gx: .2, gy: .2 }); for (const x of [-w * .62, w * .62]) G(c, poly([[x - 13, -h - 3], [x + 13, -h - 3], [x + 12, 2], [x - 12, 2]], sd + 1, .8, 20), FRAME, { w: 8, size: 10 }); ink(c, [[-w, -h * .66], [w, -h * .66]], 8, { t0: 0, t1: 0 }); G(c, poly([[-17, -h * .78], [17, -h * .78], [14, -h * .44], [-14, -h * .44]], sd, 1, 10), FRAME, { w: 8, size: 8 }); fill(c, ell(0, -h * .62, 5, 8), INK); };
+  const WOODR = ['#1c0a18', '#46182a', '#7e3436', '#b9624a', '#eaa878'], WOODB = ['#0e1230', '#1f2f5c', '#3b5a8a', '#7598b4', '#cfe0dc'], WOODV = ['#1a0e30', '#3a2258', '#644084', '#9c78ae', '#dcc4d8'];
+  const cage = c => { const R = 78; for (let i = -3; i <= 3; i++) { const x = i * 25; ink(c, spline([[x, 0], [x * 1.04, -90], [x * .72, -160], [0, -196]]), 15, { t0: 0, t1: 0 }); ink(c, spline([[x, 0], [x * 1.04, -90], [x * .72, -160], [0, -196]]), 6, { col: FRAME[i < 0 ? 4 : 2], t0: 0, t1: 0 }); } for (const y of [-6, -92]) { ink(c, [[-R - 4, y], [R + 4, y]], 24, { t0: 0, t1: 0 }); ink(c, [[-R, y], [R, y]], 13, { col: FRAME[3], t0: 0, t1: 0 }); } ink(c, [...ell(0, -214, 18, 18), [18, -214]], 14, { closed: true }); ink(c, [...ell(0, -214, 18, 18), [18, -214]], 5, { col: FRAME[4], closed: true }); };
+  const candle = c => { ink(c, spline([[0, 0], [0, -120]]), 32, { t0: 0, t1: 0 }); ink(c, spline([[0, 0], [0, -120]]), 18, { col: FRAME[2], t0: 0, t1: 0 }); ink(c, [[-4, 0], [-4, -118]], 6, { col: FRAME[4] }); for (const s of [-1, 1]) { const p = spline([[0, -66], [s * 40, -56], [s * 58, -90], [s * 56, -130]]); ink(c, p, 25, { t0: 0, t1: 0 }); ink(c, p, 12, { col: FRAME[s < 0 ? 3 : 2], t0: 0, t1: 0 }); } for (const x of [-56, 0, 56]) G(c, poly([[x - 11, -122], [x + 11, -122], [x + 10, -176 + Math.abs(x) * .3], [x - 10, -168 + Math.abs(x) * .3]], x + 70, 1, 12), BELLY, { w: 8, size: 8 }); };
+  const spillC = (c, p, sd, n = 16, r0 = 25) => { const q = spline(p), r = Rng(sd); for (let i = 0; i < n; i++) { const k = i / (n - 1), [x, y] = q[Math.min(q.length - 1, k * q.length | 0)]; coin(c, x + r.r(-12, 12), y + r.r(-7, 7), r0 * lerp(1.1, .75, k) * r.r(.85, 1.15), r.r(.45, .95), r.r(-.7, .7), .8 - k * .3 + r.r(-.08, .08), sd + i); } };
+  const rope = (c, p, w = 13) => { const q = spline(p); ink(c, q, w + 12, { t0: 0, t1: 0 }); yarn(c, q, w, '#d9b98a', { edge: .6 }); };
+  const frameBack = c => { for (const [a, b] of [[[-70, 60], [-26, -300]], [[96, 70], [150, -280]]]) { ink(c, [a, b], 34, { t0: 0, t1: 0 }); ink(c, [a, b], 20, { col: '#7e3436', t0: 0, t1: 0 }); ink(c, [[a[0] - 4, a[1]], [b[0] - 4, b[1]]], 6, { col: '#eaa878' }); } };
+  const heapTop = (c, X, Y, W, H, n, sd) => pile(c, X, Y, W, u => H * Math.pow(Math.max(0, 1 - u * u), .7), n, sd);
+  const hoard = c => {
+    frameBack(c); at(c, 34, 28, .1, 1, () => trunk(c, 148, 132, WOODR, 3));
+    heapTop(c, 52, -104, 150, 96, 60, 4); at(c, 74, -168, .2, 1, () => trunk(c, 118, 96, WOODB, 5)); at(c, -78, -190, -.34, .92, watch);
+    at(c, 108, -262, .16, 1.05, spool); at(c, 6, -262, -.1, .9, cup);
+    at(c, 122, -354, .27, 1, () => trunk(c, 134, 74, WOODV, 7)); heapTop(c, 150, -424, 104, 64, 34, 9);
+    at(c, 118, -462, .16, 1.02, cage); at(c, 236, -430, .5, .84, candle); at(c, 160, -690, .34, .92, crown);
+    spillC(c, [[214, -392], [286, -340], [316, -230], [300, -120], [330, -10], [366, 90]], 12, 19); pearls(c, [[-30, -330], [-66, -268], [-52, -190], [-84, -120]], 11);
+    rope(c, [[-92, -20], [-20, -120], [120, -176], [214, -120]]); rope(c, [[-44, -210], [60, -300], [170, -330], [250, -300]], 11);
+  };
+  const hoard2 = c => {
+    frameBack(c); at(c, 34, 28, .1, 1, () => trunk(c, 148, 132, WOODR, 3)); heapTop(c, 60, -104, 140, 84, 52, 4); at(c, 104, -178, .52, 1, () => trunk(c, 112, 90, WOODB, 5)); at(c, -40, -196, -.5, .92, cup); at(c, 40, -262, .1, .9, crown);
+    spillC(c, [[196, -190], [270, -150], [296, -50], [318, 60]], 14, 14); rope(c, [[-92, -20], [-20, -120], [90, -168], [170, -230], [150, -300]]); yarn(c, spline([[-60, -120], [-130, -90], [-120, -10], [-150, 40]]), 12, '#d9b98a', { t1: .6 });
+  };
+  // third phase: an empty pack frame and the one thing it truly keeps
+  const ribs = c => { frameBack(c); for (const y of [40, -250]) { const a = [-92 + (y < 0 ? 46 : 0), y], b = [130 + (y < 0 ? 40 : 0), y + 8]; ink(c, [a, b], 32, { t0: 0, t1: 0 }); ink(c, [a, b], 18, { col: '#b9624a', t0: 0, t1: 0 }); } for (const [p, w] of [[[[-60, 0], [30, -70], [130, -40], [240, 60]], 11], [[[-20, -240], [30, -290], [110, -262], [190, -330], [260, -280]], 11], [[[130, -250], [190, -170], [170, -90], [230, -20]], 9]]) { const q = spline(p); ink(c, q, w + 10, { t0: 0, t1: .5 }); yarn(c, q, w, '#d9b98a', { t1: .6 }); } for (const [x, y] of [[-40, 32], [0, 26], [52, 30], [92, 34]]) coin(c, x, y, 24, .6, .1, .7, x + 50); };
   const R = (n, b, p, d, m = {}) => ({ n, b, p, d, ...m });
   K.cast(B, P, [
     R('key', [-60, -40, 170, 60], [0, 0], c => { ink(c, [[-30, 0], [110, 0]], 30, { t0: 0, t1: 0 }); ink(c, [[-30, 0], [110, 0]], 17, { col: FRAME[3], t0: 0, t1: 0 }); for (const [x, h] of [[70, 40], [100, 50]]) G(c, poly([[x - 10, 4], [x + 10, 4], [x + 10, h], [x - 10, h]]), FRAME, { w: 8, size: 8 }); ink(c, [...ell(-20, 0, 30, 26), [10, 0]], 30, { closed: true }); ink(c, [...ell(-20, 0, 30, 26), [10, 0]], 16, { col: FRAME[3], closed: true }); }, { at: [560, -60] }),
-    R('tail', [-90, -70, 110, 70], [0, 0], c => velvet(c, S([[-80, -44], [0, -62], [90, -36], [100, 10], [60, 44], [-20, 58], [-84, 40]]), { seed: 6, size: 18, on: () => { sequin(c, -36, -22, 36, -1.4, .7, 3); sequin(c, 22, -20, 36, -1.4, .6, 4); } }), { at: [330, -150] }), { use: B + '.tail', p: [0, 0], at: [410, -120], k: .85 }, { use: B + '.tail', p: [0, 0], at: [480, -90], k: .68 }, { use: B + '.tail', p: [0, 0], at: [530, -70], k: .5 },
-    R('leg2', [-140, -150, 100, 110], [0, 0], leg(HIDE2), { at: [270, -100], m: 'leg', a: 12, ph: 3.14 }), R('arm2', [-250, -80, 76, 76], [0, 0], arm(HIDE2), { at: [-110, -190] }), R('claw2', [-240, -76, 50, 90], [0, 0], claw(HIDE2), { at: [-260, -70] }),
-    R('ribs', [-250, -640, 330, -200], [40, -260], ribs), R('gem.glow', [-230, -230, 230, 230], [0, 0], c => glow(c, 0, 0, 225, '#ff3d6a', .85), { at: [34, -400], m: 'pulse', a: .16, s: 7, g: 0 }), R('gem', [-90, -90, 90, 100], [0, 0], c => gem(c, 0, 0, 78, 0, ['#5a0a30', '#c01a4e', '#ff4a72', '#ffa0a8', '#fff6e6'], 4), { at: [34, -400], m: 'pulse', a: .08, s: 7 }),
-    R('hoard', [-300, -870, 420, -230], [40, -280], hoard(1, 0)), R('hoard2', [-300, -700, 420, -230], [40, -280], hoard(.7, 1)),
-    R('horn2', [-50, -140, 260, 50], [0, 0], horn(1), { at: [-430, -430] }),
-    R('neck', [-110, -110, 110, 110], [0, 0], neck, { at: [-250, -250], k: 1.1 }), { use: B + '.neck', p: [0, 0], at: [-300, -270] }, { use: B + '.neck', p: [0, 0], at: [-350, -290], k: .9 }, R('body', [-290, -390, 370, -10], [40, -190], body), R('leg', [-140, -150, 100, 110], [0, 0], leg(HIDE), { at: [210, -96], m: 'leg', a: 12 }),
-    { use: B + '.neck', p: [0, 0], at: [-300, -260] }, { use: B + '.neck', p: [0, 0], at: [-350, -290], k: .95 }, { use: B + '.neck', p: [0, 0], at: [-380, -300], k: .9 },
-    R('maw', [-330, -40, 30, 100], [0, 0], c => { const s = S([[20, -20], [-120, -30], [-316, -16], [-320, 40], [-200, 84], [-60, 80], [16, 40]]); G(c, s, LINE, { w: 8, size: 18, base: .3, gy: -.35, gx: -.2, sh: 0 }); for (let i = 0; i < 8; i++) ink(c, spline([[-290 + i * 38, -20], [-270 + i * 36, 30], [-260 + i * 34, 80]]), 6, { col: LINE[0], a: .8 }); ink(c, spline([[-10, 40], [-120, 30], [-220, 46], [-270, 30]]), 32, { t0: 0, t1: .5 }); ink(c, spline([[-10, 40], [-120, 30], [-220, 46], [-270, 30]]), 21, { col: '#c8384e', t0: 0, t1: .5 }); }, { at: [-420, -290] }),
-    R('horn', [-50, -140, 260, 50], [0, 0], horn(0), { at: [-400, -420] }),
-    R('jaw', [-380, -60, 70, 140], [0, 0], jaw, { at: [-420, -290] }), R('skull', [-400, -200, 110, 74], [0, 0], skull, { at: [-420, -290] }),
-    R('eye.glow', [-150, -150, 150, 150], [0, 0], c => glow(c, 0, 0, 148, '#a8ff5a', .75), { at: [-524, -370], g: 0 }), R('eye', [-64, -60, 64, 60], [0, 0], c => { G(c, ell(0, 0, 52, 47), ['#0d3a2a', '#2b8a3a', '#86e04a', '#dcff8a', '#fdffe0'], { w: 9, size: 9, sh: 0, tone: (x, y) => 1.1 - Math.hypot(x / 52, y / 47) * .8 }); }, { at: [-524, -370] }), R('pupil', [-30, -50, 30, 50], [0, 0], c => { fill(c, S([[0, -42], [9, 0], [0, 42], [-9, 0]]), '#0a0a16'); fill(c, ell(-14, -18, 9, 8), '#ffffff'); }, { at: [-524, -370] }),
-    R('lid', [-90, -76, 90, 40], [50, 0], c => { velvet(c, S([[70, 10], [60, -40], [0, -66], [-60, -50], [-84, -10], [-60, 6], [0, -8]]), { seed: 3, size: 13, w: 10 }); for (let i = 0; i < 5; i++) fill(c, ell(-58 + i * 28, -26 - Math.sin(i / 4 * 3.14) * 12, 9, 9), INK), fill(c, ell(-59 + i * 28, -28 - Math.sin(i / 4 * 3.14) * 12, 6, 6), GOLD[4]); }, { at: [-474, -396] }),
-    R('arm', [-250, -80, 76, 76], [0, 0], arm(HIDE), { at: [-170, -170] }), R('claw', [-240, -76, 50, 90], [0, 0], claw(HIDE), { at: [-360, -60] }),
+    R('claw2', [-230, -60, 50, 120], [0, 0], claw(HIDE2)), R('farm2', [-150, -60, 60, 60], [0, 0], farm(HIDE2)), R('uarm2', [-170, -70, 60, 70], [0, 0], uarm(HIDE2)),
+    R('hoard', [-190, -830, 420, 130], [0, 0], hoard, { at: [150, -430] }), R('hoard2', [-190, -400, 400, 130], [0, 0], hoard2, { at: [150, -430] }), R('ribs', [-160, -350, 290, 120], [0, 0], ribs, { at: [150, -430] }), R('gem.glow', [-230, -230, 230, 230], [0, 0], c => glow(c, 0, 0, 225, '#ff3d6a', .85), { g: 0 }), R('gem', [-90, -90, 90, 100], [0, 0], c => gem(c, 0, 0, 78, 0, ['#5a0a30', '#c01a4e', '#ff4a72', '#ffa0a8', '#fff6e6'], 4)),
+    R('thigh2', [-200, -90, 100, 90], [0, 0], thigh(HIDE2)), R('foot2', [-180, -60, 100, 70], [0, 0], foot(HIDE2)), R('shin2', [-180, -60, 60, 60], [0, 0], shin(HIDE2)),
+    R('horn2', [-50, -140, 260, 50], [0, 0], horn(1), { at: [-430, -430] }), R('body', [-160, -370, 130, 116], [0, 0], body, { at: [120, -262] }),
+    R('foot', [-180, -60, 100, 70], [0, 0], foot(HIDE)), R('shin', [-180, -60, 60, 60], [0, 0], shin(HIDE)), R('thigh', [-200, -90, 100, 90], [0, 0], thigh(HIDE)),
+    R('horn', [-50, -140, 260, 50], [0, 0], horn(0), { at: [-400, -420] }), R('maw', [-370, -40, 30, 120], [0, 0], maw, { at: [-420, -290] }), R('jaw', [-470, -60, 70, 110], [0, 0], jaw, { at: [-420, -290] }), R('skull', [-490, -160, 120, 90], [0, 0], skull, { at: [-420, -290] }),
+    R('eye.glow', [-110, -90, 90, 80], [0, 0], c => { c.save(); c.translate(-28, -6); c.scale(1, .7); glow(c, 0, 0, 100, '#ffcf5a', .75); c.restore(); }, { g: 0 }), R('eye', [-90, -40, 40, 24], [-26, -6], eye),
+    R('uarm', [-170, -70, 60, 70], [0, 0], uarm(HIDE)), R('farm', [-150, -60, 60, 60], [0, 0], farm(HIDE)), R('claw', [-230, -60, 50, 120], [0, 0], claw(HIDE)),
   ]);
+  sprite(B + '.neck', 640, 240, P, 0, .5, neckArt, 6); sprite(B + '.tail', 1040, 260, P, 0, .5, tailArt, 6);
   sprite(B + '.link', 74, 50, P, .5, .5, c => { const e = ell(37, 25, 26, 14); ink(c, [...e, e[0]], 17, { closed: true }); ink(c, [...e, e[0]], 8.5, { col: FRAME[3], closed: true }); K.hi(c, [[16, 18], [32, 11], [46, 12]], 4); }, 4);
   // -------------------------------------------------------------- a heap to hide in; its eyes; its shadow
   sprite(B + '.heap', 640, 480, P, .5, 24 / 480, c => { at(c, 446, 176, .5, .9, cup); at(c, 196, 170, 2.7, .85, hilt); pile(c, 320, 456, 288, u => 320 * Math.pow(1 - u * u, .58) * (1 + Math.sin(u * 8 + 2) * .06), 190, 21, () => at(c, 330, 170, -.12, .9, crown)); pearls(c, [[170, 330], [230, 392], [320, 400], [400, 350]], 12); }, 6);
-  sprite(B + '.peek', 260, 130, P, .5, .5, c => { fill(c, S([[20, 66], [60, 24], [130, 40], [200, 20], [240, 62], [204, 104], [130, 92], [56, 108]]), '#0b0210'); G(c, ell(78, 66, 36, 31), ['#0d3a2a', '#2b8a3a', '#86e04a', '#dcff8a', '#fdffe0'], { w: 8, size: 8, sh: 0, tone: (x, y) => 1.1 - Math.hypot((x - 78) / 36, (y - 66) / 31) * .8 }); fill(c, ell(74, 66, 6, 25), '#0a0a16'); coin(c, 184, 62, 30, .95, .1, .75, 3); }, 3);
+  sprite(B + '.peek', 260, 130, P, .5, .5, c => { fill(c, S([[16, 66], [60, 26], [130, 40], [200, 22], [244, 62], [204, 104], [130, 92], [56, 106]]), '#0b0210'); for (const [x, k] of [[78, 1], [182, -1]]) { const e = S([[x - 40 * k, 58], [x, 42], [x + 34 * k, 70], [x - 4 * k, 84]]); fill(c, e, '#ffe9a0'); clipTo(c, e, () => fill(c, S([[x - 60, 70], [x, 68], [x + 60, 76], [x + 50, 110], [x - 50, 110]]), '#e09a3a', .95)); } }, 3);
   sprite(B + '.shadow', 640, 90, P, .5, .5, c => { const s = ell(320, 45, 300, 28); fill(c, s, '#1a0a14', .55); hatch(c, s, { ang: .5, gap: 12, len: 44, w: 4, a: .6 }); }, 0);
   // -------------------------------------------------------------- what it throws
   [GOLD, GOLD, K.STEEL].forEach((q, i) => sprite(`shot/hoarder_coin${i}`, 120, 120, 160, .5, .5, c => { coin(c, 60, 56, 46, .96, i * .4, .74, i + 2, q); const r = Rng(i + 3); for (let j = 0; j < 14; j++) { const a = j / 14 * 6.283 + i; ink(c, [[60 + Math.cos(a) * 45, 58 + Math.sin(a) * 45], [60 + Math.cos(a) * 54, 58 + Math.sin(a) * 54]], 8, { t0: 0, t1: .8 }); } }, 3));
@@ -124,5 +171,5 @@
     R('lid', [-150, -120, 150, 50], [118, 0], c => { for (let i = 0; i < 5; i++) tooth(c, -92 + i * 42, -4, 34, 0, 13); velvet(c, S([[-120, 0], [120, 0], [110, -52], [50, -92], [-50, -92], [-110, -52]]), { cols: LINE, seed: 7, size: 14, w: 9 }); frame(c, spline([[-122, -2], [0, -8], [122, -2]]), 14); for (const x of [-20, 14]) G(c, ell(x, -100 + Math.abs(x), 16, 16), FRAME, { round: 1, w: 7, size: 6 }); }, { at: [118, -212], m: 'jaw', a: -26 }),
   ]);
   // -------------------------------------------------------------- the face in the hoop
-  sprite('face/hoarder', 300, 300, 200, .5, .5, c => { const s = ell(150, 150, 139, 139); clipTo(c, s, () => { at(c, 226, 212, 0, .7, () => { at(c, 24, -120, 0, 1, horn(1)); at(c, 110, 60, 0, 1.3, neck); c.save(); c.rotate(-.32); jaw(c); c.restore(); skull(c); G(c, ell(-104, -80, 52, 47), ['#0d3a2a', '#2b8a3a', '#86e04a', '#dcff8a', '#fdffe0'], { w: 9, size: 9, sh: 0, tone: (x, y) => 1.1 - Math.hypot((x + 104) / 52, (y + 80) / 47) * .8 }); fill(c, S([[-110, -122], [-101, -80], [-110, -38], [-119, -80]]), '#0a0a16'); fill(c, ell(-124, -98, 9, 8), '#ffffff'); velvet(c, S([[-34, -96], [-44, -146], [-104, -172], [-164, -156], [-188, -116], [-164, -100], [-104, -114]]), { seed: 3, size: 13, w: 10 }); at(c, 30, -130, 0, 1, horn(0)); }); }); outline(c, s, 9); }, 5);
+  sprite('face/hoarder', 300, 300, 200, .5, .5, c => { const s = ell(150, 150, 139, 139); G(c, s, ['#2a0a24', '#5a1c34', '#96463a', '#d08a4a', '#ffd98a'], { w: 0, size: 26, tone: (x, y) => .62 - (x + y - 200) / 620, sh: 0 }); clipTo(c, s, () => { at(c, 200, 178, .06, .37, () => { at(c, 20, -110, -.1, 1, horn(1)); limb(c, tube([[60, 0], [170, 80], [190, 300], [120, 520]], [170, 190, 200, 210], { flat: 1 }), HIDE, { t0: .56, t1: .4, w: 13, in: t => { for (let i = 0; i < 6; i++) sequin(c, 130 + Math.sin(i * .5) * 40, 40 + i * 66, 40, .3, .6, i + 3); } }); at(c, 0, 0, -.3, 1, jaw); skull(c); at(c, -26, -72, 0, 1, eye); at(c, 26, -112, -.05, 1, horn(0)); }); }); outline(c, s, 9); }, 5);
 }
