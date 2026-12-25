@@ -1,4 +1,5 @@
-// The Hollow Thread: what was inside the moon. A serpent braided of black thread, wearing a horned porcelain bead for a face, bored through and empty.
+// The Hollow Thread: what was inside the moon. A horned porcelain bead for a face, on a long neck of braided black thread, and below it a cloak with nobody in it:
+// dusk-coloured cloth hanging open on nothing, coming apart into thread at the hem, and two arms made of needles. The game bends the cloak along the way it went.
 // The head is drawn round (0,0) = the middle of the mask, y down, 200 px to the unit; k turns the old drawing's units into pixels.
 {
   const K = window.K20, { S, G, ell, poly } = K, B = 'boss/hollowthread', P = 200, k = 9.5, TAU = 6.2832;
@@ -45,11 +46,11 @@
   // what still hangs from the horns: a red thread, a little of the moon, and settings with no beads in them
   const dangle = c => { const p = spline([[0, 0], [8, 80], [-6, 170], [4, 270]]); yarn(c, p, 10, '#d3dbf0', { lo: .4 }); hoop(c, 6, 84, 27); hoop(c, -5, 160, 33); c.save(); c.translate(6, 290); c.rotate(1.9); const q = []; for (let i = 0; i <= 24; i++) q.push(at(lerp(-2.1, 2.1, i / 24), 58)); for (let i = 0; i <= 24; i++) { const a = lerp(2.1, -2.1, i / 24); q.push([Math.cos(a) * 46 - 24 + 14 * Math.abs(a) / 2.1, Math.sin(a) * 50]); } G(c, q, ['#5b628f', '#a9b4d4', '#e6e8f0', '#fffaf0'], { size: 16, w: 9, base: .8 }); c.restore(); };
   const glowS = (r, col, a) => c => glow(c, 0, 0, r, col, a);
-  const light = c => { glow(c, 0, 0, 96, '#c79dff', .9); fill(c, ell(0, 0, 25, 27), '#e9d8ff'); fill(c, ell(0, 0, 15, 17), '#ffffff'); };
+  const light = c => { glow(c, 0, 0, 96, '#c79dff', .9); fill(c, ell(0, 0, 21, 34), '#f1e6ff'); };
   const U = (n, b, p, d, o = {}) => ({ n, b, p, d, ...o }), pair = (n, b, p, d, x, y, o = {}) => [{ n, b, p, d, at: [-x, y], f: 1, ...o }, { use: `${B}.${n}`, p, at: [x, y] }];
   const list = [
     U('halo', [-720, -720, 720, 720], [0, 0], glowS(716, '#a274ff', .62), { g: 0 }),
-    U('mane1', [-740, -740, 740, 640], [0, 0], mane(3, 62, 36, 60, 1.12)), U('mane2', [-620, -620, 620, 560], [0, 0], mane(8, 54, 22, 44, 1)),
+    U('mane1', [-740, -740, 740, 640], [0, 0], mane(3, 30, 26, 46, .9)), U('mane2', [-620, -620, 620, 560], [0, 0], mane(8, 26, 18, 34, .9)),
     ...pair('horn', [100, -900, 610, -150], [150, -270], horn, 150, -270), ...pair('dangle', [-60, -12, 80, 360], [0, 0], dangle, 262, -700),
     U('maw', [-190, 0, 190, 330], [0, 80], maw), U('jaw', [-200, 80, 200, 420], [0, 100], c => { jaw(c); sew(c, 17.5, 37); }), U('mask', [-280, -425, 280, 135], [0, 0], c => { brow(c); sew(c, -39, 6); }),
     U('jawl', [-200, 80, 60, 420], [-150, 100], half(-1, jaw)), U('jawr', [-60, 80, 200, 420], [150, 100], half(1, jaw)), U('maskl', [-280, -425, 70, 135], [0, 130], half(-1, brow)), U('maskr', [-70, -425, 280, 135], [0, 130], half(1, brow)),
@@ -59,6 +60,40 @@
   ];
   K.cast(B, P, list.map(q => ({ ...q, at: q.at || q.p })));
 
+  // ---------------------------------------------------------------- the cloak: 15 units of cloth hanging from 0,0 (the collar), painted straight; the game bends it
+  const DUSK = ['#0d0820', '#2c1f50', '#5a4690', '#9682c2', '#cfc0e6', '#f8f0fc'], NEED = ['#2c2150', '#665a94', '#aaa2cc', '#e4def0', '#fffdf8', '#ffffff'], F = window.FIG41;
+  sprite(B + '.cloak', 540, 1680, 110, .5, 1, c => {
+    c.translate(270, 0); const H = 1650, r = Rng(21), W = F.along([30, 112, 104, 96, 104, 126, 152, 178, 202, 214, 200]), wide = y => (y < 165 ? 34 + 92 * Math.pow(smooth(0, 165, y), .7) : W(y / H)) + n1(y / 150 + 4) * 12 - 6, gap = y => 4 + Math.pow(smooth(190, 1300, y), .75) * 104 + n1(y / 90) * 12, mid = y => -14 + Math.sin(y / 330) * 18;
+    // nothing inside: the dark, seen through the front, and the threads that still cross it. It runs out in loose ends before the hem does
+    const inn = []; for (let y = 60; y <= 1180; y += 20) inn.push([mid(y) - gap(y) - 30, y]); const pt = []; for (let i = 0; i <= 9; i++) { const u = i / 9, y = 1180, x = lerp(mid(y) - gap(y) - 30, mid(y) + gap(y) + 30, u); pt.push([x, y + (i % 2 ? 190 : 20) * (i === 3 || i === 5 ? 1.25 : 1)]); } inn.push(...pt); for (let y = 1180; y >= 60; y -= 20) inn.push([mid(y) + gap(y) + 30, y]);
+    fill(c, inn, '#06030e'); for (let i = 0; i < 9; i++) { const x = mid(1200) + (i - 4) * 27; cord(c, spline([[x, 1130], [x + r.r(-10, 10), 1300], [x + r.r(-22, 22), 1440 + r.r(0, 130)]]), r.r(6, 10), { seed: i, t0: 0, t1: .8, rim: .7, gleam: .3 }); }
+    clipTo(c, inn, () => { for (let i = 0; i < 12; i++) { const y = 230 + i * 80 + r.r(-20, 20), a = mid(y) - gap(y) - 20, b = mid(y) + gap(y) + 20; cord(c, spline([[a, y], [lerp(a, b, .5), y + r.r(24, 90)], [b, y + r.r(-40, 40)]]), r.r(4, 8), { seed: i, rim: .5, gleam: .5, t0: 0, t1: 0 }); } });
+    // the two fronts, torn into long tongues. The left one takes the light
+    for (const sd of [1, -1]) {
+      const I = y => mid(y) + sd * gap(y), O = y => sd * wide(y), end = sd < 0 ? 1640 : 1560, a = [], b = [], y0 = 10, y1 = 1230; for (let y = y0; y <= y1; y += 18) { a.push([O(y), y]); b.push([I(y), y]); }
+      const hem = [], ds = sd < 0 ? [0, -120, -40] : [-70, 0, -170]; ds.forEach((d, i) => { const x = u => lerp(O(y1), I(y1), u), u0 = i / 3, u1 = (i + 1) / 3; hem.push([x(u0 + .03), y1 + 90], [x(lerp(u0, u1, .4) - .04), y1 + 230], [x(lerp(u0, u1, .55)), end + d], [x(lerp(u0, u1, .72)), y1 + 210]); if (i < 2) hem.push([x(u1), y1 + 20 - i * 60]); });
+      const sh = K.cw([...a, ...hem, ...b.reverse()]); const L = sd < 0 ? O : I, R = sd < 0 ? I : O;
+      F.drape(c, sh, L, R, DUSK, { n: 3, seed: sd < 0 ? 3 : 8, base: sd < 0 ? .62 : .34, amp: .66, right: .25, down: .22, size: 26, w: 10, y0: 0, y1: H, lw: 7, drift: .12, sharp: .14 });
+      ink(c, b.filter(([, y]) => y > 200).map(([x, y]) => [x + sd * 5, y]), 9, { col: sd < 0 ? '#8f7fd0' : '#cfc2f6', a: .8, t0: .2, t1: .3 });
+      for (let i = 0; i < 10; i++) { const y = r.r(620, y1), e = i % 2 ? I(y) : O(y), d = i % 2 ? -sd : sd; cord(c, spline([[e - d * 8, y], [e + d * r.r(6, 16), y + r.r(26, 50)], [e + d * r.r(2, 26), y + r.r(80, 160)]]), r.r(5, 8), { seed: i, t0: .05, t1: .9, rim: .6, gleam: 0 }); }
+    }
+    // a torn mantle over the shoulders, and the hole the neck comes out of
+    const N = 7, m = [[-34, 8]]; for (const y of [40, 80, 125]) m.push([-(wide(y) + 16), y]); for (let i = 0; i < N; i++) { const u = i / N, x = v => lerp(-146, 140, v), d = [330, 420, 300, 470, 290, 380, 300][i]; m.push([x(u + .02), 190 + Math.sin(u * 3.1) * 40], [x(u + .075), d], [x(u + .125), 200 + Math.sin(u * 3.1) * 50]); } for (const y of [125, 80, 40]) m.push([wide(y) + 14, y]); m.push([34, 8]);
+    const Y = y => 36 + 112 * Math.pow(smooth(0, 190, y), .7); F.drape(c, K.cw(m), y => -Y(y), Y, DUSK, { n: 6, seed: 12, base: .66, amp: .6, right: .55, down: .3, size: 20, w: 11, y0: 0, y1: 440, lw: 7, drift: .02, sharp: .16 });
+    const o = ell(0, 26, 50, 22); fill(c, o, '#04020a'); outline(c, o, 9); ink(c, [...Array(15)].map((_, i) => [Math.cos(3.3 + i / 14 * 2.9) * 54, 24 + Math.sin(3.3 + i / 14 * 2.9) * 22]), 9, { col: '#cfc2f6', t0: .3, t1: .5 });
+  }, 5);
+  // a strip of what the hem has become
+  for (let k0 = 0; k0 < 2; k0++) sprite(B + '.frond' + k0, 120, 620, 110, .5, 1, c => { c.translate(60, 0); const s = K.cw(F.tube(spline([[0, 4], [k0 ? 10 : -8, 180], [k0 ? -10 : 8, 380], [0, 560]]), F.along(k0 ? [22, 30, 20, 9, 2] : [16, 22, 26, 12, 2]))); F.drape(c, s, () => -30, () => 30, DUSK, { n: 2, seed: 4 + k0, base: k0 ? .52 : .3, amp: .5, y0: 0, y1: 560, w: 8, lw: 5, size: 14 }); for (let i = 0; i < 4; i++) cord(c, spline([[(i - 1.5) * 8, 330 + i * 30], [(i - 1.5) * 20, 450], [(i - 1.5) * 22 + 6, 560 + i * 14]]), 6, { seed: i, t1: .9, rim: .5, gleam: 0 }); }, 4);
+  // ---------------------------------------------------------------- the arms: needles, lying along +x from the joint
+  const lay = (n, x0, y0, x1, y1, d) => sprite(`${B}.${n}`, x1 - x0, y1 - y0, 150, -x0 / (x1 - x0), 1 + y0 / (y1 - y0), c => { c.translate(-x0, -y0); d(c); }, 4);
+  const spike = (c, pts, w, o = {}) => { const s = K.cw(F.tube(pts, F.along(w), 3)), m = Math.max(...w); ink(c, [...s, s[0]], 16, { closed: true, t0: 0, t1: 0 }); G(c, s, NEED, { w: 0, size: Math.max(6, m * .8), sh: 0, tone: (x, y) => o.dim ? .72 - x / 900 : .74 - y / m * .3, flow: () => 0 }); };
+  const wind = (c, x0, x1, h) => { for (let x = x0; x < x1; x += 9) ink(c, [[x - 3, -h], [x + 5, h]], 9, { col: (x / 9 | 0) % 3 ? '#1a1036' : '#6b54b4', t0: .1, t1: .1 }); };
+  lay('upper', -70, -80, 440, 90, c => { spike(c, [[0, 0], [130, -5], [270, -3], [410, 0]], [13, 15, 12, 15, 9]); wind(c, 330, 384, 17);
+    const sl = K.cw(S([[-52, -40], [-10, -62], [60, -50], [150, -34], [236, -26], [190, -8], [214, 16], [150, 14], [140, 50], [90, 30], [40, 62], [10, 42], [-40, 40]])); F.drape(c, sl, y => -60, y => 240, DUSK, { n: 5, seed: 6, base: .56, amp: .4, right: .1, y0: -60, y1: 60, w: 9, size: 18, lw: 5, tone: (u, v) => .2 - v * .5 }); for (let i = 0; i < 4; i++) cord(c, spline([[190 - i * 40, 0], [200 - i * 40, 34], [186 - i * 44, 76]]), 6, { seed: i, t1: .9, rim: .5, gleam: 0 }); });
+  lay('fore', -90, -50, 480, 50, c => { spike(c, [[-78, -18], [-20, -4], [160, 4], [320, 2], [456, 0]], [1.5, 17, 13, 10, 8]); wind(c, 12, 60, 17); wind(c, 404, 440, 11); });
+  const fingers = (c, list) => list.forEach(([a0, a1, L, b], i) => { const p = [[18 + (b || 0), 0]], N = 3; let a = a0; for (let j = 0; j < N; j++) { const l = L * [.36, .3, .34][j], q = p[p.length - 1]; a = lerp(a0, a1, j / (N - 1)); p.push([q[0] + Math.cos(a) * l, q[1] + Math.sin(a) * l]); } spike(c, p, [6, 7.5, 5.5, .8], { dim: -.1 }); });
+  lay('hand', -30, -170, 260, 170, c => { fingers(c, [[-1.25, -.1, 120], [-.62, .35, 205], [-.16, .6, 225], [.32, .95, 200], [.8, 1.35, 160]]); G(c, ell(14, 0, 26, 17), NEED, { round: 1, w: 7, size: 9 }); });
+  lay('grip', -30, -110, 260, 110, c => { fingers(c, [[-.5, .25, 140], [-.2, .12, 215], [-.04, .06, 232], [.12, .02, 212], [.34, -.06, 170]]); G(c, ell(14, 0, 26, 17), NEED, { round: 1, w: 7, size: 9 }); });
   // ---------------------------------------------------------------- the body: a braid that tiles sideways, and what is strung on it
   const braid = (H, amp, w, rim) => c => { const mid = H / 2, y = (x, q) => mid + Math.sin(x / 192 * TAU + q * TAU / 3) * amp, seg = (j, q) => { const x0 = j * 64 - 80, p = []; for (let x = x0; x <= x0 + 74; x += 4) p.push([x, y(x, q)]); return [x0, p]; }; for (let j = 0; j < 9; j++) for (let q = 0; q < 3; q++) ink(c, seg(j, q)[1], w + rim, { col: '#7d5cc4', t0: 0, t1: 0, wob: .15, seed: j }); for (let j = 0; j < 9; j++) for (let i = 0; i < 3; i++) { const q = (i + j) % 3, [x0, p] = seg(j, q); if (Math.cos((x0 + 32) / 192 * TAU + q * TAU / 3) >= .6) continue; ink(c, p, w + 5, { col: '#05030a', t0: 0, t1: 0 }); ink(c, p, w * .86, { col: ['#120b22', '#1a1030', '#0d0719'][q], t0: 0, t1: 0, wob: .1 }); for (let h = -2; h <= 2; h++) ink(c, p.map(([X, Y]) => [X, Y + h * w * .17]), 3, { col: h === -2 ? '#a88be8' : '#3a2768', a: h === -2 ? .8 : .55, t0: .1, t1: .1, seed: h + j }); } };
   sprite(B + '.rope', 384, 128, 200, .5, .5, braid(128, 27, 45, 14), 4); sprite(B + '.cord', 384, 72, 300, .5, .5, braid(72, 13, 25, 11), 4);

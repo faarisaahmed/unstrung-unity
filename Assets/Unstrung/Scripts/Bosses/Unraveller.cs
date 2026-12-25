@@ -23,40 +23,87 @@ namespace Unstrung
             ["rip"] = new Pose(-1.35f, 1, -1.57f, 0, 0, .2f, 0, -.16f), ["needle"] = new Pose(.55f, .3f, .22f, .25f, 0, 1, 0, -.1f), ["throw"] = new Pose(.7f, .2f, .22f, .1f, 0, 1.28f, 0, -.28f), ["cast"] = new Pose(.8f, .2f, .25f, .1f, 6, 1, .1f, .32f), ["limp"] = new Pose(1.1f, .5f, -.03f, .4f, 58, .12f, 1, .34f), ["reap"] = new Pose(-.3f, .9f, -.55f, 1, 0, 1.3f, 0, -.1f), ["raise"] = new Pose(-.95f, .9f, -1.35f, 1, 0, 1.3f, 0, -.18f) };
 
         // ================================================================= the puppet, which its hollow copies wear too
+        // Points are forward-facing game pixels from its feet, y down. The parts are named by their place in the rig (see art-41-unraveller.js)
         class Puppet
         {
-            public readonly Rig rig; readonly Transform[] part = new Transform[43]; readonly SpriteRenderer[] ink = new SpriteRenderer[43]; public Pose P = Poses["rest"], T = Poses["rest"]; public string pose = "rest"; string hand = "hand"; bool cut, ready; public Color tint = Color.white;
-            public float solid = 1, eye = 1, gap = 10, brk, spin, snap, heat, age, dying, lookX, lookY; public int broken = 1; public bool plucks, stuck; public float plantX = 240; Vector2 handF, handB; public Vector2 Eye, Hem;
-            public Puppet(Rig r) { rig = r; if (r == null || r.root.childCount < 43) return; for (int k = 0; k < 43; k++) { part[k] = r.root.GetChild(k); ink[k] = part[k].GetComponent<SpriteRenderer>(); ink[k].sortingOrder = k * 2; } ink[36].sortingOrder = 51; ready = true; age = U.Rand(0, 9); }
+            const int COUNT = 28; const float ARM = 98, HEAD = .9f; static readonly int[] Order = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 14, 13, 15, 21, 24, 25, 26, 27, 27, 27, 28, 29, 22, 23, 30, 31, 32, 34, 33 };
+            public readonly Rig rig; readonly Transform[] part = new Transform[COUNT]; readonly SpriteRenderer[] ink = new SpriteRenderer[COUNT]; public Pose P = Poses["rest"], T = Poses["rest"]; public string pose = "rest"; string hand = "hand"; bool cut, ready; public Color tint = Color.white;
+            public float solid = 1, eye = 1, gap = 10, brk, spin, snap, heat, age, dying, lookX, lookY; public int broken = 1; public bool plucks, stuck, hit; public float plantX = 240; public Vector2 HandB, Eye, Hem, Head, Shoulder, Elbow, HandF; public readonly Vector2[] back = new Vector2[10];
+            readonly Strip coat; readonly Ribbon[] legs; float elF = 1, elB = 1; Vector2 org; bool stood;
+            public Puppet(Rig r)
+            {
+                rig = r; if (r == null || r.root.childCount < COUNT) return; for (int k = 0; k < COUNT; k++) { part[k] = r.root.GetChild(k); ink[k] = part[k].GetComponent<SpriteRenderer>(); ink[k].sortingOrder = Order[k]; } age = U.Rand(0, 9);
+                coat = new Strip(r.root, N + "coat1", 10, 20); legs = new[] { new Ribbon(r.root, "back0", 9, -34, -1.1f), new Ribbon(r.root, "back1", 10, 24, .95f), new Ribbon(r.root, "back0", 11, 4, .2f), new Ribbon(r.root, "rib2", 16, -22, -.55f), new Ribbon(r.root, "rib1", 17, 12, .55f), new Ribbon(r.root, "rib3", 18, -6, -.14f), new Ribbon(r.root, "rib0", 19, 24, 1) }; ready = true;
+            }
             public void To(string p) { pose = p; T = Poses[p]; } public void Snap() { P = Pose.Mix(P, new Pose(P.arm, P.reach, P.blade, 0, P.dip, P.armB, P.hunch, P.lean), 1); snap = 1; }
             public void Step(float dt, float rate = 14) => P = Pose.Mix(P, T, 1 - Mathf.Exp(-dt * rate));
-            /// Forward-facing game pixels from its feet: where the free hand is.
-            public Vector2 HandB => handB;
-            void Put(int k, float X, float Y, float deg, float sx = 1, float sy = 1) { var t = part[k]; t.localPosition = new Vector3(X / 32, -Y / 32, 0); t.localRotation = Quaternion.Euler(0, 0, deg); t.localScale = new Vector3(sx, sy, 1); }
+            void Put(int k, Vector2 q, float deg, float sx = 1, float sy = 1) { var t = part[k]; t.localPosition = new Vector3(-q.x / 32, -q.y / 32, 0); t.localRotation = Quaternion.Euler(0, 0, deg); t.localScale = new Vector3(sx, sy, 1); }
             void Show(int k, bool on, float a = 1) { var r = ink[k]; if (r.enabled != on) r.enabled = on; if (on) r.color = new Color(tint.r, tint.g, tint.b, tint.a * a); }
-            void Limb(int up, int fore, Vector2 s, Vector2 h, float bend, out float aim) { float dx = h.x - s.x, dy = h.y - s.y, d = Mathf.Sqrt(dx * dx + dy * dy), D = Mathf.Clamp(d, 24, 160), k = d > 160 ? d / 160 : 1, an = Mathf.Atan2(dy, dx), c = Mathf.Clamp((6400 + D * D - 6724) / (160 * D), -1, 1), b = Mathf.Acos(c) * bend; var e = s + new Vector2(Mathf.Cos(an + b), Mathf.Sin(an + b)) * 80 * k; aim = Mathf.Atan2(h.y - e.y, h.x - e.x); Put(up, -s.x, s.y, (an + b) * DEG + 180, k, -1); Put(fore, -e.x, e.y, aim * DEG + 180, (h - e).magnitude / 82, -1); }
+            static Vector2 Dir(float a) => new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            /// Two long bones from s to h. The elbow goes to whichever side points the forearm nearest to `want`, and swings over rather than jumping.
+            Vector2 Bones(int up, int fore, Vector2 s, Vector2 h, float want, ref float side, float dt, out float aim)
+            {
+                var d = h - s; float len = Mathf.Max(12, d.magnitude), L = Mathf.Max(ARM, len / 2 + .5f), an = Mathf.Atan2(d.y, d.x), b = Mathf.Acos(Mathf.Clamp01(len / 2 / L)); float Fit(float q) { var f = h - (s + Dir(an + b * q) * L); return Mathf.Cos(Mathf.Atan2(f.y, f.x) - want); }
+                float to = Fit(1) + (side > 0 ? .12f : -.12f) > Fit(-1) ? 1 : -1; side += (to - side) * U.Damp(16, dt); var e = s + Dir(an + b * side) * L; e.y = Mathf.Min(e.y, Mathf.Max(gap - 12, s.y)); var u = e - s; var v = h - e; aim = Mathf.Atan2(v.y, v.x); Put(up, s, Mathf.Atan2(u.y, u.x) * DEG + 180, u.magnitude / ARM, -1); Put(fore, e, aim * DEG + 180, v.magnitude / ARM, -1); return e;
+            }
 
             public void Draw(float dt)
             {
-                if (!ready) return; age += dt; float t = age, fallen = Mathf.Clamp01(dying * dying * 1.1f), lean = P.lean * .35f, br = Mathf.Sin(t * 1.6f) * 3 * (1 - fallen), c = Mathf.Cos(lean), s = Mathf.Sin(lean); snap = Mathf.MoveTowards(snap, 0, dt * 5); heat += ((plucks || pose is "raise" or "overhead" or "plungeWind" or "midWind" or "lowWind" or "highWind" ? 1 : 0) - heat) * U.Damp(9, dt); spin += dt * (6 + heat * 150) * (1 - fallen);
+                if (!ready) return; age += dt; float t = age, fallen = Mathf.Clamp01(dying * dying * 1.1f), lean = P.lean * .35f + fallen * .22f, br = Mathf.Sin(t * 1.6f) * 3 * (1 - fallen), c = Mathf.Cos(lean), s = Mathf.Sin(lean), hu = P.hunch + fallen * .5f; snap = Mathf.MoveTowards(snap, 0, dt * 5); heat += ((plucks || pose is "raise" or "overhead" or "plungeWind" or "midWind" or "lowWind" or "highWind" ? 1 : 0) - heat) * U.Damp(9, dt); spin += dt * (6 + heat * 150) * (1 - fallen);
                 // everything leans from the feet; forward is +x
-                Vector2 B(float X, float Y) { Y += 20; return new Vector2(X * c - Y * s, X * s + Y * c - 20 + P.dip + br); } float L = lean * DEG;
-                var neck = B(0, -212); neck += new Vector2(P.hunch * 14, P.hunch * 20 + fallen * 96); float nod = L * .4f + P.hunch * 17 + lookY * 4 - (heat * 3) + fallen * 24, nr = nod / DEG, nc = Mathf.Cos(nr), ns = Mathf.Sin(nr); Vector2 H(float X, float Y) => neck + new Vector2(X * nc - Y * ns, X * ns + Y * nc); var m = H(10 + lookX * 3, -50 + lookY * 2);
-                // the hoop
-                var ho = B(-8, -262) + new Vector2(-P.hunch * 6, P.hunch * 16); float drop = Mathf.Min(gap - 106 - ho.y, fallen * 260), wob = Mathf.Sin(t * 1.1f) * 3 + Mathf.Sin(spin / DEG) * 5 * heat; if (drop < 0) drop = 0; Put(0, -ho.x, ho.y, 0, 1 + heat * .12f, 1 + heat * .12f); Show(0, eye > .02f && fallen < 1, eye * (.5f + heat * .4f) * (1 - fallen)); Put(1, -ho.x, ho.y, spin * .3f); Show(1, broken > 2, (.55f + .2f * Mathf.Sin(t * 5)) * (1 - fallen)); Show(2, broken == 1); Put(2, -ho.x, ho.y + drop, broken == 1 ? wob - spin * .25f : 0);
-                float o = brk * (1 + .1f * Mathf.Sin(t * 1.7f)); Show(3, broken == 2); Show(4, broken == 2); Put(3, -ho.x - o * 8, ho.y + o * 3 + drop, wob + o * 5 - spin * .1f); Put(4, -ho.x + o * 15, ho.y + o * 17 + drop, -wob - o * 13 - spin * .1f); for (int i = 0; i < 4; i++) { Show(5 + i, broken > 2); float a = i * 90 + spin * .5f + t * 9, q = 9 + 6 * Mathf.Sin(t * 1.3f + i * 2) + brk * 6, r = a / DEG; Put(5 + i, -ho.x + Mathf.Cos(r) * q, ho.y - Mathf.Sin(r) * q + drop * (.8f + .1f * i), a + i * 47); }
-                // arms
-                float bk = Mathf.Min(1, P.armB), e = Mathf.Clamp((P.armB - 1) / .3f, 0, 1.2f), fl = plucks ? Mathf.Sin(t * 24) * 7 : 0; var sb = B(-32, -202); handB = B(Mathf.Lerp(Mathf.Lerp(-62, 112, bk), 44, e), Mathf.Lerp(Mathf.Lerp(-104, -196, bk), -352, e) + fl) + new Vector2(0, Mathf.Sin(t * 1.9f) * 2); if (handB.y > gap - 24) handB.y = gap - 24; Limb(9, 10, sb, handB, P.armB > .6f ? 1 : -1, out float ab); Put(11, -handB.x, handB.y, ab * DEG + 180, 1, -1); string want = plucks || pose is "throw" ? "pluck" : "hand"; if (want != hand) { hand = want; ink[11].sprite = Art.Get(N + want); }
-                var sf = B(38, -200); float ea = P.arm + .55f, rl = 50 + 50 * P.reach; var hf = sf + new Vector2(Mathf.Cos(ea) * 55 + Mathf.Cos(P.arm) * rl, Mathf.Sin(ea) * 55 + Mathf.Sin(P.arm) * rl); var bd = new Vector2(Mathf.Cos(P.blade), Mathf.Sin(P.blade)); if (stuck) hf = new Vector2(plantX, gap + 4) - bd * 142; else if (P.dip > 40 && hf.y > gap - 42) hf.y = gap - 42; handF = stuck ? hf : hf; Limb(36, 37, sf, handF, P.arm < -.8f ? -1 : 1, out _); Put(42, -handF.x, handF.y, P.blade * DEG + 180, 1, -1);
-                var pv = handF + bd * 22; float op = P.open * .42f * (1 + (heat > .5f ? Mathf.Sin(t * 40) * .03f : 0)); Put(38, -pv.x, pv.y, (P.blade - op) * DEG + 180); Put(40, -pv.x, pv.y, (P.blade + op) * DEG + 180, 1, -1); Put(39, -pv.x, pv.y, P.blade * DEG + 180, 1, 1 + P.open * 1.8f); Put(41, -pv.x, pv.y, 0); if (stuck != cut) { cut = stuck; ink[38].sprite = Art.Get(N + (cut ? "stub2" : "blade2")); ink[40].sprite = Art.Get(N + (cut ? "stub1" : "blade1")); }
-                Show(39, !stuck, Mathf.Clamp01(.12f + snap + heat * .35f) * eye);
-                // the cloth, and what hangs out of it
-                float room_ = Mathf.Clamp((94 - P.dip + gap - br) / 100, .3f, 1.12f), flare = heat * 5 + P.hunch * 3; for (int i = 0; i < 10; i++) { bool back = i < 6; float X = back ? 52 - i * 25 : 46 - (i - 6) * 36, u = X / 60; var q = B(X * (1 + fallen * .25f), -94 + fallen * 50); float up = fallen * (i % 2 == 0 ? 150 : -150); Put(12 + i, -q.x, q.y, L * 1.6f - u * flare * 2 + Mathf.Sin(t * 2.2f + i * 1.7f) * (4 + heat * 4) + up, 1, (stuck || gap < 60 ? room_ : 1) * (1 + .06f * Mathf.Sin(t * 3 + i)) * (1 + fallen * .6f)); Show(12 + i, true); }
-                var n = B(0, -214); n.y += fallen * 96; float my = (1 - .56f * fallen) * (1 + br * .004f); for (int k = 22; k <= 25; k++) Put(k, -n.x, n.y, L, 1 + fallen * .12f - br * .002f, my); Show(22, true); Show(23, broken > 1); Show(24, broken > 2, .5f + .3f * Mathf.Sin(t * 3)); Show(25, broken > 2); var st = B(0, -210) + new Vector2(P.hunch * 8, P.hunch * 8 + fallen * 96); float ruff = 4 + heat * 13 - P.hunch * 5 + Mathf.Sin(t * 1.8f) * 2; Put(26, -st.x + 14, st.y, L + ruff, -1); Put(27, -st.x - 10, st.y, L - ruff);
-                Put(28, -neck.x, neck.y, nod, 1, 1); float face = nod - lookX * 2; var mf = m; if (fallen > 0) { mf += new Vector2(fallen * 34, 0); mf.y = Mathf.Min(gap - 28, m.y + fallen * 150); face += fallen * 62; } for (int k = 29; k <= 35; k++) Put(k, -mf.x, mf.y, face); float puls = .75f + .25f * Mathf.Sin(t * 7); Show(29, broken > 2); Show(30, broken > 2, eye * puls); Show(31, broken == 1); Show(32, broken == 2); Show(33, broken > 2); Show(34, eye > .02f, eye * (.55f + heat * .45f)); Show(35, eye > .02f, eye); part[29].localRotation = Quaternion.Euler(0, 0, face + Mathf.Sin(t * 9) * 4);
-                float fr = face / DEG; var sl = new Vector2(lookX * 2.5f, -17 + lookY * 9); part[35].localPosition = new Vector3((-mf.x + -sl.x * Mathf.Cos(fr) + sl.y * Mathf.Sin(fr)) / 32, -(mf.y + sl.y * Mathf.Cos(fr)) / 32, 0); part[35].localScale = new Vector3(1 + heat * .3f, 1 + heat * .5f, 1); Eye = mf + new Vector2(0, -16); Hem = B(0, -80); Show(26, true); Show(27, true); Show(28, true); Show(9, true); Show(10, true); Show(11, true); for (int k = 36; k < 43; k++) if (k != 39) Show(k, true);
+                Vector2 B(float X, float Y) { Y += 20; return new Vector2(X * c - Y * s, X * s + Y * c - 20 + P.dip + br + fallen * 50); } Vector2 Up(Vector2 q, float r) { q.y = Mathf.Min(q.y, gap - r); return q; }
+                // the back: from the shoulders over the hump and down to the waist
+                var waist = B(-14, -132); waist.y += br * -.6f; var top = B(18 + hu * 22, -256 + hu * 34); var mid = B(-27 - hu * 4, -200 + hu * 16 - br); var ctl = 2 * mid - (top + waist) / 2; for (int i = 0; i < back.Length; i++) { float u = i / (back.Length - 1f) * 1.16f, v = 1 - u; back[i] = Up(top * (v * v) + ctl * (2 * u * v) + waist * (u * u), 14); } coat.Copy(back); coat.Wear(N + "coat" + Mathf.Clamp(broken, 1, 3), hit); coat.Draw(tint); Hem = waist; Show(12, broken > 2, (.5f + .3f * Mathf.Sin(t * 3)) * (1 - fallen)); Put(12, back[5], 0);
+                // the head hangs from the front of it
+                float nod = lean * 28 + hu * 19 + lookY * 7 - heat * 4 + fallen * 22, nr = nod / DEG; var neck = Up(B(47 + lookX * 4, -249) + new Vector2(hu * 14, hu * 46), 34); Vector2 H(float X, float Y) => neck + new Vector2(X * Mathf.Cos(nr) - Y * Mathf.Sin(nr), X * Mathf.Sin(nr) + Y * Mathf.Cos(nr)) * HEAD; Put(13, neck, nod, HEAD, HEAD); Show(13, true); Head = H(-4, -20);
+                var m = H(9 + lookX * 1.5f, -20 + lookY * 2); float face = nod; if (fallen > 0) { m += new Vector2(fallen * 30, fallen * 60); m.y = Mathf.Min(gap - 18, m.y); face += fallen * 62; } for (int k = 14; k <= 19; k++) Put(k, m, face, HEAD, HEAD); part[14].localRotation = Quaternion.Euler(0, 0, face + Mathf.Sin(t * 9) * 4); float puls = .75f + .25f * Mathf.Sin(t * 7); Show(14, broken > 2); Show(15, broken > 2, eye * puls); Show(16, broken == 1); Show(17, broken == 2); Show(18, broken > 2); Show(19, eye > .02f, eye * (.55f + heat * .45f)); Show(20, eye > .02f, eye);
+                float fr = face / DEG; var sl = new Vector2(lookX * 1.8f, -9 + lookY * 6) * HEAD; Eye = m + new Vector2(sl.x * Mathf.Cos(fr) - sl.y * Mathf.Sin(fr), sl.x * Mathf.Sin(fr) + sl.y * Mathf.Cos(fr)); Put(20, Eye, face, HEAD * (1 + heat * .3f), HEAD * (1 + heat * .5f));
+                // the hoop, a little way behind and touching nothing
+                var ho = B(-32, -264) + new Vector2(-hu * 4, hu * 14 - fallen * 50); float drop = Mathf.Max(0, Mathf.Min(gap - 74 - ho.y, fallen * 260)), wob = Mathf.Sin(t * 1.1f) * 3 + Mathf.Sin(spin / DEG) * 5 * heat, o = brk * (1 + .1f * Mathf.Sin(t * 1.7f)); var hd = ho + new Vector2(0, drop);
+                Put(0, ho, 0, 1 + heat * .12f, 1 + heat * .12f); Show(0, eye > .02f && fallen < 1, eye * (.5f + heat * .4f) * (1 - fallen)); Put(1, ho, spin * .3f); Show(1, broken > 2, (.55f + .2f * Mathf.Sin(t * 5)) * (1 - fallen)); Show(2, broken == 1); Put(2, hd, wob - spin * .25f); Show(3, broken == 2); Show(4, broken == 2); Put(3, hd + new Vector2(o * 9, o * 3), wob + o * 7); Put(4, hd + new Vector2(-o * 14, o * 16), -wob - o * 13);
+                for (int i = 0; i < 4; i++) { Show(5 + i, broken > 2); float a = i * 90 + spin * .5f + t * 9, q = 7 + 5 * Mathf.Sin(t * 1.3f + i * 2) + brk * 6; Put(5 + i, ho + new Vector2(-Mathf.Cos(a / DEG) * q, -Mathf.Sin(a / DEG) * q + drop * (.8f + .1f * i)), a + i * 47); }
+                // the far arm, all fingers
+                float bk = Mathf.Min(1, P.armB), ov = Mathf.Clamp((P.armB - 1) / .3f, 0, 1.2f), fl = plucks ? Mathf.Sin(t * 24) * 7 : 0; var sb = B(-20 + hu * 16, -238 + hu * 22); HandB = Up(B(Mathf.Lerp(Mathf.Lerp(-78, 122, bk), 50, ov), Mathf.Lerp(Mathf.Lerp(-70, -190, bk), -360, ov) + fl) + new Vector2(Mathf.Sin(t * 1.3f) * 3, Mathf.Sin(t * 1.9f) * 3), 30); Bones(9, 10, sb, HandB, bk > .5f ? -.3f : 1.9f, ref elB, dt, out float ab); Put(11, HandB, ab * DEG + 180, 1, -1); string want = plucks || pose is "throw" ? "pluck" : "hand"; if (want != hand) { hand = want; ink[11].sprite = Art.Get(N + want); }
+                // the near arm, and the shears it has instead of a hand
+                float ea = P.arm + .55f, rl = 50 + 50 * P.reach; HandF = B(38, -200) + Dir(ea) * 55 + Dir(P.arm) * rl; var bd = Dir(P.blade); if (stuck) HandF = new Vector2(plantX, gap + 4) - bd * 142; else if ((P.dip > 40 || fallen > 0) && HandF.y > gap - 42 + fallen * 24) HandF.y = gap - 42 + fallen * 24; Shoulder = Up(B(16 + hu * 20, -238 + hu * 30), 20); Elbow = Bones(22, 21, Shoulder, HandF, P.blade, ref elF, dt, out float af);
+                float turn = Mathf.DeltaAngle(P.blade * DEG, af * DEG), grip = P.blade * DEG + Mathf.Clamp(turn, -70, 70) * .5f; Put(27, HandF, grip + 180, 1, -1); var pv = HandF + bd * 22; float op = P.open * .42f * (1 + (heat > .5f ? Mathf.Sin(t * 40) * .03f : 0)); Put(23, pv, (P.blade - op) * DEG + 180); Put(25, pv, (P.blade + op) * DEG + 180, 1, -1); Put(24, pv, P.blade * DEG + 180, 1, 1 + P.open * 1.8f); Put(26, pv, 0); if (stuck != cut) { cut = stuck; ink[23].sprite = Art.Get(N + (cut ? "stub2" : "blade2")); ink[25].sprite = Art.Get(N + (cut ? "stub1" : "blade1")); }
+                Show(24, !stuck, Mathf.Clamp01(.12f + snap + heat * .35f) * eye); Show(9, true); Show(10, true); Show(11, true); for (int k = 21; k < COUNT; k++) if (k != 24) Show(k, true);
+                // what is left of the coat below the belt: it stands on these, and they drag behind it
+                var pr = rig.root.position; var at = new Vector2(pr.x * 32, -pr.y * 32); float fwd = rig.root.parent.lossyScale.x > 0 ? -1 : 1; var jump = at - org; if (!stood || jump.magnitude > 110) foreach (var q in legs) q.Shift(jump, stood); org = at; foreach (var q in legs) q.Draw(B(q.x * .62f - 14, -142), at, fwd, gap - 4, heat, t, dt, tint, hit); stood = true;
                 // it comes and goes edge-on, through a slit
-                float w = Mathf.Clamp01(solid); rig.root.localScale = new Vector3(Mathf.Max(.02f, w), 1 + (1 - w) * .16f, 1); if (w <= .03f) foreach (var q in ink) q.enabled = false;
+                float w = Mathf.Clamp01(solid); rig.root.localScale = new Vector3(Mathf.Max(.02f, w), 1 + (1 - w) * .16f, 1); bool seen = w > .03f; if (!seen) foreach (var q in ink) q.enabled = false; if (dying > .9f) foreach (var q in ink) if (!q.enabled) q.sprite = null;   // what cannot be seen does not fall to pieces
+                coat.On = seen; foreach (var q in legs) q.On = seen;
+            }
+        }
+        /// Painted cloth bent along a line of points (forward-facing pixels, like the rest of the puppet).
+        class Strip
+        {
+            public readonly Vector2[] p; public readonly float len; readonly float wid; readonly Mesh mesh; readonly MeshRenderer r; readonly Vector3[] v; readonly Color[] col; string art; bool flash; static readonly Dictionary<string, Material> flat = new Dictionary<string, Material>();
+            public Strip(Transform on, string art, int n, int order)
+            {
+                p = new Vector2[n]; v = new Vector3[n * 3]; col = new Color[n * 3]; this.art = art; var uv = new Vector2[n * 3]; var tri = new int[(n - 1) * 12]; var sp = Art.Get(art); len = sp.rect.height / sp.pixelsPerUnit * 32; wid = sp.rect.width / sp.pixelsPerUnit; for (int i = 0; i < n; i++) for (int k = 0; k < 3; k++) uv[i * 3 + k] = new Vector2(k * .5f, 1 - i / (n - 1f));
+                for (int i = 0, q = 0; i < n - 1; i++) for (int k = 0; k < 2; k++) { int a = i * 3 + k; tri[q++] = a; tri[q++] = a + 1; tri[q++] = a + 3; tri[q++] = a + 1; tri[q++] = a + 4; tri[q++] = a + 3; } mesh = new Mesh { name = art }; mesh.MarkDynamic(); mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri; r = Art.Mesh(on, mesh, Art.TexMat(art), order, "cloth");
+            }
+            public bool On { set { if (r.enabled != value) r.enabled = value; } } public void Copy(Vector2[] q) => Array.Copy(q, p, p.Length);
+            static Material Flat(string a) { if (flat.TryGetValue(a, out var m) && m && m.mainTexture) return m; return flat[a] = new Material(Art.Flash) { mainTexture = Art.Tex(a) }; }
+            public void Wear(string a, bool hit) { if (a == art && hit == flash) return; art = a; flash = hit; r.sharedMaterial = hit ? Flat(a) : Art.TexMat(a); } public void Hit(bool hit) => Wear(art, hit);
+            public void Draw(Color c) { int n = p.Length; for (int i = 0; i < n; i++) { var d = (p[Mathf.Min(n - 1, i + 1)] - p[Mathf.Max(0, i - 1)]).normalized; var m = new Vector3(-p[i].x / 32, -p[i].y / 32, 0); var s = new Vector3(d.y, -d.x) * wid * .5f; v[i * 3] = m - s; v[i * 3 + 1] = m; v[i * 3 + 2] = m + s; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = c; } mesh.vertices = v; mesh.colors = col; mesh.RecalculateBounds(); }
+        }
+        /// One of the strips it walks on. Each point makes for its place on a splayed leg, the ends latest.
+        class Ribbon
+        {
+            const int NP = 12; readonly Strip s; readonly Vector2[] w = new Vector2[NP]; public readonly float x, side; bool set;
+            public Ribbon(Transform on, string art, int order, float x, float side) { s = new Strip(on, N + art, NP, order); this.x = x; this.side = side; }
+            public bool On { set => s.On = value; } public void Shift(Vector2 d, bool was) { if (was) for (int i = 0; i < NP; i++) w[i] += d; }
+            public void Draw(Vector2 root, Vector2 at, float fwd, float floor, float heat, float t, float dt, Color c, bool hit)
+            {
+                float st = s.len / (NP - 1), air = Mathf.Clamp01((floor - 20) / 120), wave = .1f + heat * .1f + air * .1f, sd = side < 0 ? -1 : 1; var q = root; for (int i = 0; i < NP; i++)
+                {
+                    if (i > 0) { float u = i / (NP - 1f), an = side * (.5f + u * .55f) * (1 - air * .45f) + Mathf.Sin(t * (1.8f + heat * 2) - u * 4 + x) * wave * u; var n = q + new Vector2(Mathf.Sin(an), Mathf.Cos(an)) * st; if (n.y > floor) { float dy = Mathf.Clamp(floor - q.y, -st, st); n = q + new Vector2(sd * Mathf.Sqrt(Mathf.Max(0, st * st - dy * dy)), dy); } q = n; }
+                    var to = at + new Vector2(q.x * fwd, q.y); if (!set || i == 0) w[i] = to; else { w[i] += (to - w[i]) * U.Damp(Mathf.Lerp(34, 8, i / (NP - 1f)), dt); var d = w[i] - w[i - 1]; if (d.magnitude > st * 1.35f) w[i] = w[i - 1] + d.normalized * st * 1.35f; w[i].y = Mathf.Min(w[i].y, at.y + floor); }
+                    s.p[i] = new Vector2((w[i].x - at.x) * fwd, w[i].y - at.y);
+                }
+                set = true; s.Hit(hit); s.Draw(c);
             }
         }
         /// A thread with nothing on the end of it.
@@ -86,7 +133,7 @@ namespace Unstrung
         float F => speedMul / 60; float FloorCY => G - h / 2 - 10; float L0 => arena.x; float L1 => arena.x + arena.w; void SetC(float X, float Y) { x = X - w / 2; y = Y - h / 2; } Vector2 Held(float X, float Y) => new Vector2(Clamp(X, L0 + 110, L1 - 110), Clamp(Y, arena.y + h / 2 + 90, FloorCY)); Box Room_ => new Box(arena.x, arena.y, arena.w, G - arena.y);
         IEnumerator Glide(float X, float Y, float T, string e = "inout") { var c = Held(X, Y); yield return GlideTo(c.x - w / 2, c.y - h / 2, T, e); } IEnumerator Settle() { if (Abs(cy - FloorCY) > 4) yield return Glide(cx, FloorCY, .3f); } float Front(float W, float off = 24) => facing > 0 ? cx + off : cx - off - W;
         void Take(string p) { if (doll.stuck && p is not ("stuck" or "planted")) Free(); doll.To(p); } void Snap(string p) { Take(p); doll.P = Pose.Mix(doll.P, doll.T, .55f); doll.Snap(); Squash(1.1f, .94f); }
-        Vector2 HandB { get { var q = doll.HandB; return new Vector2(cx + facing * q.x, y + h + q.y); } }
+        Vector2 At(Vector2 q) => new Vector2(cx + facing * q.x, y + h + q.y); Vector2 HandB => At(doll.HandB);
         void Plant(float X, string p) { doll.plantX = X; doll.stuck = planted = true; doll.To(p); gashT = 1; gash.transform.position = U.W(cx + facing * X, G - 1); fx.Bits(cx + facing * X, G - 6, 12, Vio, 300, -1.57f, 1.6f); } void Free() { doll.stuck = planted = false; }
         static Vector2 RayEnd(Vector2 p, float a, Box A) { float dx = Mathf.Cos(a), dy = Mathf.Sin(a), t = 1e5f; if (Mathf.Abs(dx) > 1e-6f) t = Mathf.Min(t, ((dx > 0 ? A.x + A.w : A.x) - p.x) / dx); if (Mathf.Abs(dy) > 1e-6f) t = Mathf.Min(t, ((dy > 0 ? A.y + A.h : A.y) - p.y) / dy); return p + new Vector2(dx, dy) * Mathf.Max(0, t); }
         Cut Slice(Vector2 a, Vector2 b_, float warn, float live = .22f, float W = 14, string sfx = "slash") => (Cut)g.Add(new Cut(this, a, b_, warn, live, W, sfx)); Cut Through(Vector2 p, float a, float warn, float W) => Slice(RayEnd(p, a + PI, Room_), RayEnd(p, a, Room_), warn, .22f, W);
@@ -94,8 +141,15 @@ namespace Unstrung
         void Snipped(float X, float Y, float W, float H, float ang) { Sfx("slash", 1.2f); Shake(4, .15f); float L = Max(W, H); foreach (float d in new[] { .13f, -.13f }) { float a = facing > 0 ? ang + d : PI - ang - d; var v = new Vector2(Cos(a), Sin(a)) * L * .56f; var m = new Vector2(X + W / 2, Y + H / 2); g.Add(new Cut(this, m - v, m + v)); } fx.Bits(X + W / 2, Y + H / 2, 8, Pale, 260); fx.Spark(cx + facing * 250, Y + H / 2, 8, Pale, 320); }
 
         protected override Box BodyBox() { float d = doll?.P.dip ?? 0; return new Box(cx - 36, y - 24 + d, 72, h - 4 - d); }
-        public override IEnumerable<Box> HurtBoxes() { if (doll == null) { yield return b; yield break; } var q = BodyBox(); if (planted || stunned || doll.pose == "limp") { q.x -= 22; q.w += 44; } yield return q; }
-        public override IEnumerable<Box> HitBoxes() { if (!harmless && !stunned && doll != null && doll.solid > .6f && mode == "fight" && doll.pose != "limp") { var q = BodyBox(); yield return new Box(q.x + 6, q.y + 40, q.w - 12, Max(20, q.h - 60)); } foreach (var q in hits) yield return q; }
+        Box Round(Vector2 q, float W, float H) { q = At(q); return new Box(q.x - W / 2, q.y - H / 2, W, H); }
+        /// Head and back: what there is to run into. Between the strips it stands on there is only air.
+        IEnumerable<Box> Core() { yield return Round(doll.Head, 46, 62); for (int i = 1; i < 9; i += 2) yield return Round(doll.back[i], 46, 44); }
+        protected override IEnumerable<Box> Shape()
+        {
+            if (doll == null || rig == null) { yield return BodyBox(); yield break; } foreach (var q in Core()) yield return q; var w = At(doll.Hem); float foot = y + h - 6; if (foot - w.y > 20) yield return new Box(w.x - 30, w.y, 60, foot - w.y);
+            yield return Round((doll.Shoulder + doll.Elbow) / 2, 30, 34); yield return Round(doll.Elbow, 28, 28); yield return Round((doll.Elbow + doll.HandF) / 2, 26, 26); if (planted || stunned || doll.pose == "limp") yield return Round(doll.HandF, 44, 40);
+        }
+        public override IEnumerable<Box> HitBoxes() { if (!harmless && !stunned && doll != null && rig != null && doll.solid > .6f && mode == "fight" && doll.pose != "limp") foreach (var q in Core()) yield return new Box(q.x + 6, q.y + 6, q.w - 12, q.h - 12); foreach (var q in hits) yield return q; }
 
         // ================================================================= life
         public override void Step(float dt)
@@ -167,7 +221,7 @@ namespace Unstrung
         }
 
         // ----------------------------------------------------------------- it hangs over Bead, follows, and drops shears first
-        IEnumerator Sever() { sinceEnd++; yield return Blink(bead.cx, G - 366); yield return Drop(1.15f, true); }
+        IEnumerator Sever() { sinceEnd++; yield return Blink(bead.cx, G - 334); yield return Drop(1.15f, true); }
         IEnumerator Drop(float wait_, bool track)
         {
             const float W = 130; Take("plungeWind"); tele = wait_; Sfx("charge"); float top = y + h * .6f; var col = Warn(cx - W / 2, top, W, G - top, wait_); for (float t = 0; t < wait_; t += F) { if (track && t < .75f) { float v = (380 + phase * 30) * F; x += Clamp(Clamp(bead.cx, L0 + 70, L1 - 70) - cx, -v, v); col.box.x = cx - W / 2; } yield return null; }
@@ -203,17 +257,17 @@ namespace Unstrung
             const float warn = .8f, step = .22f; Take("raise"); tele = .75f; Sfx("phase", 1, .7f); Sfx("charge"); var prev = new Vector2(cx, cy); for (int i = 0; i < pts.Count; i++) { Ghost(pts[i], 1.4f + i * step); if ((pts[i] - prev).magnitude > 30) Slice(prev, pts[i], warn + i * step, .22f, 22); prev = pts[i]; } yield return warn; Take("mid"); hittable = false;
             for (int i = 0; i < pts.Count; i++) { SetC(pts[i].x, pts[i].y); Jumped(); FacePlayer(); fx.Ring(cx, cy, 70, 12, .25f, Vio); Sfx("phase", 1, 1.2f); FireRing(cx, cy, phase > 2 ? 8 : 6, 200, new Opt { art = "shot/unraveller_end", tint = Vio, r = 9, life = 2.6f, ignoreWalls = true, parry = true, a0 = i * .5f }); yield return step; } hittable = true; past.Clear(); yield return .3f; yield return Blink(cx, FloorCY); yield return Open(.6f, "limp");
         }
-        void Ghost(Vector2 p, float life) { var n = Kit.Node("ghost", g.actors); Art.Put(n, N + "hoop", Art.Actor - 1, U.W(p.x, p.y - 142)); Art.Put(n, N + "mask", Art.Actor - 1, U.W(p.x, p.y - 142)); foreach (var r in n.GetComponentsInChildren<SpriteRenderer>()) r.color = new Color(.85f, .65f, 1, .5f); ghosts.Add(new KeyValuePair<Transform, float>(n, life)); }
+        void Ghost(Vector2 p, float life) { var n = Kit.Node("ghost", g.actors); Art.Put(n, N + "hoop", Art.Actor - 1, U.W(p.x - facing * 32, p.y - 144)); Art.Put(n, N + "mask", Art.Actor - 1, U.W(p.x + facing * 56, p.y - 148)); foreach (var r in n.GetComponentsInChildren<SpriteRenderer>()) r.color = new Color(.85f, .65f, 1, .5f); ghosts.Add(new KeyValuePair<Transform, float>(n, life)); }
 
         // ----------------------------------------------------------------- the end of every thread: the floor itself, but for a pocket that moves. The platforms always hold
         IEnumerator EndOfThreads()
         {
-            noStagger = true; sinceEnd = 0; yield return Blink(Clamp(bead.cx, L0 + 420, L1 - 420), G - 338); Take("reap"); doll.plucks = true; darkTo = .62f; Sfx("bossRoar"); Shake(8, 1); tele = .9f; yield return .8f; const float S = 192; int n = Mathf.CeilToInt(arena.w / S), safe = -1;
+            noStagger = true; sinceEnd = 0; yield return Blink(Clamp(bead.cx, L0 + 420, L1 - 420), G - 296); Take("reap"); doll.plucks = true; darkTo = .62f; Sfx("bossRoar"); Shake(8, 1); tele = .9f; yield return .8f; const float S = 192; int n = Mathf.CeilToInt(arena.w / S), safe = -1;
             for (int wave = 0; wave < 3; wave++)
             {
                 int at = Mathf.Clamp(Mathf.FloorToInt((bead.cx - L0) / S), 0, n - 1); safe = Mathf.Clamp(at + (wave == 0 ? Pick(new[] { -1, 0 }) : Pick(new[] { -3, -2, 1, 2 })), 0, n - 2); float warn = wave == 0 ? 1.35f : 1.2f; var segs = new List<Vector2>(); for (int i = 0; i < n; i++) if (i != safe && i != safe + 1) { float X = L0 + i * S; segs.Add(new Vector2(X, Min(S, L1 - X))); } foreach (var s in segs) Warn(s.x, G - 44, s.y, 44, warn);
                 pocket.enabled = true; pocket.SetPosition(0, U.W(L0 + safe * S + 8, G - 3)); pocket.SetPosition(1, U.W(Min(L1, L0 + (safe + 2) * S) - 8, G - 3)); Sfx("rustle", 1.2f, .8f); doll.To("reap"); tele = warn; yield return warn; Sfx("unravel", 1.3f); Shake(7, .4f); foreach (var s in segs) { var p = Art.Put(g.actors, N + "rip", Art.Actor + 5, U.W(s.x + s.y / 2, G), 1); p.transform.localScale = new Vector3(s.y / 194, 0, 1); rips.Add(new Rip { pic = p, life = 1.45f / speedMul }); Zone(s.x + 3, G - 40, s.y - 6, 40, 1.45f / speedMul); fx.Bits(s.x + s.y / 2, G - 10, 5, Vio, 360, -1.57f, 1.2f); } doll.Snap();
-                yield return .35f; var eye = new Vector2(cx, cy - 60); float a0 = PI / 2 + Rand(-.2f, .2f) + (wave % 2 == 1 ? .26f : 0); for (int i = -2; i <= 2; i++) Slice(eye, RayEnd(eye, a0 + i * .52f, Room_), .8f, .24f, 15, i == 0 ? "slash" : null); yield return 1.1f; pocket.enabled = false; yield return .35f;
+                yield return .35f; var eye = At(doll.Eye); float a0 = PI / 2 + Rand(-.2f, .2f) + (wave % 2 == 1 ? .26f : 0); for (int i = -2; i <= 2; i++) Slice(eye, RayEnd(eye, a0 + i * .52f, Room_), .8f, .24f, 15, i == 0 ? "slash" : null); yield return 1.1f; pocket.enabled = false; yield return .35f;
             }
             noStagger = false; doll.plucks = false; darkTo = .5f; yield return Blink(Clamp(bead.cx + Rand(-220, 220), L0 + 90, L1 - 90), FloorCY); Sfx("tangleFree"); Take("limp"); for (float t = 0; t < 2.2f; t += F) { if (Rnd() < .25f) fx.Bits(cx + Rand(-50, 50), G - Rand(10, 90), 1, Pale, 160, -1.57f, 1, .18f, 1); yield return null; } Take("rest"); yield return .25f;
         }
@@ -230,7 +284,7 @@ namespace Unstrung
         readonly Vector3[] p10 = new Vector3[10];
         protected override void Draw(float dt)
         {
-            if (doll == null || rig == null) return; doll.tint = new Color(dim, dim * .98f, Min(1, dim * 1.04f)); doll.Draw(dt); float t = age; var feet = new Vector2(tr.position.x * 32, -tr.position.y * 32);
+            if (doll == null || rig == null) return; doll.tint = new Color(dim, dim * .98f, Min(1, dim * 1.04f)); doll.hit = flashT > 0; doll.Draw(dt); float t = age; var feet = new Vector2(tr.position.x * 32, -tr.position.y * 32);
             for (int j = 0; j < tails.Count; j++) { var q = tails[j]; bool on = doll.solid > .5f && dim > .8f && doll.dying < .3f; if (q.l.enabled != on) { q.l.enabled = on; if (q.core) q.core.enabled = on; } var a = feet + new Vector2(doll.Eye.x * facing, doll.Eye.y); if (j > 0) a = feet + new Vector2(doll.Hem.x * facing - facing * (18 + j * 12), doll.Hem.y + j * 8); q.p[0] = a; for (int i = 1; i < q.p.Length; i++) { float wv = Sin(t * 2.4f - i * .55f + q.ph) * .55f; var d = new Vector2(q.pull.x * facing, q.pull.y + wv).normalized * q.seg; q.p[i] += (q.p[i - 1] + d - q.p[i]) * U.Damp(13, dt); var v = q.p[i] - q.p[i - 1]; if (v.magnitude > q.seg * 1.5f) q.p[i] = q.p[i - 1] + v.normalized * q.seg * 1.5f; if (q.p[i].y > G - 4) q.p[i].y = G - 4; } for (int i = 0; i < q.p.Length; i++) q.w[i] = U.W(q.p[i].x, q.p[i].y); q.l.SetPositions(q.w); if (q.core) q.core.SetPositions(q.w); }
             if (sky) { var cp = g.cam.cam.transform.position; sky.transform.position = new Vector3(cp.x, cp.y, 0); } night.color = Color.white.A(dark * .75f); night.transform.position = U.W(bead.cx, bead.cy); float k = doll.solid; slit.enabled = k < .98f && mode != "dying"; if (slit.enabled) { float s = Sin(k * PI); slit.transform.position = U.W(cx, G > y + h + 20 ? y + h : y + h - 6); slit.transform.localScale = new Vector3(1.7f, .25f + s * .9f, 1); slit.color = Color.white.A(k < .05f ? .25f : .9f * (1 - k) + .1f); }
             gash.enabled = gashT > .01f; gash.color = Color.white.A(gashT); gash.transform.localScale = new Vector3(.8f, .8f * Min(1, gashT * 1.4f), 1); if (pocket.enabled) { pocket.widthMultiplier = .34f + .1f * Sin(t * 8); pocket.startColor = pocket.endColor = Palette.Candle.A(.9f); }
