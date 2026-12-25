@@ -87,9 +87,13 @@ namespace Unstrung
             co.Clear(); if (script != null) co.Push(script); wait = 0; combo.Clear(); ClearWarnings(); stunned = dashing = airborne = false; if (!cfg.air) { noPhysics = cfg.noPhysics; gravity = cfg.gravity >= 0 ? cfg.gravity : 2200; } vx = 0; if (surface != "floor") { surface = "floor"; feet = 0; } OnInterrupt();
         }
         bool met, framing; Vector2? framed; float introEnd = 2;
+        /// Every boss is weighed for the polish a wanderer usually has by then ("polish" in bosses.txt). Come with less and it gives way a little sooner, so
+        /// that nobody has to file at it for five minutes; come with more and all of it is yours. Once per fight.
+        void Temper() { int need = info.I("polish"); if (echo || tempered || g.save.polish >= need) return; tempered = true; hp = maxHp = Mathf.Round(maxHp * Mathf.Max(.6f, Mathf.Sqrt((5 + 4f * g.save.polish) / (5 + 4f * need)))); }
+        bool tempered;
         public void StartFight()
         {
-            mode = "intro"; introT = 0; met = echo || save.Has("met_" + id); if (!echo) save.Set("met_" + id); g.SetArena(true); g.scene.Framed = true; if (!met) { framing = true; g.cam.focus = framed = new Vector2(cx, cy); g.cam.focusZoom = .86f; if (Scenes.Words.TryGetValue(id, out var say)) g.hud.Line(say.Item1, say.Item2, 2.4f + say.Item2.Length * .035f); } g.cutscene = "bossIntro"; g.hud.Boss(this); revealed = false; if (cfg.staged && !met) { if (cfg.meet > 0) introEnd = cfg.meet; g.snd.Music(null); } else { introEnd = cfg.introTime; Reveal(); } FacePlayer(); OnStart();
+            Temper(); mode = "intro"; introT = 0; met = echo || save.Has("met_" + id); if (!echo) save.Set("met_" + id); g.SetArena(true); g.scene.Framed = true; if (!met) { framing = true; g.cam.focus = framed = new Vector2(cx, cy); g.cam.focusZoom = .86f; if (Scenes.Words.TryGetValue(id, out var say)) g.hud.Line(say.Item1, say.Item2, 2.4f + say.Item2.Length * .035f); } g.cutscene = "bossIntro"; g.hud.Boss(this); revealed = false; if (cfg.staged && !met) { if (cfg.meet > 0) introEnd = cfg.meet; g.snd.Music(null); } else { introEnd = cfg.introTime; Reveal(); } FacePlayer(); OnStart();
         }
         /// What there is of it to hit, and to be hurt by. Build it from Limb() and Lump() so that it moves with the drawing.
         protected virtual IEnumerable<Box> Shape() { yield return BodyBox(); }

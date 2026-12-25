@@ -162,5 +162,28 @@
   sprite(B + '.band', 64, 64, 100, .5, .5, c => { const g = c.createLinearGradient(0, 0, 0, 64); for (const [t, a] of [[0, 0], [.18, .1], [.36, .42], [.5, .8], [.64, .42], [.82, .1], [1, 0]]) g.addColorStop(t, `rgba(255,255,255,${a})`); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }, 0);
   sprite(B + '.string', 256, 32, 300, .5, .5, c => yarn(c, spline([[-20, 16], [276, 16]]), 15, '#f4f1f6', { seed: 3, hi: .8 }), 3);
 
+  // ---- the house: one fall of the curtain (hung side by side), the pelmet over it, and a stand of pipes that comes up through the stage. Origin at the top middle / foot middle
+  const VEL = ['#140a22', '#2c1640', '#4d2560', '#7a3f84', '#b574ae'];
+  loose('curtain', [-170, 0, 170, 1290], [0, 0], c => {
+    const sh = [[-160, 0], [160, 0], ...[...Array(9)].map((_, i) => [160 - i * 40, 1236 + (i % 2 ? 26 : 0)])], top = x => 34 + Math.cos(x / 160 * TAU * 1.5) * 10;
+    G(c, sh, VEL, { size: 34, w: 0, seed: 7, sh: .1, n: .09, flow: () => 1.57, tone: (x, y) => .44 + Math.sin(x / 160 * TAU * 1.5 + 1.2 + Math.sin(y / 420) * .4) * .3 - (y > 1080 ? (y - 1080) / 1200 : 0), in: () => {
+      for (const x of [-126, -20, 87]) { ink(c, spline([[x, -10], [x + 6, 400], [x - 5, 820], [x + 3, 1250]]), 17, { col: '#140a22', a: .75, t0: 0, t1: 0 }); ink(c, spline([[x + 52, -10], [x + 57, 400], [x + 48, 820], [x + 55, 1230]]), 8, { col: '#d497c4', a: .32, t0: .1, t1: .2 }); }
+      for (const y of [1096, 1112]) ink(c, spline([[-170, y], [-80, y + 7], [0, y], [90, y + 7], [170, y]]), y > 1100 ? 5 : 11, { col: y > 1100 ? '#8a5a2a' : '#d8a24a', t0: 0, t1: 0 });
+      const r = Rng(4); for (let i = 0; i < 4; i++) { const x = -118 + i * 79, y = 1168; fill(c, blob(x, y, 17, 17, 10), '#1a0c28'); fill(c, blob(x, y, 12, 12, 10), '#d8a24a'); fill(c, blob(x - 3, y - 3, 5, 5, 8), '#fff0c0'); }
+    } });
+    ink(c, spline([[-160, 1236], [-120, 1260], [-80, 1238], [-40, 1260], [0, 1238], [40, 1260], [80, 1238], [120, 1260], [160, 1236]]), 12, { t0: 0, t1: 0 });
+    for (let i = 0; i < 21; i++) { const x = -156 + i * 15.6; ink(c, [[x, 1240 + (i % 4 === 2 ? 16 : 4)], [x + 2, 1282]], 8, { col: i % 2 ? '#d8a24a' : '#a8742c', t0: 0, t1: .3 }); }
+  }, 6, 100);
+  loose('pelmet', [-210, -20, 210, 190], [0, 0], c => {
+    G(c, S([[-206, 0], [206, 0], [206, 96], [150, 150], [70, 166], [0, 130], [-70, 166], [-150, 150], [-206, 96]]), VEL, { size: 24, w: 12, seed: 3, sh: .25, tone: (x, y) => .74 - y / 330 + Math.sin(x / 21) * .13 }); ink(c, spline([[-206, 82], [-150, 134], [-70, 150], [0, 116], [70, 150], [150, 134], [206, 82]]), 11, { col: '#d8a24a', t0: 0, t1: 0 });
+    for (const x of [-206, 0, 206]) { const y = Math.abs(x) > 9 ? 96 : 128; tb(c, [[x, y], [x, y + 28]], [9, 12], GOLD, { w: 6, size: 5 }); }
+    G(c, poly([[-212, -18], [212, -18], [212, 14], [-212, 14]], 3, 1.4, 34), OAK, { w: 10, size: 15, seed: 4, flow: () => 0 }); for (const x of [-140, 0, 140]) screw(c, x, -2, 10, x);
+  }, 6, 100);
+  loose('organ', [-262, -540, 262, 20], [0, 0], c => {
+    const hs = [300, 356, 396, 372, 330, 372, 396, 356, 300]; hs.forEach((h, i) => { const x = -204 + i * 51; pipe(c, x, 10, x, -h, 23, i % 2 ? TIN : ['#2a2440', '#5a5676', '#928fae', '#c9c6d8', '#f2f0f8'], i + 2); });
+    G(c, poly([[-240, -150], [240, -150], [246, -92], [-246, -92]], 5, 2, 30), OAK, { w: 11, size: 16, seed: 8, flow: () => 0 }); for (let i = 0; i < 6; i++) screw(c, -200 + i * 80, -121, 10, i);
+    for (const x of [-232, 232]) tb(c, [[x, 14], [x, -470]], [22, 17, 22], GOLD, { w: 10, size: 9 });
+    G(c, poly([[-258, -512], [258, -512], [250, -440], [-250, -440]], 6, 2, 34), OAK, { w: 13, size: 19, seed: 5, flow: () => 0, tone: (x, y) => .8 - (y + 512) / 150 }); ink(c, [[-240, -476], [240, -476]], 7, { col: '#d8a24a', t0: 0, t1: 0 }); for (const x of [-222, 0, 222]) screw(c, x, -476, 13, x);
+  }, 6, 160);
   sprite('face/choir', 300, 300, 200, .5, .5, c => { const o = blob(150, 150, 140, 140, 30, .004, 2); clipTo(c, o, () => { c.fillStyle = '#241634'; c.fillRect(0, 0, 300, 300); glow(c, 130, 140, 190, '#5aa48e', .75); c.translate(140, 172); c.rotate(.1); c.scale(.72, .72); c.translate(0, 890); D.neck(c); throat[3](c); crest[3](c); D.maw(c); c.save(); c.translate(40, -852); c.rotate(-.42); c.translate(-40, 852); D.jaw(c); c.restore(); D.face(c); D.eyes(c); }); outline(c, o, 7); }, 5);
 }

@@ -633,6 +633,7 @@ boss/gullet.skull 160 0.7302 0.5839
 boss/gullet.slick 128 0.5 1
 boss/gullet.snap 128 0.5 0.5
 boss/gullet.splash 128 0.5 0.05217391304347826
+boss/gullet.wall 100 0.5 1
 boss/gullet.wave 128 0.5 0
 boss/gullet.wave3 128 0.5 0
 boss/gullet.whip 128 0 0.5

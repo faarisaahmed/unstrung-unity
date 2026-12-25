@@ -11,7 +11,7 @@ namespace Unstrung
     [BossId("quill")]
     public class ArchivistQuill : Boss
     {
-        const string A_ = "boss/quill."; const float NibL = 109, Head = 5.73f, HP = 950; static readonly Color Lamp = new Color(.5f, .85f, 1), Page = new Color(.94f, .87f, .7f), Lilac = new Color(.66f, .6f, .94f), Ink = new Color(.05f, .04f, .1f);
+        const string A_ = "boss/quill."; const float NibL = 109, Head = 5.73f; static readonly Color Lamp = new Color(.5f, .85f, 1), Page = new Color(.94f, .87f, .7f), Lilac = new Color(.66f, .6f, .94f), Ink = new Color(.05f, .04f, .1f);
         class Pose { public float hx = 46, hy = 92, ang = .95f, lean, bow, wings, lid = .36f, book, slump, open; }
         class Stroke { public LineRenderer l; public Vector2[] p; public float t, tele, live, th, hold = .5f; public bool deco, rang; }
         class Note { public SpriteRenderer r; public float x, y, t, tele; public bool boom; }
@@ -28,7 +28,7 @@ namespace Unstrung
         float hover = 14, hoverT = 14, fold = 1, inkL, inkR, inkTarget, shake, top; Vector2? nib; Vector2 nibShown; float nibK; readonly Material inkMat; static Font font;
         readonly Transform streak; readonly SpriteRenderer[] flood = new SpriteRenderer[4]; readonly SpriteRenderer[] pages; readonly SpriteRenderer spot; readonly LineRenderer trail; int shown = 1;
 
-        public ArchivistQuill(Game g, Marker m) : base(g, m, new BossCfg { id = "quill", music = "boss_quill", w = 110, h = 236, glints = 340, introTime = 2.2f, staged = true, meet = 6.7f, hp = HP, noPhysics = true, stagger = 58, staggerWindow = 2.2f, staggerTime = 1.5f, warn = new Color(.72f, .91f, 1) })
+        public ArchivistQuill(Game g, Marker m) : base(g, m, new BossCfg { id = "quill", music = "boss_quill", w = 110, h = 236, glints = 340, introTime = 2.2f, staged = true, meet = 6.7f, noPhysics = true, stagger = 58, staggerWindow = 2.2f, staggerTime = 1.5f, warn = new Color(.72f, .91f, 1) })
         {
             if (dead) return; top = Max(arena.y, room.CeilingAbove(cx, groundY - 60)); y = groundY - h - hover; trigger = new Box(cx - 380, arena.y, 760, arena.h); inkMat = new Material(Art.Unlit) { mainTexture = Art.Tex(A_ + "stroke") }; if (!font) font = Resources.Load<Font>("Fonts/IMFeENrm28P");
             streak = Kit.Node("streak", g.actors); Art.Put(streak, A_ + "feather", Art.Actor + 9, default, 1.05f); { var f = face = Kit.Node("face", streak, new Vector2(.1f, .22f)); f.localScale = Vector3.one * .66f; f.localRotation = Rot(-90); Art.Put(f, A_ + "mask", Art.Actor + 10); Art.Put(f, A_ + "eyes.glow", Art.Actor + 11, default, 1, 0, false); Art.Put(f, A_ + "eye1", Art.Actor + 11, new Vector2(-.853f, 1.17f), 1, 0, false); Art.Put(f, A_ + "eye2", Art.Actor + 11, new Vector2(-.03f, 1.17f), 1, 0, false); Art.Put(f, A_ + "specs", Art.Actor + 12, new Vector2(-.4f, 1.17f)); } streak.gameObject.SetActive(false);

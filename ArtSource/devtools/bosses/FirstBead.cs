@@ -30,7 +30,7 @@ namespace Unstrung
         class Gate { public float x, t, max; public bool echo; public SpriteRenderer r; } readonly List<Gate> gates = new List<Gate>();
         class Whip { public Box r; public bool up, echo; public int dir; public float t, ox, oy; public LineRenderer[] l; } readonly List<Whip> whips = new List<Whip>(); const float WhipT = .3f;
         class Voice { public float x, y, tx, ty, flash; public bool real; } List<Voice> chorus; float chorusDmg;
-        bool dawned; float live; const float ColW = 128;
+        bool dawned; float live, guideHop; const float ColW = 128;
 
         readonly SpriteRenderer[] pillars; readonly SpriteRenderer night, warm, warmB, warmG, sunrise, calm; readonly LineRenderer coilL; readonly LineRenderer[] tails = new LineRenderer[3]; readonly List<Vector3> trail = new List<Vector3>(); readonly List<GameObject> own = new List<GameObject>(); readonly Light2D lamp; bool molt; float blink = 2, renderA;
 
@@ -297,8 +297,8 @@ namespace Unstrung
         IEnumerator Dawn()
         {
             noStagger = true; yield return Glide(bead.cx, Max(arena.y + 110, GY - 306), .7f); if (!dawned) { fx.Text(cx, cy - 165, "Stay beside the small one.", Light, 16); dawned = true; } Take("bell"); extT = 1.5f; flareT = 1; tele = .9f; Sfx("bell", .8f, .6f); if (phase >= 3) darkT = .9f; float HW = phase >= 3 ? 82 : 96, gx = Ground(bead.cx + Pick(-1, 1) * 60), fall = cy, sp = 0, hold = 0, hop = 1; int gd = gx < bead.cx ? -1 : 1; if (gx < L0 + 300) gd = 1; if (gx > L1 - 300) gd = -1;
-            guide.lid = guide.face = 1; guide.side = gd; calmX = gx; for (float t = 0; t < .55f; t += F) { float k = t / .55f; guide.a = Min(1, k * 4); guide.x = Lerp(cx, gx, k); guide.y = Lerp(fall, Fl(gx), k * k); yield return null; } guide.Squeeze(); Sfx("land", .6f, 1.4f); fx.Ring(gx, GY - 14, 8, 70, .4f, Light); yield return Hover(.3f); Take("sun");
-            void Walk() { hold -= F; hop += F * 2.4f; sp = Lerp(sp, hold > 0 ? 0 : phase >= 3 ? 205 : 180, .14f); gx += gd * sp * F; if (gx < L0 + 90 || gx > L1 - 90) { gd = -gd; hold = .2f; gx = Clamp(gx, L0 + 90, L1 - 90); } guide.x = gx; guide.y = Fl(gx) - (hop < 1 ? Sin(hop * PI) * 30 : 0); guide.side = gd; calmX = gx; x = Lerp(x, ClampX(gx - gd * 150, w) - w / 2, .035f); y = Clamp(y + Cos(anim * 1.3f) * 1.3f, arena.y + 40, GY - 300); FacePlayer(); }   // it goes along overhead
+            guide.lid = guide.face = 1; guide.side = gd; calmX = gx; for (float t = 0; t < .55f; t += F) { float k = t / .55f; guide.a = Min(1, k * 4); guide.x = Lerp(cx, gx, k); guide.y = Lerp(fall, Fl(gx), k * k); yield return null; } guide.Squeeze(); Sfx("land", .6f, 1.4f); fx.Ring(gx, GY - 14, 8, 70, .4f, Light); yield return Hover(.3f); for (float t = 0; t < 1.6f && Abs(bead.cx - gx) > 70; t += F) { calmA = Min(1, calmA + F * 4); guide.side = bead.cx < gx ? -1 : 1; if (t % .5f < F) { guide.Squeeze(); Sfx("tick", .5f, 1.5f); } yield return null; } guide.side = gd; Take("sun");   // it waits for whoever is late
+            void Walk() { hold -= F; hop += F * 2.4f; sp = Lerp(sp, hold > 0 ? 0 : phase >= 3 ? 205 : 180, .14f); gx += gd * sp * F; if (gx < L0 + 90 || gx > L1 - 90) { gd = -gd; hold = .2f; gx = Clamp(gx, L0 + 90, L1 - 90); } guide.x = gx; float lift = hop < 1 ? Sin(hop * PI) * 30 : 0; guide.y = Fl(gx) - lift; guideHop = GY - 14 - guide.y; guide.side = gd; calmX = gx; x = Lerp(x, ClampX(gx - gd * 150, w) - w / 2, .035f); y = Clamp(y + Cos(anim * 1.3f) * 1.3f, arena.y + 40, GY - 300); FacePlayer(); }   // it goes along overhead
             Box Left() => new Box(L0, arena.y, Max(1, gx - HW - L0), GY - arena.y); Box Right() => new Box(gx + HW, arena.y, Max(1, L1 - gx - HW), GY - arena.y);
             for (int i = 0, n = phase >= 3 ? 6 : 4; i < n; i++)
             {

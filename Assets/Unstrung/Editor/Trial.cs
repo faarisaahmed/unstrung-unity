@@ -107,9 +107,10 @@ public static class Trial
 
     // ================================================================= bosses
     static Boss boss; static string Home(string id) => G.RoomIds.FirstOrDefault(r => G.Plan(r).markers.Any(m => m.kind == "boss" && m.j.S("id") == id || m.kind == id));
+    public static int Polish;
     static void Enter(string id, int phase, float dx, string room, string abilities = "sap dash dbljump glide")
     {
-        Ready(); Need(id); G.god = true; G.save = new Save(); G.save.Set("trio_ready"); G.save.Set("met_" + id); foreach (var a in abilities.Split(' ')) G.save.abilities[a] = 1; G.Refresh(); string at = room == "echo" ? null : room != "" ? room : Home(id); if (at == null) G.Lab(id); else G.Warp(at); G.Sim(.1f); boss = G.ents.OfType<Boss>().FirstOrDefault(b => b.id == id); if (boss == null) throw new Exception("boss did not appear in " + (at ?? "echo"));
+        Ready(); Need(id); G.god = true; G.save = new Save(); G.save.polish = Polish; G.save.Set("trio_ready"); G.save.Set("met_" + id); foreach (var a in abilities.Split(' ')) G.save.abilities[a] = 1; G.Refresh(); string at = room == "echo" ? null : room != "" ? room : Home(id); if (at == null) G.Lab(id); else G.Warp(at); G.Sim(.1f); boss = G.ents.OfType<Boss>().FirstOrDefault(b => b.id == id); if (boss == null) throw new Exception("boss did not appear in " + (at ?? "echo"));
         G.bead.Place(Mathf.Clamp(boss.cx + dx, boss.arena.x + 40, boss.arena.x + boss.arena.w - 60), boss.floorY - 24); G.bead.m.grounded = true; if (boss.mode == "dormant") boss.StartFight(); for (int i = 0; i < 90 && boss.mode == "intro"; i++) G.Sim(.1f); for (int p = 1; p < phase && p - 1 < boss.cfg.phases.Length; p++) { float goal = boss.maxHp * boss.cfg.phases[p - 1]; for (int n = 0; n < 200 && boss.hp > goal && boss.mode == "fight"; n++) { boss.Hurt(Mathf.Max(1, boss.hp - goal + 1), 1, "spell"); if (boss.hp > goal) G.Sim(.1f); } for (int i = 0; i < 60; i++) G.Sim(.1f); if (boss.hp > goal) throw new Exception("could not reach phase " + (p + 1)); } if (boss.mode != "fight") throw new Exception("boss is in mode " + boss.mode);
     }
     static List<Attack> Moves() => ((IEnumerable<Attack>)boss.GetType().GetMethod("Attacks", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(boss, null)).ToList();

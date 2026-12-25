@@ -16,7 +16,7 @@ namespace Unstrung
         float tucked = 1, tuckTo = 1, claw, clawTo, reach, reachTo, snip, rear, rearTo, siphon, brood, roll, rollTo, inv, walkT, skitter, open, clock, fall; bool naked, bubbled, hunting; int stage, order = Art.Actor + 1;
         class Spout { public float x, warn, h; public bool fired, heard; } readonly List<Spout> spouts = new List<Spout>(); class Mark { public float x, t; } readonly List<Mark> marks = new List<Mark>(); class Pic { public string kind; public SpriteRenderer r; public float t, life, x, y, vx, vy, rot, k; } readonly List<Pic> pics = new List<Pic>(); SpriteRenderer wreck, shadow;
 
-        public BrineMatron(Game g, Marker m) : base(g, m, new BossCfg { id = "brinematron", hp = 880, w = 200, h = 150, music = "boss_mid", glints = 180, introTime = 2.9f, staged = true, meet = 6.2f, stagger = 56, staggerWindow = 2.4f, staggerTime = 1.6f, warn = Css("#beefff") })
+        public BrineMatron(Game g, Marker m) : base(g, m, new BossCfg { id = "brinematron", w = 200, h = 150, music = "boss_mid", glints = 180, introTime = 2.9f, staged = true, meet = 6.2f, stagger = 56, staggerWindow = 2.4f, staggerTime = 1.6f, warn = Css("#beefff") })
         {
             if (dead) return; GY = groundY; baseSpeed = speedMul * 1.06f; DB.Minion("{\"id\":\"matron_brood\",\"name\":\"Brineling\",\"hp\":14,\"dmg\":1,\"size\":[30,22],\"behavior\":\"hopper\",\"params\":{\"interval\":1.1,\"vx\":170,\"vy\":460,\"sight\":600},\"journal\":\"Each one hatched with a thimble too big for it, and each one scuttles straight at whatever upsets its mother.\"}");
             // she keeps out of the dye at the arena's ends

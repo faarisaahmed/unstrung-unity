@@ -15,7 +15,7 @@ public static class Duelist
     static float Seg(Vector2 p, Vector2 a, Vector2 b) { var d = b - a; float k = Mathf.Clamp01(Vector2.Dot(p - a, d) / Mathf.Max(1, d.sqrMagnitude)); return (p - a - d * k).magnitude; }
     public static string Fight(string id, float sec = 120, int phase = 1, string abilities = "sap dash dbljump glide", int polish = 0)
     {
-        try { enter.Invoke(null, new object[] { id, phase, -300f, "", abilities }); } catch (Exception e) { return id + ": X " + (e.InnerException ?? e).Message; }
+        Trial.Polish = polish; try { enter.Invoke(null, new object[] { id, phase, -300f, "", abilities }); } catch (Exception e) { return id + ": X " + (e.InnerException ?? e).Message; } finally { Trial.Polish = 0; }
         var boss = (Boss)bossF.GetValue(null); var bead = G.bead; G.god = false; if (polish > 0) { G.save.polish = polish; G.Refresh(); } int coats = 99; G.save.hp = G.save.maxHp = coats; var seen = new Dictionary<object, float>(); var was = new Dictionary<Ent, Vector2>(); var by = new SortedDictionary<string, int>(); var home = G.room; bool left = false; float t = 0, inReach = 0, above = 0, outOfReach = 0, beamWas = 99; int hits = 0, last = coats, swings = 0; var phaseAt = new List<string>(); float hp0 = boss.hp; int moves = 0; float began = 0; Trace = ""; const float dt = .1f; bool jumpHeld = false; int ph = phase;
         for (; t < sec && !boss.dead && boss.mode == "fight" && !left; t += dt)
         {
@@ -46,6 +46,8 @@ public static class Duelist
                 }
                 if (prey is Box y) { float gapX = Mathf.Max(0, Mathf.Abs(y.cx - m.b.cx) - y.w / 2), gapY = Mathf.Max(0, Mathf.Abs(y.cy - m.b.cy) - y.h / 2); score -= Mathf.Abs(gapX - 34) * .5f + gapY * .8f; } if (k == 2) score -= 12; if (k == 1) score -= 4; if (score > best) { best = score; bx = dir; bk = k; }
             }
+            // First Light: go with the small one, and hop when it hops
+            if (boss.GetType().GetField("calmA", Any)?.GetValue(boss) is float ca && ca > 0) { float dx = (float)boss.GetType().GetField("calmX", Any).GetValue(boss) - bead.cx; bx = Mathf.Abs(dx) < 16 ? 0 : dx > 0 ? 1 : -1; bk = bead.m.grounded ? ((float)boss.GetType().GetField("guideHop", Any).GetValue(boss) > 4 ? 1 : 0) : bk == 1 && jumpHeld ? 1 : 0; }
             var D = GameInput.Drive; bool wasAtk = D.Contains(GameInput.B.Attack); D.Clear(); if (bx != 0) D.Add(bx > 0 ? GameInput.B.Right : GameInput.B.Left); jumpHeld = bk == 1; if (bk == 1) D.Add(GameInput.B.Jump); if (bk == 2) D.Add(GameInput.B.Dash);
             bool reach = false; if (prey is Box Y) { var b = bead.m.b; Box Side(int s) => new Box(s > 0 ? b.x + b.w - 4 : b.x - 50, b.y - 8, 54, b.h + 14); int face = Y.cx > b.cx ? 1 : -1; if (Side(face).Hits(Y)) { reach = true; if (bead.m.facing != face) { D.Remove(GameInput.B.Left); D.Remove(GameInput.B.Right); D.Add(face > 0 ? GameInput.B.Right : GameInput.B.Left); } } else if (new Box(b.x - 14, b.y - 50, b.w + 28, 56).Hits(Y)) { reach = true; D.Add(GameInput.B.Up); } else if (!bead.m.grounded && new Box(b.x - 14, b.y + b.h - 6, b.w + 28, 52).Hits(Y)) { reach = true; D.Add(GameInput.B.Down); } }
             if (reach && !wasAtk) { D.Add(GameInput.B.Attack); swings++; } outOfReach = reach ? 0 : outOfReach + dt; if (reach) { inReach += dt; if (bead.cy < boss.cy) above += dt; } G.Sim(dt); if (G.room != home) left = true;

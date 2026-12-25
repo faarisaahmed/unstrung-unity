@@ -12,7 +12,7 @@ namespace Unstrung
     {
         const int N = 48; const float D = 1 / 60f, Len = 680, SP = Len / (N - 1); struct Dot { public float x, y, t, f; }
         // the room: W is the water's top (or the floor, in a dry arena)
-        readonly float mx, W, floor, poolL, poolR, deep, baseSpeed; readonly bool wet;
+        readonly float mx, floor, poolL, poolR, baseSpeed; float W, deep; readonly bool wet;
         // the eel
         float hx, hy, ha = Mathf.PI, flipK = -1, jaw, jawTo, pouch, pouchTo, open, openK, bulge, prevHy, prevTail, ox, oy, oa; bool dazed, holdPath, sky, roared; int lead, flip = -1; float? aim; Vector2? look2; Vector2 dieAt; readonly List<Dot> path = new List<Dot>(); readonly Dot[] seg = new Dot[N], old = new Dot[N];
         class Tail { public float x, rise, ang, lure; public int dir; public bool harm, stalk; } Tail tail; bool lureLive, lureStruck; float tailK, lureK; /// The back's half width, and how far the cage of stays hangs under it (rib() in the art).
@@ -21,21 +21,21 @@ namespace Unstrung
         // the Black Tide
         bool tide; float tideX, tideR, tideA; readonly List<Vector2Int> inked = new List<Vector2Int>();
 
-        public Gullet(Game g, Marker m) : base(g, m, new BossCfg { id = "gullet", music = "boss_mid", w = 90, h = 70, air = true, noPhysics = true, glints = 170, introTime = 3, stagger = 70, staggerWindow = 2.4f, staggerTime = 1.5f })
+        public Gullet(Game g, Marker m) : base(g, m, new BossCfg { id = "gullet", music = "boss_mid", w = 90, h = 70, air = true, noPhysics = true, glints = 170, introTime = 2.4f, staged = true, meet = 6.5f, stagger = 70, staggerWindow = 2.4f, staggerTime = 1.5f })
         {
             if (dead) return; faceTurns = false; float px0 = room.PxW / 2, G = groundY, top = float.NaN; for (int i = 1; i < 8; i++) { float X = arena.x + arena.w * i / 8; for (float Y = arena.y + 16; Y < arena.y + arena.h; Y += 32) if (Room.Liquid(room.AtPx(X, Y))) { float T = Mathf.Floor(Y / 32) * 32; top = float.IsNaN(top) ? T : Max(top, T); break; } }
             floor = GroundAt(px0, G - 40); wet = !float.IsNaN(top) && top < floor - 40; W = wet ? top : floor; groundY = W; float l = px0, r = px0, y1 = W - 144, up = W - 8; while (l > arena.x && !room.Blocked(l - 4, y1, 4, 4)) l -= 4; while (r < arena.x + arena.w && !room.Blocked(r, y1, 4, 4)) r += 4; while (up > arena.y && !room.Blocked(px0 - 2, up - 4, 4, 4)) up -= 4;
             arena = new Box(l, up, r - l, Max(W - up, (wet ? floor : W + 120) - up)); mx = l + (r - l) / 2; poolL = l; poolR = r; if (wet) { l = r = mx; while (l > arena.x && Room.Liquid(room.AtPx(l - 4, W + 16))) l -= 4; while (r < arena.x + arena.w && Room.Liquid(room.AtPx(r + 4, W + 16))) r += 4; poolL = Mathf.Floor(l / 32) * 32; poolR = Mathf.Ceil(r / 32) * 32; trigger = new Box(poolL + 40, arena.y, poolR - poolL - 80, arena.h); }
-            deep = wet ? W + Min(116, (floor - W) * .66f) : floor + 100; baseSpeed = speedMul; hx = mx - 120; hy = wet ? floor - 40 : deep; prevHy = prevTail = hy; for (int k = 0; k < 170; k++) path.Add(new Dot { x = hx + k * 5 - Max(0, k - 60) * 2.2f, y = hy - (wet ? (1 - Cos(k * .075f)) * 15 : 0), t = -9, f = -1 }); Layout(); Sync(); ox = hx; oy = hy; oa = ha; seg.CopyTo(old, 0); Build();
+            deep = wet ? W + Min(116, (floor - W) * .66f) : floor + 100; baseSpeed = speedMul; hx = mx - 120; hy = wet ? floor - 40 : deep; prevHy = prevTail = hy; for (int k = 0; k < 170; k++) path.Add(new Dot { x = hx + k * 5 - Max(0, k - 60) * 2.2f, y = hy - (wet ? (1 - Cos(k * .075f)) * 15 : 0), t = -9, f = -1 }); Layout(); Sync(); ox = hx; oy = hy; oa = ha; seg.CopyTo(old, 0); Build(); Pipes_();
         }
         float GroundAt(float X, float Y) { for (int ty = Max0(Y / 32); ty < room.h; ty++) if (room.Blocked(X - 2, ty * 32 + 2, 4, 4)) return ty * 32; return room.PxH - 32; } static int Max0(float v) => Mathf.Max(0, Mathf.FloorToInt(v));
 
         // ================================================================= where things are
-        bool Shore(float X) => wet && (X < poolL - 2 || X > poolR + 2); bool OnShore => Shore(bead.cx); int Side => bead.cx < mx ? -1 : 1; float Edge(int s) => s < 0 ? poolL : poolR; float End(int s) => s < 0 ? arena.x + 64 : arena.x + arena.w - 64; float ShoreY(int s) => wet ? GroundAt(Edge(s) + s * 40, W - 40) : W; float Base(float X) => Shore(X) ? ShoreY(X < mx ? -1 : 1) : W; float Pool(float X, float m = 70) => Clamp(X, poolL + m, poolR - m);
+        bool Shore(float X) => wet && (X < poolL - 2 || X > poolR + 2); bool OnShore => Shore(bead.cx); int Side => bead.cx < mx ? -1 : 1; float Edge(int s) => s < 0 ? poolL : poolR; float End(int s) => s < 0 ? arena.x + 64 : arena.x + arena.w - 64; float ShoreY(int s) => wet ? GroundAt(Edge(s) + s * 40, (W0 > 0 ? W0 : W) - 40) : W; float Base(float X) => Shore(X) ? ShoreY(X < mx ? -1 : 1) : W; float Pool(float X, float m = 70) => Clamp(X, poolL + m, poolR - m);
         /// The ground Bead is using: a plank high over the pool counts.
         float Feet() { float b = Base(bead.cx), y1 = bead.m.b.y + bead.m.b.h; if (y1 > b - 70) return b; var p = room.OnewayLanding(bead.cx - 4, 8, y1 - 4, b); return p ?? b; }
         Vector2 Mouth => new Vector2(hx + Cos(ha) * 84, hy + Sin(ha) * 84 + 8); bool Out => hy < Base(hx) - 6; float Ap(float v, float to, float rate) => v + (to - v) * Min(1, rate * D);
-        void Sync() { x = hx - 45; y = hy - 35; w = 90; h = 70; }
+        void Sync() { x = hx - 45; y = hy - 35; w = 90; h = 70; if (inPipe || sky || drained) { x = Clamp(x, arena.x, arena.x + arena.w - w); y = Clamp(y, arena.y, floor0 - h); } }   // in the pipes: its place in the hall is the mouth it left by
         void Trail(float a) { path.Clear(); for (int k = 0; k < 170; k++) path.Add(new Dot { x = hx - Cos(a) * k * 5, y = hy - Sin(a) * k * 5, t = anim, f = flipK }); }
         void Layout()
         {
@@ -65,14 +65,14 @@ namespace Unstrung
         /// Skull, lower jaw, the back and the cage under it, wherever they are out of the water; the whip when it stands; the light when it is offered.
         protected override IEnumerable<Box> Shape()
         {
-            if (dead || mode != "fight") yield break; foreach (var q in Limb("skull", .8f, .1f, -3.9f, .12f, 13)) if (Dry(q)) yield return q; foreach (var q in Limb("jaw", -.6f, -.25f, -4.6f, -.05f, 10)) if (Dry(q)) yield return q; var c = new Box(hx - 21, hy - 21, 42, 42); if (Dry(c)) yield return c;
+            if (dead || away || mode != "fight") yield break; foreach (var q in Limb("skull", .8f, .1f, -3.9f, .12f, 13)) if (Dry(q)) yield return q; foreach (var q in Limb("jaw", -.6f, -.25f, -4.6f, -.05f, 10)) if (Dry(q)) yield return q; var c = new Box(hx - 21, hy - 21, 42, 42); if (Dry(c)) yield return c;
             for (int i = 1; i < N - 3; i += 2) { var s = seg[i]; var d = new Vector2(seg[i - 1].x - seg[i + 1].x, seg[i - 1].y - seg[i + 1].y).normalized; float u = i / (N - 1f), rib = Ribs(u) * .6f, r = Rad(u) + rib * .5f, f = Mathf.Sign(s.f); var q = new Box(s.x - d.y * f * rib * .5f - r, s.y + d.x * f * rib * .5f - r, r * 2, r * 2); if (q.y > arena.y - 60 && Dry(q)) yield return q; }
             if (tail == null || tail.rise < .2f) yield break; TailPts(tX, tY); if (!tail.stalk) for (int i = 2; i < 13; i++) { float r = i > 11 ? 18 : 15 - i * .7f; var q = new Box(tX[i] - r, tY[i] - r, r * 2, r * 2); if (Dry(q)) yield return q; } if (lureLive) yield return new Box(tX[12] - 26, tY[12] - 26, 52, 52);
         }
-        bool Dry(Box q) => q.y + q.h / 2 < Base(q.x + q.w / 2) - 2; protected override bool Solid => !stunned && open < .4f && (tail == null || tail.harm);
+        bool Dry(Box q) => q.y + q.h / 2 < Base(q.x + q.w / 2) - 2; protected override bool Solid => !stunned && !away && open < .4f && (tail == null || tail.harm);
         public override void Hurt(float dmg, int dir, string src)
         {
-            if (!hittable || mode != "fight") return; if (lureLive && tail != null) { var q = Lure(); if (Hypot(bead.cx - q.x, bead.cy - q.y) < 100) lureStruck = true; } fx.Bits(bead.cx + bead.m.facing * 36, bead.cy, 4, Css("#c9ad9f"), 260); base.Hurt(open > .4f ? dmg * 1.2f : dmg, dir, src);
+            if (!hittable || away || mode != "fight") return; if (lureLive && tail != null) { var q = Lure(); if (Hypot(bead.cx - q.x, bead.cy - q.y) < 100) lureStruck = true; } fx.Bits(bead.cx + bead.m.facing * 36, bead.cy, 4, Css("#c9ad9f"), 260); base.Hurt(open > .4f ? dmg * 1.45f : dmg * 1.05f, dir, src);
         }
 
         // ================================================================= hooks
@@ -84,15 +84,9 @@ namespace Unstrung
         }
         void Unseal() { foreach (var s in seals) room.dyn.Remove(s); seals.Clear(); foreach (var o in sealPins) if (o) Kit.Kill(o); sealPins.Clear(); }
 
-        protected override void OnStart() { Seal(); Chain("lure"); } protected override void Idle(float dt) => Animate(dt);
-        public override void Step(float dt)
+                public override void Step(float dt)
         {
             ox = hx; oy = hy; oa = ha; seg.CopyTo(old, 0); base.Step(dt); if (mode is "intro" or "fight" or "dying") g.cam.foe = look2 ?? new Vector2(hx, Min(hy, W + 20)); if (mode == "dying") Dying(dt);
-        }
-        protected override void IntroUpdate(float dt, float t)
-        {   // the light, then one great breach across the middle
-            float x0 = mx - 280, x1 = mx + 280; if (t < .75f) { hx = Ap(hx, x0 - 60, 7); hy = Ap(hy, deep, 6); if (t - dt <= 0) { Ripple(x0, .8f, 1.4f); Ripple(x1, .8f, .8f); Sfx("rustle", 1.3f, .7f); } }
-            else if (t < 2.35f) { float k = (t - .75f) / 1.6f, ap = Min(300, W - arena.y - 110); hx = Lerp(x0, x1, k); hy = W + 80 - 4 * k * (1 - k) * (ap + 80); jawTo = k > .26f && k < .64f ? 1 : 0; if (k > .3f && !roared) { roared = true; Sfx("bossRoar", 1.3f, .8f); Shake(9, .8f); g.cam.Punch(1); fx.Ring(hx, hy, 30, 340, .7f, Palette.Moon); } } else { hx = Ap(hx, x1 + 120, 4); hy = Ap(hy, deep, 4); } Animate(dt);
         }
         protected override void Think(float dt)
         {
@@ -102,14 +96,14 @@ namespace Unstrung
             if (tide) { var q = bead.safe; if (q.x < arena.x + 70 && q.y > W - 60 || q.x > arena.x + arena.w - 90 && q.y > W - 60 || q.y > W - 26 && !Shore(q.x + 12)) { int s = q.x + 12 < mx ? -1 : 1; bead.safe = new Vector2((Edge(s) + End(s)) / 2 - 12, ShoreY(s) - bead.m.b.h); } }
         }
         static float Seg(float X, float Y, Vector2 a, Vector2 b) { var d = b - a; float k = Mathf.Clamp01(Vector2.Dot(new Vector2(X, Y) - a, d) / Max(1, d.sqrMagnitude)); return (new Vector2(X, Y) - (a + d * k)).magnitude; }
-        protected override void OnPhase(int p) { speedMul = baseSpeed * (1 + .08f * (p - 1)); Interrupt(p == 3 && wet ? BlackTide() : Wrath(p == 3)); }
-        protected override void OnInterrupt() { tail = null; jet = null; lureLive = sky = holdPath = noStagger = false; look2 = null; aim = null; lead = 0; dazed = false; open = pouchTo = jawTo = 0; tele = 0; }
+        protected override void OnPhase(int p) { speedMul = baseSpeed * (1 + .08f * (p - 1)); Interrupt(p == 3 && wet ? BlackTide() : p == 2 && wet ? Drain() : Wrath(p == 3)); Chain("pipes"); }
+        protected override void OnInterrupt() { if (away || inPipe) { bool gone_ = away || hx < arena.x + 30 || hx > arena.x + arena.w - 30 || hy < arena.y; away = inPipe = false; if (gone_) { hx = Pool(bead.cx < mx ? bead.cx + 300 : bead.cx - 300, 160); hy = deep; Trail(bead.cx < hx ? PI : 0); } } tail = null; jet = null; lureLive = sky = holdPath = noStagger = false; look2 = null; aim = null; lead = 0; dazed = false; open = pouchTo = jawTo = 0; tele = 0; }
         protected override void OnDeath() { OnInterrupt(); foreach (var s in slicks) s.life = Min(s.life, 0); dieAt = new Vector2(Pool(hx, 120), 0); lead = seg[16].x > hx ? -1 : 1; holdPath = false; for (int j = 0; j < path.Count; j++) { var q = path[j]; q.t = -9; path[j] = q; } if (hy < arena.y) { hx = dieAt.x; hy = deep; Trail(-PI / 2); } jawTo = 1; g.cam.focus = new Vector2(dieAt.x, W - 110); g.cam.focusZoom = .8f; }
         void Dying(float dt)
         {   // rears, thrashes, and falls across the surface; the ink thins out
             float k = dieT, tx = dieAt.x + Sin(k * 9) * 34 * Max(0, 1 - k / 1.6f), ty = k < .9f ? W - 240 : W - 240 + Min(1, (k - .9f) / .9f) * 225; hx = Ap(hx, tx, 5); hy = Ap(hy, ty, 5); aim = k < .9f ? -PI / 2 + (.35f + .35f * Sin(k * 13)) * flip : flip > 0 ? .12f : PI - .12f; if (k > 1.2f) { jawTo = .5f; dazed = true; } Unink(6); Animate(dt);
         }
-        protected override void OnFinish() { Unseal(); Unink(99999); g.cam.focus = null; for (int i = 0; i < N; i += 2) { fx.Bits(seg[i].x, seg[i].y, 4, Css(i % 4 == 0 ? "#5d3a6e" : "#ecd9bd"), 300); fx.Fluff(seg[i].x, seg[i].y, 2, Palette.Cotton, 200); } g.hud.Banner("The leviathan comes undone", "Its lamp goes on swinging for a while."); }
+        protected override void OnFinish() { Unseal(); Unink(99999); g.cam.focus = null; if (drained) { drained = false; W = groundY = W0; deep = W + Min(116, (floor - W) * .66f); } foreach (var q in holes) q.gush = 0; for (int i = 0; i < N; i += 2) { fx.Bits(seg[i].x, seg[i].y, 4, Css(i % 4 == 0 ? "#5d3a6e" : "#ecd9bd"), 300); fx.Fluff(seg[i].x, seg[i].y, 2, Palette.Cotton, 200); } g.hud.Banner("The leviathan comes undone", "Its lamp goes on swinging for a while."); }
         public override void Gone() { Unseal(); Unink(99999); if (g.cam.focus != null && mode == "dying") g.cam.focus = null; foreach (var o in made) if (o) Kit.Kill(o); foreach (var s in slicks) if (s.r) Kit.Kill(s.r.gameObject); foreach (var p in pics) if (p.r) Kit.Kill(p.r.gameObject); foreach (var m in mats) if (m) Kit.Kill(m); foreach (var m in meshes) if (m) Kit.Kill(m); }
 
         protected override IEnumerator Staggered()
@@ -118,10 +112,107 @@ namespace Unstrung
             for (float t = 0; t < cfg.staggerTime; t += D) { hx += Sin(t * 5) * .4f; hy = Y + Sin(t * 3) * 3; aim = d > 0 ? .1f + .05f * Sin(t * 2.4f) : PI - .1f - .05f * Sin(t * 2.4f); yield return null; } dazed = false; jawTo = 0; stunned = false; yield return .25f; aim = null; lead = 0; yield return Curve(X + d * 30, Y + 20, X - d * 90, deep, 700);
         }
 
+        // ================================================================= the pipes
+        class Hole { public SpriteRenderer back, front; public int kind; public Vector2 at; public float knock, gush; } readonly List<Hole> holes = new List<Hole>(); bool away, drained, inPipe; float W0, floor0, knockT = 2, lit = 1; readonly float[] on = new float[10]; float lureOn = 1; readonly List<SpriteRenderer> walls = new List<SpriteRenderer>(); float wallA; SpriteRenderer plug; float plugT = -1;
+        void Pipes_()
+        {
+            W0 = W; floor0 = floor; if (!wet) return; float py = Max(arena.y + 150, W - 330); foreach (int k in new[] { -1, 1, 0 }) { string n = k == 0 ? "drain" : "pipe"; var at_ = k == 0 ? new Vector2(mx, arena.y) : new Vector2(k < 0 ? arena.x : arena.x + arena.w, py); var h_ = new Hole { kind = k, at = at_ }; h_.back = Art.Put(g.actors, "boss/gullet." + n, Art.Fill - 9, U.W(at_.x, at_.y)); h_.front = Art.Put(g.actors, "boss/gullet." + n + ".front", Art.Fill - 1, U.W(at_.x, at_.y)); if (k > 0) { h_.back.transform.localScale = h_.front.transform.localScale = new Vector3(-1, 1, 1); } made.Add(h_.back.gameObject); made.Add(h_.front.gameObject); holes.Add(h_); }
+            for (int i = 0; i < 5; i++) { var r = Art.Put(g.actors, "boss/gullet.wall", Art.Fill - 12, U.W(poolL + (i + .5f) * (poolR - poolL) / 5, W)); r.transform.localScale = new Vector3((poolR - poolL) / 5 / 320 * 1.004f, (floor - W) / 32 / 5.2f, 1); r.enabled = false; walls.Add(r); made.Add(r.gameObject); } plug = Art.Put(g.actors, "boss/gullet.plug", Art.Fill - 7, default); plug.enabled = false; made.Add(plug.gameObject); for (int i = 0; i < 10; i++) on[i] = 1;
+        }
+        Hole Mouth_(int k) => holes.Find(q => q.kind == k); Vector2 Lip(Hole q) => q.kind == 0 ? q.at + new Vector2(0, 112) : q.at + new Vector2(-q.kind * 114, 0);
+        void PipeStep(float dt)
+        {
+            foreach (var q in holes) { q.knock = Max(0, q.knock - dt); var j = q.knock > 0 ? new Vector2(Sin(clock * 70), Cos(clock * 83)) * 3.5f * Min(1, q.knock * 3) : Vector2.zero; q.back.transform.position = q.front.transform.position = U.W(q.at.x + j.x, q.at.y + j.y); var l = Lip(q); if (q.gush > 0) { q.gush -= dt; var c = tide || phase > 2 ? Css(Rnd() < .5f ? "#4e2f92" : "#2a1656") : Drop; for (int i = 0; i < 3; i++) fx.Bits(l.x + Rand(-10, 10), l.y + (q.kind == 0 ? 0 : Rand(-20, 60)), 1, c, q.kind == 0 ? 200 : 420, q.kind == 0 ? 1.57f : q.kind < 0 ? .5f : 2.64f, .5f, .36f, 1.3f); fx.Fluff(l.x - q.kind * Rand(0, 60), l.y + 40, 1, c, 300, q.kind == 0 ? 1.57f : q.kind < 0 ? .7f : 2.4f, .5f, .6f, .9f); } else if (Rnd() < .02f) fx.Spark(l.x, l.y + (q.kind == 0 ? 8 : 62), 1, Drop, 60, 1.57f, .3f, .08f, .9f); }
+            wallA = Mathf.MoveTowards(wallA, W > W0 + 8 ? 1 : 0, dt * 1.5f); foreach (var r in walls) { r.enabled = wallA > .01f; r.color = Color.white.A(wallA); } if (plugT >= 0 && plug) { plugT += dt; plug.enabled = plugT < 1.6f; plug.color = Color.white.A(Mathf.Clamp01((1.6f - plugT) * 3)); }
+        }
+        void Knock(Hole q, float k = .5f) { q.knock = k; Sfx("bonkWall", .7f, .55f); var l = Lip(q); fx.Bits(l.x, l.y, 5, Css("#7a4a2c"), 160); }
+
+        /// In at one wall and out at the other, through the whole hall: the pipe it will come from knocks twice first.
+        IEnumerator Pipes()
+        {
+            int n = phase, s = bead.cx < mx ? 1 : -1; yield return Vanish();
+            for (int i = 0; i < n; i++)
+            {
+                bool high = i == 2; var a = Mouth_(s); var b = Mouth_(-s); if (phase >= 3 && i == 1) a = Mouth_(0); var la = Lip(a); var lb = Lip(b); float bx = Clamp(bead.cx, arena.x + 330, arena.x + arena.w - 330), by = Clamp(bead.cy + 4, W0 - 250, W - 20), t0 = (bx - la.x) / (lb.x - la.x); t0 = Mathf.Clamp(Abs(lb.x - la.x) < 10 ? .5f : t0, .22f, .78f); if (a.kind == 0) t0 = .42f;
+                // a bow hung between the two mouths that passes through where Bead is
+                float m0 = 1 - t0; var P = new Vector2(bx, by); var c = (P - m0 * m0 * la - t0 * t0 * lb) / (2 * m0 * t0); Vector2 At_(float k) { float m = 1 - k; var v = m * m * la + 2 * m * k * c + k * k * lb; v.y = Min(v.y, drained ? W - 24 : floor - 34); return v; }
+                float wt = i == 0 ? .95f : .7f; Knock(a); look2 = new Vector2(Lerp(la.x, bead.cx, .5f), Lerp(la.y, bead.cy, .4f)); for (int j = 0; j < 12; j++) { var u = At_(j / 12f); var v = At_((j + 1) / 12f); WarnLine(u.x, u.y, v.x, v.y, 78, wt); } g.After(.3f / speedMul, () => { if (mode == "fight") Knock(a, .4f); }); yield return wt;
+                var from = a.kind == 0 ? la + new Vector2(0, -190) : la + new Vector2(a.kind * 190, 0); hx = from.x; hy = from.y; Trail(a.kind == 0 ? PI / 2 : a.kind < 0 ? 0 : PI); lead = lb.x > la.x ? 1 : -1; flipK = flip = lead; holdPath = sky = inPipe = true; away = false; jawTo = 1; Sfx("splash", 1.1f, .6f); Sfx("whip", 1, .7f); Shake(5, .3f); fx.Fluff(la.x, la.y, 10, Drop, 300, a.kind == 0 ? 1.57f : a.kind < 0 ? 0 : PI, 1, .4f);
+                yield return To(la.x, la.y, 1500); float len = 0; for (int j = 0; j < 20; j++) len += (At_((j + 1) / 20f) - At_(j / 20f)).magnitude; float T = len / (1500 * speedMul); bool roar = false; for (float t = 0; t < T;) { t += D; var q = At_(Min(1, t / T)); hx = q.x; hy = q.y; if (!roar && t > T * t0 - .1f) { roar = true; Sfx("slash"); Shake(6, .3f); g.cam.Kick(-s * 4, 0); jawTo = .1f; if (hy > W - 40) Splash(hx, 1); } yield return null; }
+                Knock(b, .7f); Sfx("splash", .8f, .7f); float bd = b.kind < 0 ? -1 : 1; yield return To(lb.x + bd * 900, lb.y, 1500); away = true; look2 = null; s = -s; if (b.kind == s) { } if (i < n - 1) yield return .12f;
+            }
+            yield return Flop();
+        }
+        /// Down through the floor and gone.
+        IEnumerator Vanish() { look2 = null; if (!away) { if (hy < W) yield return Curve(hx + flip * 50, hy - 10, Pool(hx + flip * 90), deep, 900); lead = 0; holdPath = sky = true; yield return To(hx + flip * 60, deep + 60, 900); yield return To(hx + flip * 60, deep + 780, 1900); } sky = holdPath = true; away = inPipe = true; }
+        /// It drops out of the drain in the vault, winded, and lies where Bead can reach it.
+        IEnumerator Flop()
+        {
+            float X = Pool(Clamp(bead.cx + (bead.cx < mx ? 150 : -150), poolL + 150, poolR - 150), 150); int d = bead.cx < X ? -1 : 1; if (OnShore) d = Side; away = false; sky = holdPath = inPipe = false; hx = X - d * 210; hy = deep + 60; Trail(d > 0 ? 0 : PI); lead = d; Ripple(X - d * 60, .35f, 1.3f); yield return .3f; jawTo = .5f; yield return Curve(X - d * 90, W - 170, X, W - 22, 900); Splash(hx, 1); Shake(5, .2f); Sfx("slam", .8f); aim = d > 0 ? .08f : PI - .08f; open = 1; dazed = true; float y0 = hy; for (float t = 0; t < 1.75f; t += D) { hy = y0 + Sin(t * 5) * 3; jawTo = .3f + .14f * Sin(t * 9); yield return null; } dazed = false; open = jawTo = 0; aim = null; yield return Curve(hx + d * 60, W + 10, hx + d * 130, deep, 750); lead = 0; yield return .2f;
+        }
+
+        /// Out of the drain in the vault, held by its tail: it swings through the hall on a chalked arc, and at the end it hangs there with its tongue out.
+        IEnumerator Hang()
+        {
+            var o = Lip(Mouth_(0)); int s = bead.cx < mx ? -1 : 1, n = 1 + phase; yield return Vanish(); Knock(Mouth_(0)); Ripple(mx, .4f, .8f); yield return .55f; const float top = 1.02f; float R = Reach_(o), a = s * top, r = 20; away = false; sky = holdPath = inPipe = true; lead = -s; flipK = flip = lead; Sfx("splash", 1, .6f); Sfx("rustle", 1.2f, .7f); Shake(4, .3f);
+            for (float t = 0; t < .5f; t += D) { float k = Min(1, t / .5f); r = Lerp(20, R, k * k * (3 - 2 * k)); Dangle(o, a * k, r, 0); yield return null; } Dangle(o, a, R, 0);
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = a, a1 = -a, R0 = R; R = Reach_(o); float wt = i == 0 ? .75f : .55f; jawTo = .7f; tele = wt; Sfx("warn", .7f); for (int j = 0; j < 9; j++) { float p0 = Lerp(a0, a1, j / 9f), p1 = Lerp(a0, a1, (j + 1) / 9f); WarnLine(o.x + Sin(p0) * R, o.y + Cos(p0) * R, o.x + Sin(p1) * R, o.y + Cos(p1) * R, 76, wt); }
+                for (float t = 0, T = wt / speedMul; t < T; t += D) { float k = t / T; Dangle(o, a0 * (1 + .07f * Sin(k * PI)), Lerp(R0, R, k), 0); yield return null; }
+                Sfx("whip", 1.2f, .7f); lead = a1 > a0 ? 1 : -1; jawTo = 1; float D1 = .95f - .06f * phase; for (float t = 0; t < D1; t += speedMul * D) { float k = Min(1, t / D1), e = .5f - .5f * Cos(k * PI); a = Lerp(a0, a1, e); if (k > .55f) jawTo = .1f; Dangle(o, a, R, Sin(k * PI) * (a1 > a0 ? 1 : -1)); if (Rnd() < .3f) fx.Bits(hx, hy + 20, 1, Drop, 120, 1.57f, 1, .12f, .7f); yield return null; } a = a1; Sfx("slash", .7f); if (i % 2 == 1 && i < n - 1) yield return .25f;
+            }
+            // winded, head down beside Bead
+            jawTo = .3f; open = 1; dazed = true; float want = Mathf.Clamp(Atan2(Pool(bead.cx, 120) - o.x, W - 60 - o.y), -.9f, .9f), Rl = Min(Len - 40, (W - 52 - o.y) / Max(.5f, Cos(want))); a = a % 7; for (float t = 0; t < 1.9f; t += D) { a = Ap(a, want, 4); R = Ap(R, Rl, 4); Dangle(o, a + Sin(t * 3) * .035f, R, 0); jawTo = .25f + .12f * Sin(t * 9); yield return null; } dazed = false; open = jawTo = 0;
+            holdPath = sky = inPipe = false; lead = 0; float vy_ = 0; while (hy < deep) { vy_ += 2400 * D; hy += vy_ * D; yield return null; } Shake(3); yield return .25f;
+        }
+        float Reach_(Vector2 o) => Mathf.Clamp(Hypot(bead.cx - o.x, Min(bead.cy, W - 10) - o.y), 430, Len - 30);
+        /// The body as a rope from the drain to the head, bowed against the swing.
+        void Dangle(Vector2 o, float a, float r, float bow)
+        {
+            hx = o.x + Sin(a) * r; hy = o.y + Cos(a) * r; var h_ = new Vector2(hx, hy); var side = new Vector2(Cos(a), -Sin(a)); path.Clear(); int n = Mathf.Max(3, (int)(r / 6)); for (int k = 0; k <= n; k++) { float u = k / (float)n; var q = Vector2.Lerp(h_, o, u) - side * (bow * 58 * Sin(u * PI)); path.Add(new Dot { x = q.x, y = q.y, t = anim, f = lead != 0 ? lead : flip }); } for (int k = 1; k < 90; k++) path.Add(new Dot { x = o.x, y = o.y - k * 9, t = anim, f = lead != 0 ? lead : flip });
+        }
+
+        // ================================================================= before, and the entrance
+        protected override void Idle(float dt)
+        {
+            if (knockT > 90) return; if (holes.Count > 0 && !dimmed) { dimmed = true; Mood("#6f94c8", .5f, .05f); } if ((knockT -= dt) <= 0) { knockT = Rand(2.4f, 4.5f); if (Abs(bead.cx - mx) < 1300 && holes.Count > 0) { var q = holes[(int)(Rnd() * 2.99f)]; q.knock = .45f; g.snd.Play("bonkWall", .4f, .5f, 0); g.After(.35f, () => { q.knock = .3f; g.snd.Play("bonkWall", .25f, .5f, 0); }); } }
+            for (int i = 0; i < 10; i++) on[i] = i == 0 ? .8f : .25f; Animate(dt);
+        }
+        bool dimmed;
+        protected override void OnStart() { Seal(); Chain("pipes"); Mood("#2c4470", .16f, .7f); side0 = bead.cx < mx ? 1 : -1; }
+        int side0 = 1; Vector2 leapA;
+        /// Dark. Then one light after another comes on under the water, and they are all one animal.
+        protected override void IntroUpdate(float dt, float t)
+        {
+            bool Now(float a) => t >= a && t - dt < a; float lights = Met ? .05f : 1.0f, step = Met ? .05f : .25f, outAt = Met ? .75f : 4.1f, leap = Met ? .85f : 4.75f, air = 1.45f; int d = side0;
+            if (t < outAt) { if (Now(dt * .5f) || t <= dt) { float hx0 = Clamp(bead.cx - d * 40, poolL + 130, poolR - 130); hx = hx0; hy = W + 74; path.Clear(); for (int k = 0; k < 170; k++) path.Add(new Dot { x = hx + d * k * 5, y = hy + Sin(k * .09f) * 16 * Min(1, k / 20f), t = 1e6f, f = -d }); lead = -d; flip = -d; flipK = -d; holdPath = true; } for (int i = 0; i < 10; i++) on[i] = 0; int lit_ = Mathf.FloorToInt((t - lights) / step); for (int i = 0; i < 10; i++) { int from = 9 - i; if (from <= lit_) on[i] = 1.6f + Max(0, 1 - (t - lights - from * step) * 3) * 1.6f; } lureOn = lit_ > 10 ? 1 : 0; for (int i = 0; i < 10; i++) if (Now(lights + i * step) && !Met) { g.snd.Play("bell", .22f, .5f + i * .045f, 0); Ripple(hx + d * (9 - i) * 57, .2f, .5f); } if (!Met && Now(lights + 11 * step)) g.snd.Play("bell", .4f, 1.1f, 0); hx -= d * dt * (t > lights + 10 * step ? 26 : 7); }
+            else if (t < leap) { for (int i = 0; i < 10; i++) on[i] = 0; lureOn = 0; if (Now(outAt)) { g.snd.Play("tick", .5f, .6f, 0); leapA = new Vector2(Clamp(bead.cx, poolL + 330, poolR - 330), 0); holdPath = false; hx = leapA.x + d * 330; hy = deep + 40; Trail(d > 0 ? PI : 0); lead = -d; Mood("#1c2c4c", .07f, .2f); } }
+            else if (t < leap + air) { float k = (t - leap) / air, ap = Min(300, W - arena.y - 110); hx = leapA.x + d * Lerp(300, -300, k); hy = W + 80 - 4 * k * (1 - k) * (ap + 80); jawTo = k > .1f && k < .7f ? 1 : 0; if (!roared && k > .12f) { roared = true; Reveal(); for (int i = 0; i < 10; i++) on[i] = 1; lureOn = 1; Mood("#d8ecff", 1.1f, .12f); Sfx("bossRoar", 1.3f, .8f); Sfx("splash", 1.3f, .6f); Shake(10, .9f); g.cam.Punch(1.2f); g.SlowMo(.35f, .35f); fx.Ring(hx, hy, 30, 420, .7f, Palette.Moon); foreach (var q in holes) q.knock = .8f; } }
+            else { lead = 0; hx = Ap(hx, leapA.x - d * 420, 4); hy = Ap(hy, deep, 4); jawTo = 0; if (Now(leap + air + .1f)) { g.cam.focus = null; Wide(1.22f); Mood("#c4dcff", .92f, 1); } }
+            if (t < leap + air) { g.cam.focus = new Vector2(Lerp(bead.cx, mx, .15f), W - (t < outAt ? 60 : 120)); g.cam.focusZoom = 1.02f; } Animate(dt);
+        }
+
+        // ================================================================= the plug, and the ink
+        IEnumerator Drain()
+        {
+            if (drained || !wet) yield break; noStagger = true; hittable = false; float X = Pool(mx, 200); if (away) { away = false; sky = holdPath = inPipe = false; hx = X - 200; hy = deep; Trail(0); } if (hy > W + 10 || hy < arena.y) yield return To(Pool(hx, 160), deep, 1200); yield return Under(X - 60); look2 = new Vector2(X, W - 60); Sfx("rustle", 1.2f, .6f); jawTo = .8f; yield return To(X, floor - 34, 900); jawTo = 0; Sfx("clink", 1.2f, .5f); Shake(4, .6f); for (float t = 0; t < .55f; t += D) { hx = X + Sin(t * 40) * 5; hy = floor - 34 - 14 * Abs(Sin(t * 12)); yield return null; }
+            plugT = 0; aim = -PI / 2; Sfx("burst", 1.4f, .6f); Sfx("bossRoar", 1.1f, .85f); Shake(12, 1.6f); g.cam.Punch(1); stage = 2; for (int i = 0; i < 7; i++) Pic("shard", hx + Rand(-30, 30), hy - 34, Rand(.7f, 1.1f), Rand(.5f, 1.1f)); int r0 = Mathf.RoundToInt(W / 32), r1 = Mathf.RoundToInt(floor / 32), c0 = Mathf.RoundToInt(poolL / 32), c1 = Mathf.RoundToInt(poolR / 32); Mood("#b9c8e0", .84f, 2); float y0 = hy;
+            for (int r = r0; r < r1; r++) { Ripple(X, .3f, 1.8f); Ripple(X - 260, .25f, 1.1f); Ripple(X + 260, .25f, 1.1f); Sfx("splash", .9f, .55f + (r - r0) * .06f); for (float t = 0; t < .26f; t += D) { hy = Lerp(y0, W0 - 60, Min(1, (r - r0 + t / .26f) / 4f)); hx = X + Sin(t * 30) * 4; plug.transform.position = U.W(Mouth.x, Mouth.y + 60); plug.transform.localRotation = Quaternion.Euler(0, 0, Sin(clock * 9) * 16); fx.Fluff(X + Rand(-160, 160), W, 2, Drop, 200, 1.57f, 1, .4f, .6f); yield return null; } Carve(c0, r, c1 - c0, 1, ' '); W += 32; groundY = W; prevHy = prevTail = W + 50; }
+            drained = true; deep = floor + 36; Sfx("slam", 1.2f, .6f); Carve(c0, r1 - 2, 3, 1, '='); Carve(c1 - 3, r1 - 2, 3, 1, '='); for (int i = 0; i < 12; i++) fx.Dust(poolL + 60 + i * (poolR - poolL - 120) / 11, W, 5, Css("#6a8296"), 200); aim = null; look2 = null; hittable = true; yield return Curve(X + 40, W0 - 100, X + 150, deep, 900); noStagger = false; yield return .3f;
+        }
+        /// The pool comes back as ink, out of the pipes; the lids of the drains float up to stand on.
+        IEnumerator Refill()
+        {
+            if (!wet) yield break; int r0 = Mathf.RoundToInt(W0 / 32), r1 = Mathf.RoundToInt(floor / 32), c0 = Mathf.RoundToInt(poolL / 32), c1 = Mathf.RoundToInt(poolR / 32); foreach (var q in holes) { Knock(q, 1.4f); q.gush = 3.4f; } Sfx("burst", 1.2f, .6f); Shake(8, 1); Mood("#9a84f0", .62f, 2.4f);
+            if (drained) { Carve(c0, r1 - 2, 3, 1, ' '); Carve(c1 - 3, r1 - 2, 3, 1, ' '); for (int r = r1 - 1; r >= r0; r--) { for (float t = 0; t < .24f; t += D) yield return null; Carve(c0, r, c1 - c0, 1, '~'); W -= 32; groundY = W; prevHy = prevTail = W + 50; Sfx("splash", .8f, .6f + (r1 - r) * .05f); Splash(mx + Rand(-300, 300), .7f); } W = groundY = W0; drained = false; deep = W + Min(116, (floor - W) * .66f); }
+            foreach (int f in new[] { 4, 13, 22, 31, 40 }) { int tx = c0 + f; Carve(tx, r0 - 1, 6, 1, '='); fx.Fluff(tx * 32 + 96, W, 6, Drop, 200, -1.57f, 1, .3f); } Sfx("land", .8f);
+        }
+
         // ================================================================= every frame
         void Animate(float dt)
         {
-            hx = Clamp(hx, arena.x + 30, arena.x + arena.w - 30); if (!sky) hy = Max(hy, arena.y + 40); jaw = Ap(jaw, jawTo, 14); pouch = Ap(pouch, pouchTo, 5); openK = Ap(openK, open, 8); bulge = Max(0, bulge - dt * 1.5f); tailK = Ap(tailK, tail != null && !tail.stalk ? 1 : 0, 9); lureK = Ap(lureK, tail?.lure ?? .3f, 10); Layout(); if (mode == "dormant") { Sync(); return; }
+            PipeStep(dt); if (!inPipe) hx = Clamp(hx, arena.x + 30, arena.x + arena.w - 30); if (!sky) hy = Max(hy, arena.y + 40); jaw = Ap(jaw, jawTo, 14); pouch = Ap(pouch, pouchTo, 5); openK = Ap(openK, open, 8); bulge = Max(0, bulge - dt * 1.5f); tailK = Ap(tailK, tail != null && !tail.stalk ? 1 : 0, 9); lureK = Ap(lureK, tail?.lure ?? .3f, 10); Layout(); if (mode == "dormant") { Sync(); return; }
             if ((prevHy - W) * (hy - W) < 0 && hx > poolL - 20 && hx < poolR + 20) Splash(hx, Mathf.Clamp(Abs(hy - prevHy) / D / 1000, .45f, 1.25f)); prevHy = hy; var e = seg[N - 1]; if ((prevTail - W) * (e.y - W) < 0 && e.x > poolL && e.x < poolR && e.y > arena.y - 30) Splash(e.x, .4f); prevTail = e.y;
             for (int i = rips.Count - 1; i >= 0; i--) { var r = rips[i]; if ((r.life -= dt) <= 0) { rips.RemoveAt(i); continue; } if ((r.next -= dt) <= 0) { r.next = .17f; Pic("ripple", r.x, W - 1, .55f, r.k); } if (Rnd() < .3f * r.k) fx.Spark(r.x + Rand(-20, 20) * r.k, W - 2, 1, Drop, 200, -1.57f, .7f, .09f, .35f); }
             foreach (var s in slicks) { if (s.warn > 0) s.warn -= dt; else s.life -= dt; s.t += dt; } for (int i = slicks.Count - 1; i >= 0; i--) if (slicks[i].life < -.6f) { if (slicks[i].r) Kit.Kill(slicks[i].r.gameObject); slicks.RemoveAt(i); }
@@ -156,7 +247,7 @@ namespace Unstrung
         // ================================================================= attacks
         protected override IEnumerable<Attack> Attacks()
         {
-            bool sh = OnShore; yield return new Attack("lure", () => Lured(false), tide && sh ? 0 : sh ? 1 : 3); yield return new Attack("breach", Breach, sh || tide ? 0 : 2); yield return new Attack("strike", () => OnShore ? Snap() : Strike(false), sh ? 3.6f : 2.4f); yield return new Attack("inhale", Inhale, 2); yield return new Attack("tail", Lash, 2); yield return new Attack("jet", JetLanes, phase > 1 ? 2.4f : 0); yield return new Attack("plunge", Plunge, phase > 1 ? 1.8f : 0); yield return new Attack("spatter", Spatter, phase > 2 ? 2.4f : 0);
+            bool sh = OnShore, up = sh && drained; yield return new Attack("pipes", Pipes, wet ? drained ? 4 : 3.4f : 0); yield return new Attack("hang", Hang, wet && !drained ? 3.8f : 0); yield return new Attack("lure", () => Lured(false), tide && sh ? 0 : sh ? 1 : 3); yield return new Attack("breach", Breach, sh || tide ? 0 : 2); yield return new Attack("strike", () => OnShore ? Snap() : Strike(false), sh ? 3.6f : 2.4f); yield return new Attack("inhale", Inhale, up ? 0 : 1.6f); yield return new Attack("tail", Lash, up ? 0 : 1.6f); yield return new Attack("jet", JetLanes, phase > 1 ? 2.4f : 0); yield return new Attack("plunge", Plunge, phase > 1 ? 1.8f : 0); yield return new Attack("spatter", Spatter, phase > 2 ? 2.4f : 0);
         }
 
         /// The light rises and drifts to Bead; when it goes out, the jaws come straight up. Bonk the light first and it flinches.
@@ -209,17 +300,18 @@ namespace Unstrung
         /// The jaw comes unhinged and the pouch fills; everything is dragged toward it. Then it shuts.
         IEnumerator Inhale()
         {
-            float xr; int f; if (OnShore) { int s = Side; xr = Edge(s) - s * 70; f = s; } else { int s = bead.cx < mx ? 1 : -1; xr = Pool(bead.cx + s * 380, 80); f = -s; } float ry = W - 110; yield return Rise(xr, ry, f); aim = f > 0 ? .04f : PI - .04f; jawTo = 1; pouchTo = 1; tele = .6f; Sfx("charge"); float dur = phase > 2 ? 1.6f : phase > 1 ? 1.45f : 1.25f; var bite = new Box(f > 0 ? xr + 30 : xr - 190, ry - 70, 160, Max(140, Base(xr + f * 110) - ry + 70)); Warn(bite.x, bite.y, bite.w, bite.h, .6f + dur * speedMul); yield return .6f;
+            if (drained && OnShore) { yield return .1f; yield break; } float xr; int f; if (OnShore) { int s = Side; xr = Edge(s) - s * 70; f = s; } else { int s = bead.cx < mx ? 1 : -1; xr = Pool(bead.cx + s * 380, 80); f = -s; } float ry = W - 110; yield return Rise(xr, ry, f); aim = f > 0 ? .04f : PI - .04f; jawTo = 1; pouchTo = 1; tele = .6f; Sfx("charge"); float dur = phase > 2 ? 1.6f : phase > 1 ? 1.45f : 1.25f; var bite = new Box(f > 0 ? xr + 30 : xr - 190, ry - 70, 160, Max(140, Base(xr + f * 110) - ry + 70)); Warn(bite.x, bite.y, bite.w, bite.h, .6f + dur * speedMul); yield return .6f;
             Sfx("howl", 1.3f, .7f); for (float t = 0; t < dur; t += D) { var m = Mouth; float dx = m.x - bead.cx; if (Mathf.Sign(-dx) == f && Abs(dx) < 760 && !bead.dead) room.MoveX(ref bead.m.b, Mathf.Sign(dx) * (phase > 2 ? 200 : 165) * (1 - Abs(dx) / 900) * D); if (Rnd() < .85f) { float px = m.x + f * Rand(80, 460), py = Base(px) - Rand(6, 240); fx.Spark(px, py, 1, Drop, Hypot(m.x - px, m.y - py) * 2.6f, Atan2(m.y - py, m.x - px), .05f, .1f, .4f); } if (Rnd() < .25f) { float px = m.x + f * Rand(100, 300); fx.Fluff(px, Base(px) - 8, 1, Drop, 300, Atan2(m.y - Base(px), m.x - px), .3f, .3f, .5f); } hx = xr + Sin(t * 30) * 1.6f; yield return null; }
-            pouchTo = jawTo = 0; jaw = .3f; Sfx("slam", 1.3f); Shake(8, .25f); g.cam.Kick(f * 4, 0); bool caught = bead.Hurtbox.Hits(bite); Zone(bite.x, bite.y, bite.w, bite.h, .16f); Bite(hx + f * 100, ry, f > 0 ? 0 : PI, 1.47f); yield return .12f; open = 1; yield return Chew(phase > 2 ? .65f : .95f, .3f, .2f, 9); open = jawTo = 0; if (!caught && phase > 1) Chain("tail"); aim = null; yield return Curve(hx + f * 40, W - 40, hx - f * 20, deep, 700); yield return .3f;
+            pouchTo = jawTo = 0; jaw = .3f; Sfx("slam", 1.3f); Shake(8, .25f); g.cam.Kick(f * 4, 0); bool caught = bead.Hurtbox.Hits(bite); Zone(bite.x, bite.y, bite.w, bite.h, .16f); Bite(hx + f * 100, ry, f > 0 ? 0 : PI, 1.47f); yield return .12f; open = 1; yield return Chew(phase > 2 ? .65f : .95f, .3f, .2f, 9); open = jawTo = 0; if (!caught && phase > 1 && !(drained && OnShore)) Chain("tail"); aim = null; yield return Curve(hx + f * 40, W - 40, hx - f * 20, deep, 700); yield return .3f;
         }
 
         /// The tail stands up out of the water, cocks, and comes down on the chalk. Waves run both ways, or ink off the stone.
         IEnumerator Lash()
         {
+            if (drained && OnShore) { yield return .1f; yield break; }
             for (int i = 0, n = phase > 1 ? 2 : 1; i < n; i++)
             {
-                int d; float hit, xt; if (OnShore) { d = Side; hit = Clamp(bead.cx, Min(Edge(d), End(d)) + 30, Max(Edge(d), End(d)) - 30); xt = Pool(hit - d * 205, 30); hit = xt + d * 205; } else { d = (i % 2 == 1 ? -1 : 1) * (bead.cx < mx ? -1 : 1); xt = Pool(bead.cx - d * 205 + Rand(-20, 20), 50); hit = Clamp(xt + d * 205, arena.x + 40, arena.x + arena.w - 40); }
+                int d; float hit, xt; if (drained && OnShore) break; if (OnShore) { d = Side; hit = Clamp(bead.cx, Min(Edge(d), End(d)) + 30, Max(Edge(d), End(d)) - 30); xt = Pool(hit - d * 205, 30); hit = xt + d * 205; } else { d = (i % 2 == 1 ? -1 : 1) * (bead.cx < mx ? -1 : 1); xt = Pool(bead.cx - d * 205 + Rand(-20, 20), 50); hit = Clamp(xt + d * 205, arena.x + 40, arena.x + arena.w - 40); }
                 yield return Under(xt - d * 260); Ripple(xt, .5f, 1); float gy = Base(hit); Warn(hit - 70, gy - 54, 140, 54, .4f + (.4f + .16f) * speedMul + .5f); look2 = new Vector2(xt, W - 100); yield return .4f; tail = new Tail { x = xt, dir = d, lure = .4f, harm = true }; Splash(xt, .6f); for (float t = 0; t < .4f;) { t += D; float k = Min(1, t / .4f); tail.rise = k * k * (3 - 2 * k); tail.ang = -d * .3f * tail.rise; yield return null; }
                 Sfx("charge"); for (float t = 0; t < .5f / speedMul; t += D) { tail.ang = Ap(tail.ang, -d * .55f, 6) + Sin(t * 40) * .008f; tail.lure = .4f + t; yield return null; } float a0 = tail.ang; Sfx("whip", 1.3f, .8f); for (float t = 0; t < .16f;) { t += D; float k = Min(1, t / .16f); tail.ang = Lerp(a0, d * 1.45f, k * k); yield return null; }
                 Zone(hit - 70, gy - 54, 140, 54, .12f); Shake(9, .35f); g.cam.Kick(0, 5); Sfx("slam", 1.3f); if (Shore(hit)) { fx.Dust(hit, gy, 16, look.dust, 280); fx.Bits(hit, gy - 6, 8, look.dust, 300, -1.57f, 2.2f); foreach (int v in new[] { -1, 1 }) Drops(hit, gy - 30, v * 170, -520, 9); } else { Splash(hit, 1.25f); foreach (int q in new[] { -1, 1 }) Wave(hit + q * 50, q, 340 + 40 * phase, phase > 2 ? 52 : 46); }
@@ -268,7 +360,7 @@ namespace Unstrung
         }
         IEnumerator BlackTide()
         {   // it empties itself into the pool. From here on only the shores and the planks are safe.
-            noStagger = true; hittable = false; if (hy < arena.y) { hx = Pool(hx, 160); hy = deep; Trail(-PI / 2); } float X = Pool(mx, 200); yield return Under(X - 40); yield return Curve(X, W - 60, X + 10, W - 230, 900); lead = flip; aim = flip > 0 ? -.5f : PI + .5f; jawTo = .35f; pouchTo = 1; bulge = 1; tele = 1.6f; Sfx("bossRoar", 1.4f, .8f); Shake(10, 1.6f); g.cam.Punch(1); stage = 3; for (int i = 0; i < 9; i++) Pic("shard", hx + Rand(-40, 40), hy - 34, Rand(.7f, 1.2f), Rand(.6f, 1.3f)); g.hud.Banner("The pool turns", "Get out of the ink."); Warn(poolL, W - 8, poolR - poolL, floor - W + 8, 1.7f * speedMul, Css("#b48cff")); float bx = hx, by = hy; for (float t = 0; t < 1.7f; t += D) { hx = bx + Sin(t * 22) * 3; if (Rnd() < .5f) fx.Bits(Mouth.x, Mouth.y, 1, Css("#1a0c36"), 120, 1.57f, 1, .22f, .8f); yield return null; }
+            noStagger = true; hittable = false; if (hy < arena.y) { hx = Pool(hx, 160); hy = deep; Trail(-PI / 2); } float X = Pool(mx, 200); g.cam.focus = null; yield return Under(X - 40); yield return Refill(); yield return Curve(X, W - 60, X + 10, W - 230, 900); lead = flip; aim = flip > 0 ? -.5f : PI + .5f; jawTo = .35f; pouchTo = 1; bulge = 1; tele = 1.6f; Sfx("bossRoar", 1.4f, .8f); Shake(10, 1.6f); g.cam.Punch(1); stage = 3; for (int i = 0; i < 9; i++) Pic("shard", hx + Rand(-40, 40), hy - 34, Rand(.7f, 1.2f), Rand(.6f, 1.3f)); g.hud.Banner("The pool turns", "Get out of the ink."); Warn(poolL, W - 8, poolR - poolL, floor - W + 8, 1.7f * speedMul, Css("#b48cff")); float bx = hx, by = hy; for (float t = 0; t < 1.7f; t += D) { hx = bx + Sin(t * 22) * 3; if (Rnd() < .5f) fx.Bits(Mouth.x, Mouth.y, 1, Css("#1a0c36"), 120, 1.57f, 1, .22f, .8f); yield return null; }
             aim = flip > 0 ? .7f : PI - .7f; jawTo = 1; pouchTo = 0; Sfx("burst", 1.4f, .7f); Sfx("splash", 1.3f, .6f); tide = true; tideX = X; tideR = 0; g.hud.Flash(Css("#281446").A(.4f), .4f); Splash(X, 1.3f); for (float t = 0; t < 1.4f; t += D) { var m = Mouth; fx.Bits(m.x, m.y, 2, Css(Rnd() < .5f ? "#1a0c36" : "#4e2f92"), 420, 1.5f, 1.5f, .34f, .8f); fx.Fluff(m.x, m.y, 1, Css("#4e2f92"), 420, 1.57f, 1, .5f, .7f); hx = bx + Sin(t * 30) * 4; hy = by + Sin(t * 9) * 8; yield return null; } jawTo = 0; hittable = true; aim = null; yield return Curve(hx + flip * 60, W - 160, hx + flip * 130, deep, 800); noStagger = false; yield return .4f;
         }
 
@@ -303,11 +395,11 @@ namespace Unstrung
                 for (int j = 0; j < 4; j++) { float row = Rows[j]; if (row * bent < -.01f) row = Mathf.Sign(row) * Min(Abs(row), .85f / Abs(bent)); var q = at[i] + n * row * br - (j == 0 ? d * lag : Vector2.zero); sv[i * 4 + j] = U.W(q.x, q.y); sc[i * 4 + j] = col; }
             }
             skin.vertices = sv; skin.colors = sc; if (stage != shownStage) { shownStage = stage; skinM.mainTexture = skinF.mainTexture = Art.Tex("boss/gullet.body" + stage); for (int i = 1; i <= 3; i++) rig.Sprite("mask" + i).enabled = i == stage; rig.Sprite("eye").enabled = stage < 3; rig.Sprite("eye3").enabled = stage > 2; SortingGroup.UpdateAllSortingGroups(); } skinR.sharedMaterial = hit ? skinF : skinM;
-            var tint = stage > 2 ? Css("#b48cff") : Css("#9ff4ff"); for (int i = 0; i < lamps.Length; i++) { float dist = 32 + i * 57.4f, u = dist / Len; int q = Mathf.Min(N - 1, Mathf.RoundToInt(dist / SP)); var p = at[q] ; lamps[i].transform.position = U.W(p.x, p.y); lamps[i].transform.localScale = Vector3.one * Lerp(.8f, .4f, u); float pu = .5f + .5f * Sin(clock * (phase > 1 ? 7 : 4) - i * 1.1f); lamps[i].color = tint.A((mode == "dormant" ? .12f : .2f + .7f * pu * pu) * (1 - tailK * Mathf.Clamp01((u - .45f) * 5)) * (1 - openK * .7f)); }
+            var tint = stage > 2 ? Css("#b48cff") : Css("#9ff4ff"); for (int i = 0; i < lamps.Length; i++) { float dist = 32 + i * 57.4f, u = dist / Len; int q = Mathf.Min(N - 1, Mathf.RoundToInt(dist / SP)); var p = at[q] ; lamps[i].transform.position = U.W(p.x, p.y); lamps[i].transform.localScale = Vector3.one * Lerp(.8f, .4f, u); float pu = .5f + .5f * Sin(clock * (phase > 1 ? 7 : 4) - i * 1.1f); lamps[i].color = tint.A((mode == "dormant" ? .12f : .2f + .7f * pu * pu) * (1 - tailK * Mathf.Clamp01((u - .45f) * 5)) * (1 - openK * .7f) * Mathf.Min(1, on[i])); if (on[i] > 1) { lamps[i].transform.localScale *= on[i]; lamps[i].color = tint.A(Mathf.Clamp01(on[i] * .7f)); } lamps[i].sortingOrder = mode == "intro" && !roared ? Art.FrontGrass + 3 : Art.Fill - 5; }
             // head
             float jx = mode == "dying" ? U.Rand(-3, 3) : 0, sgn = Abs(flipK) < .6f ? -.6f * Mathf.Sign(flipK + 1e-4f) : -flipK, gape = 1.5f + jaw * 44 + pouch * 6 + (mode == "dormant" ? Sin(clock * 1.4f) * 1.5f + 1.5f : 0); var root = rig.root; root.position = U.W(X + jx, Y); root.rotation = Quaternion.Euler(0, 0, 180 - an - gape * .3f * Mathf.Sign(sgn)); root.localScale = new Vector3(1 + jaw * .03f, sgn, 1); rig.Tint(Deep(Y));
             var lip = Quaternion.Euler(0, 0, gape); rig["jaw"].localRotation = lip; var sac = rig["sac"]; sac.localRotation = lip; sac.localScale = new Vector3(1, .1f + pouch * .95f + Sin(clock * 3) * .02f, 1); rig.Sprite("sac").enabled = pouch > .06f; var li = rig["lining"]; li.localRotation = Quaternion.Euler(0, 0, gape / 2); li.localScale = new Vector3(1 + pouch * .05f, Mathf.Tan(gape * .5f * Mathf.Deg2Rad) / .4877f, 1); rig.Sprite("lining").enabled = gape > 4;
-            var cr = rig["crest"]; float fl = tele > 0 ? 1 : 0; cr.localRotation *= Quaternion.Euler(0, 0, -jaw * 9 + openK * 14 + fl * Sin(clock * 50) * 2); cr.localScale = Vector3.one * (1 + jaw * .1f - openK * .12f); rig["fin"].localRotation *= Quaternion.Euler(0, 0, jaw * -20 + Sin(clock * 3) * 4); rig.Sprite("eye.glow").color = (stage > 2 ? Css("#c08cff") : Color.white).A(rig.shut ? 0 : tele > 0 ? .95f : .3f * (1 - openK));
+            var cr = rig["crest"]; float fl = tele > 0 ? 1 : 0; cr.localRotation *= Quaternion.Euler(0, 0, -jaw * 9 + openK * 14 + fl * Sin(clock * 50) * 2); cr.localScale = Vector3.one * (1 + jaw * .1f - openK * .12f); rig["fin"].localRotation *= Quaternion.Euler(0, 0, jaw * -20 + Sin(clock * 3) * 4); rig.Sprite("eye.glow").color = (stage > 2 ? Css("#c08cff") : Color.white).A(rig.shut || lureOn == 0 ? 0 : tele > 0 ? .95f : .3f * (1 - openK));
             // the whip when it stands up out of the water, and the light: held out ahead of the brow, or sent up through the surface on its own
             float D2 = Min(dt, .05f); Vector2 lp, fw = new Vector2(Cos(an * Mathf.Deg2Rad), Sin(an * Mathf.Deg2Rad)), up = new Vector2(fw.y, -fw.x) * -sgn, root2 = new Vector2(X, Y) + up * 25 + fw * 4; whipR.enabled = tail != null && !tail.stalk; float ang = 0; if (tail != null) TailPts(tX, tY);
             if (whipR.enabled) { for (int i = 0; i < 13; i++) { int a = Mathf.Max(0, i - 1), z = Mathf.Min(12, i + 1); var d = new Vector2(tX[z] - tX[a], tY[z] - tY[a]).normalized; var n = new Vector2(d.y, -d.x) * 40; if (tail.dir < 0) n = -n; var o = new Vector2(tX[i], tY[i]); var c = Deep(tY[i]).A(i == 0 ? 0 : Mathf.Clamp01(tail.rise * 4)); for (int j = 0; j < 3; j++) { var q = o + n * (1 - j); wv[i * 3 + j] = U.W(q.x, q.y); wc[i * 3 + j] = c; } } whip.vertices = wv; whip.colors = wc; whipR.sharedMaterial = hit ? whipF : whipM; }
@@ -319,7 +411,7 @@ namespace Unstrung
             {
                 var hang = root2 + fw * (78 - jaw * 26) + up * (62 + jaw * 16) + new Vector2(Sin(clock * 1.7f) * 5, 12 + Sin(clock * 2.3f) * 4); if (!lureSet || (lureP - hang).magnitude > 500) { lureSet = true; lureP = hang; lureV = default; } lureV += ((hang - lureP) * 130 - lureV * 13) * D2; lureP += lureV * D2; var off = lureP - root2; if (off.magnitude > 190) lureP = root2 + off.normalized * 190; lp = lureP; var kn = root2 + up * 92 + fw * 6; for (int i = 0; i < 20; i++) { float t = i / 19f, m = 1 - t; var q = m * m * root2 + 2 * m * t * kn + t * t * (lp - new Vector2(0, 9)); stem[i] = U.W(q.x, q.y); } ang = Mathf.Clamp(lureV.x * -.08f, -40, 40);
             }
-            cord.SetPositions(stem); rind.SetPositions(stem); cord.startColor = cord.endColor = Css("#8fb0c4") * Deep(Y);             float pulse = .8f + .2f * Sin(clock * 6), lk = lureK * (stage > 2 ? .85f : 1); bool lit = tail != null && tail.stalk || !(hy < arena.y - 100 && sky); lure.enabled = halo.enabled = lit; lure.transform.position = halo.transform.position = U.W(lp.x, lp.y); lure.transform.localScale = Vector3.one * (tail != null && tail.stalk ? 1 : .62f); lure.transform.rotation = Quaternion.Euler(0, 0, ang + Sin(clock * 2.6f) * 9); lure.color = Color.Lerp(new Color(.35f, .42f, .6f), Color.white, Mathf.Clamp01(lk * 1.3f)); halo.color = Css("#ffe2a4").A((.12f + .88f * lk) * pulse); halo.transform.localScale = Vector3.one * (.3f + 1.05f * lk) * (.94f + .06f * pulse); if (light2) light2.intensity = lit ? lk * 1.3f * pulse : 0;
+            cord.enabled = rind.enabled = !away && lureOn > 0; cord.SetPositions(stem); rind.SetPositions(stem); cord.startColor = cord.endColor = Css("#8fb0c4") * Deep(Y);             float pulse = .8f + .2f * Sin(clock * 6), lk = lureK * (stage > 2 ? .85f : 1) * lureOn; bool lit = tail != null && tail.stalk || !away && !(hy < arena.y - 100 && sky); lure.enabled = halo.enabled = lit; lure.transform.position = halo.transform.position = U.W(lp.x, lp.y); lure.transform.localScale = Vector3.one * (tail != null && tail.stalk ? 1 : .62f); lure.transform.rotation = Quaternion.Euler(0, 0, ang + Sin(clock * 2.6f) * 9); lure.color = Color.Lerp(new Color(.35f, .42f, .6f), Color.white, Mathf.Clamp01(lk * 1.3f)); halo.color = Css("#ffe2a4").A((.12f + .88f * lk) * pulse); halo.transform.localScale = Vector3.one * (.3f + 1.05f * lk) * (.94f + .06f * pulse); if (light2) light2.intensity = lit ? lk * 1.3f * pulse : 0;
             // the jet
             spray.enabled = jet != null; if (jet != null) { var m = Mouth; spray.widthMultiplier = jet.w * 1.7f / 32 * (1 + Sin(clock * 60) * .08f); spray.textureScale = new Vector2(.5f / spray.widthMultiplier, 1); jetM.mainTextureOffset = new Vector2(-clock * 9, 0); jetM.color = tide ? Css("#b48cff") : Color.white; for (int i = 0; i < 8; i++) { float t = i / 7f; four[i] = U.W(Lerp(m.x, jet.b.x, t), Lerp(m.y, jet.b.y, t) + Sin(clock * 40 + i * 2) * 1.5f); } spray.SetPositions(four); }
             Water(dt);
