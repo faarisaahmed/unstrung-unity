@@ -120,6 +120,19 @@
   sprite(`${B}.soft`, 16, 64, 128, .5, .5, c => { const g = c.createLinearGradient(0, 0, 0, 64); for (let i = 0; i <= 8; i++) { const v = 1 - Math.abs(i / 4 - 1); g.addColorStop(i / 8, `rgba(255,255,255,${v * v * (3 - 2 * v)})`); } c.fillStyle = g; c.fillRect(0, 0, 16, 64); }, 0);
   sprite(`${B}.dark`, 1024, 1024, 20, .5, .5, c => { const g = c.createRadialGradient(512, 512, 90, 512, 512, 330); g.addColorStop(0, 'rgba(5,2,10,0)'); g.addColorStop(.5, 'rgba(5,2,10,.5)'); g.addColorStop(1, 'rgba(5,2,10,1)'); c.fillStyle = g; c.fillRect(0, 0, 1024, 1024); }, 0);
 
+  // ================================================================= what hangs in its room, and what is left of the floor
+  // a sailmaker's needle on a cut thread, point down. The knot it hangs by is at 0
+  sp('pin', [-16, -40, 16, 118], c => {
+    ink(c, spline(M([[0, -38], [-2, -18], [0, 2]])), 9); yarn(c, spline(M([[0, -40], [-2, -18], [0, 2]])), 9, '#e9c6ff', { seed: 2 }); ink(c, ell(0, 9 * Q, 6 * Q, 11 * Q), 16, { closed: true }); const body = S(M([[-7, 9], [-6, 0], [0, -4], [6, 0], [7, 9], [6, 40], [2.4, 92], [0, 114], [-2.4, 92], [-6, 40]]));
+    G(c, body, PALE, { seed: 4, w: 11, size: 12, base: .62 }); fill(c, S(M([[-2.6, 9], [0, 2], [2.6, 9], [0, 20]])), '#12081f'); K.hi(c, M([[-3.4, 26], [-2.6, 60], [-.8, 96]]), 8, '#ffffff', .95); for (let i = 0; i < 4; i++) yarn(c, spline(M([[-8, 25 + i * 5], [0, 28 + i * 5], [8, 25 + i * 5]])), 17, i % 2 ? '#cf62b0' : '#e9c6ff', { seed: i }); loose(c, 6 * Q, 42 * Q, 1.1, 70, 6, '#cf62b0', 5); }, 4);
+  // a piece of the ground, torn out of it: felt on top, cloth showing where it was cut, threads hanging. Its surface is at 0
+  for (const [n, sd] of [['scrap1', 3], ['scrap2', 8]]) sp(n, [-108, -26, 108, 104], c => {
+    const r = Rng(sd), low = []; for (let i = 0; i <= 14; i++) { const u = i / 14; low.push([lerp(98, -98, u), 16 + Math.sin(u * 3.14) * (34 + 14 * Math.sin(u * 5 + sd)) + (i % 2 ? 9 : -3) + r.r(-3, 3)]); }
+    for (let i = 0; i < 17; i++) { const [x, y] = low[1 + (i * 5) % 13]; loose(c, (x + r.r(-6, 6)) * Q, (y - 6) * Q, 1.57 + r.r(-.25, .25), r.r(90, 230), 6, ['#cf62b0', '#e9c6ff', '#95307f', '#5a1650'][i % 4], i + sd); }
+    const top = []; for (let i = 0; i <= 12; i++) top.push([lerp(-102, 102, i / 12), r.r(-1.5, 1.5)]); const s = K.poly(M([...top, ...low]), sd, 2, 30); G(c, s, ['#12041a', '#2a0826', '#4a1244', '#702461', '#a04388'], { seed: sd, w: 13, size: 22, base: .4 });
+    clipTo(c, s, () => { for (let k = 0; k < 4; k++) { const p = []; for (let i = 0; i <= 10; i++) p.push([lerp(-100, 100, i / 10), 15 + k * 12 + Math.sin(i * 1.3 + k + sd) * 3]); ink(c, spline(M(p)), 7, { col: '#1b0518', a: .8 }); K.stitch(c, spline(M(p.map(([x, y]) => [x, y + 4]))), 34, 17, 5, '#cf62b0'); } glow(c, -40 * Q, 0, 330, '#f0c8ff', .25); });
+    const e = spline(M(top)); ink(c, e, 26, { t0: .05, t1: .05 }); ink(c, e.map(([x, y]) => [x, y - 3]), 15, { col: '#f4e6f8', t0: .05, t1: .05 }); for (let i = 0; i < 15; i++) { const x = lerp(-94, 94, i / 14) + r.r(-4, 4), L = r.r(8, 20), p = spline(M([[x, 1], [x + r.r(-3, 3), -L * .6], [x + r.r(-7, 7), -L]])); ink(c, p, 9, { t0: 0, t1: .6 }); ink(c, p, 5, { col: '#f4e6f8', t0: 0, t1: .7 }); } }, 5);
+
   // ================================================================= the puppet. at(x, y): game pixels, foot at 0,0. Unraveller.cs moves every part, and finds them by their place in this list
   const L = [], at = (n, x, y, o = {}) => L.push({ art: `${B}.${n}`, x: +(x / 32).toFixed(3), y: +(-y / 32).toFixed(3), m: 'none', ...o });
   for (const n of ['halo.glow', 'rays.glow', 'hoop', 'hoopa', 'hoopb', 'chip1', 'chip2', 'chip1', 'chip2']) at(n, 34, -262);   // 0-8

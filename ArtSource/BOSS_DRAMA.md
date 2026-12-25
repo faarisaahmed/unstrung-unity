@@ -44,3 +44,10 @@ What that taught:
 - `Wide(1.12f)` in `OnStart` keeps the ceiling in the picture.
 - `strip.sh <id> @Method ...` runs any script of the class by name (phase changes: `@Dark`).
 - A connecting move (run, leap, dive) before every standing move is what fixes "planted". The standing moves can stay as they were.
+
+## Second wave (middle of the game: a little easier; 3-7 robot hits a minute, `meet` 4-6 s)
+The player here has dash, perhaps a dash upward and a glide, but maybe no mid-air jump: every changed arena must be crossable without one.
+- **Sporecap Elder**: rooted to one cell today. He sings the wood asleep: colours drain and Bead's world turns into the dream (`Mood`, floating caps as ledges, everything slow to fall). He travels by sinking under the moss and rising elsewhere, by riding a drifting cap like a parasol, by swinging on his bell rope. Last act: he falls asleep himself and the nightmare wakes up. Awe and unease, never loud.
+- **Brine Matron**: water is her body. The tide comes in and goes out over the whole fight; she swims through it fast, leaps out like a whale across the arena, clings to the walls when it ebbs. Last act: the room is a storm.
+- **The Treadle Colossus** (gearwright): a machine as big as the wall, and may stay so; but it must be *fought on*: hands that grab and carry, an arm Bead climbs, plates that move and become the floor, a needle bar that crosses the whole room. Phase 2 it walks out of the wall. Give it an entrance of size: the wall Bead is standing next to turns out to be it.
+- **Ossuary Knight**: a duel by candlelight. He sits dead on his throne among real statues or bones; one candle after another lights itself. Goes through the bone walls, rides, throws his helmet, comes apart and together elsewhere.
