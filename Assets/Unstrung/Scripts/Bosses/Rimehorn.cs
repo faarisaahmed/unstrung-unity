@@ -89,7 +89,7 @@ namespace Unstrung
         }
         IEnumerator Whiteout()
         {   // its coat splits, the storm comes over the hills, and the light goes
-            noStagger = true; hittable = false; FacePlayer(); Pose(-.5f, -.5f, 1, 0, 1); tele = 1; if (DistX() < 170) bead.Knock(DirTo() * 420, .15f); yield return .45f; torn = true; Sfx("howl", 1.4f); Sfx("bossRoar", 1.3f, .75f); Shake(14, 1.5f); g.hud.Flash(new Color(.94f, .98f, 1, .8f), 1); g.SlowMo(.3f, .4f); g.cam.Punch(1); fx.Bits(cx, y + 40, 40, Palette.Plum, 480, -1.57f, TAU, .32f, 1.2f); Chips(cx, y + 50, 30, 460); grow.t = 1; blizzard = true; blizT = 1.5f; speedMul *= 1.08f; Mood("#6f8ee0", .2f, 1.6f, -.05f); yield return 1.2f; Stand(); noStagger = false; hittable = true; yield return .1f;
+            noStagger = true; hittable = false; FacePlayer(); Pose(-.5f, -.5f, 1, 0, 1); tele = 1; if (DistX() < 170) bead.Knock(DirTo() * 420, .15f); yield return .45f; torn = true; Sfx("howl", 1.4f); Sfx("bossRoar", 1.3f, .75f); Shake(14, 1.5f); g.hud.Flash(new Color(.94f, .98f, 1, .8f), 1); g.SlowMo(.3f, .4f); g.cam.Punch(1); fx.Bits(cx, y + 40, 40, Palette.Plum, 480, -1.57f, TAU, .32f, 1.2f); Chips(cx, y + 50, 30, 460); grow.t = 1; blizzard = true; blizT = 1.5f; speedMul *= 1.08f; Mood("#8ea8f4", .4f, 1.6f, .1f); yield return 1.2f; Stand(); noStagger = false; hittable = true; yield return .1f;
         }
 
         // ================================================================= the broken lake
@@ -250,11 +250,11 @@ namespace Unstrung
         void Lantern(float X, float Y, float t) { cue = new Vector2(X, Y); cueT = t; Sfx("glint", 1.2f, Y > groundY - 150 ? .6f : 1.1f); }
         IEnumerator Hunt()
         {   // the light goes altogether. Its lantern hangs low: it runs with its head down. High: it is going to jump. It learned to wait before the last one
-            noStagger = true; Pose(-.5f, -.5f, .3f, 0, 1); tele = .5f; Sfx("howl", 1.4f, .8f); Mood("#5a78d8", .07f, .7f, -.05f); yield return .35f; int s = Side; yield return Away(s); int from = Pick(-1, 1); int n = 4; for (int i = 0; i < n; i++)
+            noStagger = true; Pose(-.5f, -.5f, .3f, 0, 1); tele = .5f; Sfx("howl", 1.4f, .8f); Mood("#7f9af0", .24f, .7f, .1f); yield return .35f; int s = Side; yield return Away(s); int from = Pick(-1, 1); int n = 4; for (int i = 0; i < n; i++)
             {
                 bool end = i == n - 1, low = end ? false : i == 0 ? Rnd() < .5f : i == 1 ? Rnd() < .5f : Rnd() < .6f; if (end) yield return .5f; Lantern(from > 0 ? W1 - 40 : W0 + 40, low ? groundY - 46 : groundY - 330, .55f); yield return .42f; if (low) { yield return Low_(from, .42f, 1180); from = -from; } else { yield return High_(from, .36f, end, 2); from = -from; }
             }
-            noStagger = false; Mood("#6f8ee0", .2f, .9f, -.05f); yield return Open(1.6f);
+            noStagger = false; Mood("#8ea8f4", .4f, .9f, .1f); yield return Open(1.6f);
         }
         /// Gets to the other side of you, or away from you, before it stops to do something. Nothing it does starts from where it stood.
         IEnumerator Shift(float near)
