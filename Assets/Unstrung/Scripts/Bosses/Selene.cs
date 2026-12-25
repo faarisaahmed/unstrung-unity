@@ -17,16 +17,16 @@ namespace Unstrung
         {
             public Cloth back, sleeve, over; public Wing wing; public Vector3 el;
             public int s; public float x, y, rate = 5, open = .5f, rot = PI / 2, slam, glow; public float? tx, ty; public bool harm, rest, crescent, press;
-            public SpriteRenderer[] pic; public Transform t; public Rig rig; public Transform[] f1 = new Transform[5], f2 = new Transform[5]; public SpriteRenderer halo, moon; public float openC = .5f, pressC, rotC = PI / 2, X, Y;
+            public SpriteRenderer[] pic; public Transform t; public Rig rig; public readonly Cloth[] f = new Cloth[5]; public SpriteRenderer halo, moon; public float openC = .5f, pressC, rotC = PI / 2, X, Y;
             public void Aim(float X, float Y, float r) { tx = X; ty = Y; rate = r; }
         }
         class Gem { public float a, w = .6f, r = R + 58, x, y, tx, ty, rate = 7; public bool free; public int slot = -1; public SpriteRenderer sr; }
-        class Pool { public float x, w, t, max; public SpriteRenderer sr; } class Mark { public float x, y, t, max; public SpriteRenderer sr; }
+        class Pool { public float x, w, t, max; public SpriteRenderer sr; } class Mark { public bool pin; public float x, y, t, max; public SpriteRenderer sr; }
         class Veil { public LineRenderer l; public float a, len, ph; }
         readonly Hand[] hands; readonly List<Gem> beads = new List<Gem>(); readonly List<Pool> pools = new List<Pool>(); readonly List<Mark> marks = new List<Mark>(); readonly List<Veil> veil = new List<Veil>(); readonly List<Strand> lines = new List<Strand>();
         float floorRef, eyeOpen, eyeC, third, thirdC, shadow = .86f, shadowTo = .86f, dim, dimTo, weep, weepC, open, pull, mouth, mouthC, frown, frownC, unravel, tilt, blinkT = 3, tfT, svx, shownX, endK, rate = 1; int crack, count; bool hold, harmless, pulling, lifted; Vector2? clasp; class Reel { public float t; public Hand h; } Reel reel;
 
-        public Selene(Game g, Marker m) : base(g, m, new BossCfg { id = "selene", music = "boss_selene", w = 240, h = 240, air = true, glints = 300, staged = true, meet = 7.6f, introTime = 1.9f, stagger = 115, staggerWindow = 3, staggerTime = 1.8f, warn = Silver, scale = S_ })
+        public Selene(Game g, Marker m) : base(g, m, new BossCfg { id = "selene", music = "boss_selene", w = 240, h = 240, air = true, glints = 300, staged = true, meet = 7.6f, introTime = 1.9f, stagger = 115, staggerWindow = 3, staggerTime = 1.8f, warn = Palette.Css("#d3c6ff"), scale = S_ })
         {
             if (dead) return; noPhysics = true; faceTurns = false; floorRef = groundY; SetC(Clamp(cx, arena.x + 200, arena.x + arena.w - 200), RestY()); Jumped(); G0 = groundY; tideY = tideTo = G0 + 110; trigger = new Box(cx - 390, arena.y, 780, arena.h);
             hands = new[] { MakeHand(-1), MakeHand(1) }; if (rig != null) Collect(); Dress(); Shapes(); dark = Art.Put(g.actors, "fx/white", Art.Actor - 2, default, 1, 0, false); dark.transform.localScale = new Vector3(60, 40, 1); dark.color = Color.clear; claspPic = Art.Put(g.actors, "boss/selene.clasp", Art.Actor + 13); claspPic.enabled = false; yarn = Art.Thread(g.actors, .1f, Art.Actor + 14); yarn.sharedMaterial = Thread; yarn.positionCount = 2; yarn.enabled = false;
@@ -39,7 +39,7 @@ namespace Unstrung
         protected override Box BodyBox() { const float r = R * .8f; return new Box(cx - r, cy - r, r * 2, r * 2); }
         static Box HandBox(Hand h) { float c = Cos(h.rot); return Abs(c) > .7f ? new Box(h.x + c * 16 - 62, h.y - 34, 124, 68) : new Box(h.x - 42, h.y - 36, 84, 70); }
         public override IEnumerable<Box> HurtBoxes() { if (mode != "fight") yield break; if (vis < .55f || form == 2) yield break; if (form == 1) { yield return new Box(cx - 58, cy - 58, 116, 116); yield break; } yield return BodyBox(); if (bow < .5f) for (int i = 0; i < 3; i++) { var q = Sim(Vector3.Lerp(sho + Vector3.down * .7f, waist, i / 2.4f)); yield return new Box(q.x - 27, q.y - 25, 54, 50); } foreach (var h in hands) if (h.rest) yield return HandBox(h); }
-        public override IEnumerable<Box> HitBoxes() { if (harmless || mode != "fight") yield break; if (blade) yield return new Box(cx - 50, cy - 50, 100, 100); if (falling) yield return new Box(cx - 80, cy - 74, 160, 150); if (open <= 0 && !stunned && form == 0 && vis > .7f) yield return new Box(cx - R * .62f, cy - R - 14, R * 1.24f, R * .26f); /* the pins of her crown: nobody rides the moon */ foreach (var h in hands) if (h.harm) yield return HandBox(h); foreach (var q in hits) yield return q; }
+        public override IEnumerable<Box> HitBoxes() { if (harmless || mode != "fight") yield break; if (blade) yield return new Box(cx - 50, cy - 50, 100, 100); if (falling) yield return new Box(cx - 80, cy - 74, 160, 150); if (open <= 0 && !stunned && form == 0 && vis > .7f && shed == 0) yield return new Box(cx - R * .62f, cy - R - 14, R * 1.24f, R * .26f); /* the pins of her crown: nobody rides the moon */ foreach (var h in hands) if (h.harm) yield return HandBox(h); foreach (var q in hits) yield return q; }
 
         public override void Step(float dt)
         {
@@ -52,8 +52,8 @@ namespace Unstrung
             void E(ref float v, float to, float r) => v += (to - v) * U.Damp(r, dt); E(ref shadow, shadowTo, shadowRate); E(ref dim, dimTo, 2.5f); E(ref thirdC, third, 14); E(ref mouthC, Max(mouth, pulling ? 1 : 0), 10); E(ref frownC, stunned ? 0 : Max(frown, tele > 0 ? .8f : 0), 9); E(ref weepC, stunned ? 1 : weep, 5); E(ref eyeC, stunned ? .08f : eyeOpen, 9); weep = Max(0, weep - dt * .3f); open = Max(0, open - dt);
             foreach (var h in hands)
             {
-                float tx = h.tx ?? cx + h.s * (R + 112 + Sin(anim * .9f + h.s) * 14), ty = h.ty ?? cy + 108 + Sin(anim * 1.3f + h.s * 2) * 16; if (h.rate > 0) { float k = Min(1, h.rate * dt); h.x += (tx - h.x) * k; h.y += (ty - h.y) * k; }
-                h.glow = Max(0, h.glow - dt * 1.5f); if (h.tx == null && !h.harm) h.rot += (PI / 2 + h.s * .35f - h.rot) * Min(1, dt * 4);
+                float tx = h.tx ?? cx + h.s * (R + 112 + Sin(anim * .9f + h.s) * 14), ty = h.ty ?? cy + 164 + Sin(anim * 1.3f + h.s * 2) * 16; if (h.rate > 0) { float k = Min(1, h.rate * dt); h.x += (tx - h.x) * k; h.y += (ty - h.y) * k; }
+                h.glow = Max(0, h.glow - dt * 1.5f); if (h.tx == null && !h.harm) h.rot += (PI / 2 - h.s * .62f - h.rot) * Min(1, dt * 4);
             }
             foreach (var q in beads) { q.a += dt * q.w; float gx = q.free ? q.tx : cx + Cos(q.a) * q.r, gy = q.free ? q.ty : cy + Sin(q.a) * q.r * .55f, k = Min(1, dt * (q.free ? q.rate : 4)); q.x += (gx - q.x) * k; q.y += (gy - q.y) * k; }
             for (int i = marks.Count - 1; i >= 0; i--) if ((marks[i].t -= dt * speedMul) < 0) { Kit.Kill(marks[i].sr.gameObject); marks.RemoveAt(i); } for (int i = pools.Count - 1; i >= 0; i--) if ((pools[i].t -= dt * speedMul) < 0) { Kit.Kill(pools[i].sr.gameObject); pools.RemoveAt(i); }
@@ -80,7 +80,7 @@ namespace Unstrung
             waveB = Wave(Art.Actor + 16); waveA = Wave(Art.Actor + 18); deep = Art.Put(g.actors, "fx/white", Art.Actor + 17, default, 1, 0, false); deep.color = Night.A(.86f); deep.enabled = false; light = Art.Lamp(g.actors, Silver, 0, 8);
         }
         /// Everything about how she looks that a move may have changed goes back.
-        void Calm() { vis = Max(vis, .5f); visTo = 1; visRate = 8; form = 0; big = dress = grip = 1; shadowRate = 2.2f; blade = falling = handsOut = false; hang = null; Day(); }
+        void Calm() { vis = Max(vis, .5f); visTo = 1; visRate = 8; form = 0; big = dress = grip = 1; shadowRate = 2.2f; blade = falling = handsOut = false; hang = null; shed = 0; Day(); }
         void Day() { if (phase == 1) Unmood(1); else if (phase == 2) Mood("#c3ccff", .92f, 1.2f); else Mood("#a9b2ff", .72f, 1.2f); }
         /// The tide goes out, and the floor of the room is the floor again.
         void Ebb() { Calm(); vis = 1; Unmood(1); ebbing = true; tideBites = false; tideTo = G0 + 110; tideRate = 330; groundY = floorRef = G0; if (sky) sky.transform.localPosition = skyHome; }
@@ -115,7 +115,7 @@ namespace Unstrung
         /// Somewhere else, at once: cloth, hands and hair with her.
         void Put(float X, float Y)
         {
-            SetC(X, Y); Jumped(); shownX = cx; svx = 0; worn = false; if (!handsOut) foreach (var h in hands) { Rest(h); h.X = h.x = cx + h.s * (R + 112); h.Y = h.y = cy + 108; } foreach (var h in hands) h.wing.Loose(); foreach (var q in beads) if (!q.free) { q.x = cx + Cos(q.a) * q.r; q.y = cy + Sin(q.a) * q.r * .55f; } for (int i = 0; i < 30; i++) Hang(1 / 60f);
+            SetC(X, Y); Jumped(); shownX = cx; svx = 0; worn = false; if (!handsOut) foreach (var h in hands) { Rest(h); h.X = h.x = cx + h.s * (R + 112); h.Y = h.y = cy + 164; } foreach (var h in hands) h.wing.Loose(); foreach (var q in beads) if (!q.free) { q.x = cx + Cos(q.a) * q.r; q.y = cy + Sin(q.a) * q.r * .55f; } for (int i = 0; i < 30; i++) Hang(1 / 60f);
         }
         /// She wanes away and comes up in another part of the sky. A ring of light shows where, a moment before.
         IEnumerator Slip(float X, float Y, int to = 0, float T = .2f)
@@ -182,7 +182,7 @@ namespace Unstrung
         IEnumerator PhaseShift(int n)
         {
             noStagger = hold = harmless = true; hittable = false; eyeOpen = 0; frown = 0; foreach (var h in hands) { h.Aim(cx + h.s * 60, cy + 24, 9); h.rot = -PI / 2 + h.s * .62f; h.open = .9f; } shadowTo = 0; yield return Glide(Clamp(cx, L0 + 420, L1 - 420), RestY() - 30, .4f, false, () => { foreach (var h in hands) { h.tx = cx + h.s * 60; h.ty = cy + 24; } });
-            g.HitStop(.25f); g.SlowMo(.3f, .5f); g.hud.Flash(Silver.A(.6f), .7f); g.cam.Punch(1); Shake(13, 1.1f); Sfx("bossRoar", 1.3f, n == 2 ? 1.2f : 1); Sfx("bell", 1.3f, n == 2 ? 1 : .75f); fx.Ring(cx, cy, R, R + 600, 1.2f, Silver); fx.Fluff(cx + 40, cy - 40, 40, Palette.Cotton, 620, -1.57f, TAU, .45f, 1.4f); fx.Bits(cx + 40, cy - 60, 30, Silver, 560, -1.57f, TAU, .3f, 1.3f); Sfx(n == 2 ? "unravel" : "crystalBreak", 1.2f);
+            g.HitStop(.25f); g.SlowMo(.3f, .5f); g.hud.Flash(Silver.A(.6f), .7f); g.cam.Punch(1); Shake(13, 1.1f); Sfx("bossRoar", 1.3f, n == 2 ? 1.2f : 1); Sfx("bell", 1.3f, n == 2 ? 1 : .75f); fx.Ring(cx, cy, R, R + 600, 1.2f, Silver); g.Add(new Lace(this, cx, cy, R, 330, 1.7f, .9f)); fx.Fluff(cx + 40, cy - 40, 40, Palette.Cotton, 620, -1.57f, TAU, .45f, 1.4f); fx.Bits(cx + 40, cy - 60, 30, Silver, 560, -1.57f, TAU, .3f, 1.3f); Sfx(n == 2 ? "unravel" : "crystalBreak", 1.2f);
             eyeOpen = 1; mouth = 1; foreach (var h in hands) { h.Aim(cx + h.s * (R + 170), cy - 40, 8); h.rot = -PI / 2 + h.s * .8f; h.open = 1.1f; h.glow = 1.4f; } if (n == 2)
             {   // she reaches into Bead and draws out the six Great Beads to wear
                 crack = 1; GrowBeads(bead.cx, bead.cy); fx.Ring(bead.cx, bead.cy, 60, 6, .6f, Warm); Sfx("glint"); speedMul *= 1.06f;
@@ -209,28 +209,82 @@ namespace Unstrung
         // ---------------------------------------------------------------- a line of light or thread: chalk, then the thing itself, then gone
         class Strand : Ent
         {
-            public Vector2 a, b; public float warn, live, width, t; public bool on, harm = true; public Action<Strand> track; public string sfx; readonly Selene o; readonly LineRenderer l; readonly SpriteRenderer splat; readonly Fx.LineWarning chalk; readonly bool beam; readonly float seed = Rnd() * 9;
+            public Vector2 a, b; public float warn, live, width, t; public bool on, harm = true; public Action<Strand> track; public string sfx; readonly Selene o; readonly LineRenderer l; readonly SpriteRenderer splat; readonly Fx.LineWarning chalk; readonly LineRenderer aura_; readonly SpriteRenderer lace; float bloomX = float.NaN; readonly bool beam; readonly float seed = Rnd() * 9;
             public Strand(Selene o, Vector2 a, Vector2 b, float warn, float live, float width, bool beam) : base(o.g, a.x, a.y, 1, 1, "strand")
             {
                 this.o = o; this.a = a; this.b = b; this.warn = warn; this.live = live; this.width = width; this.beam = beam; l = Art.Thread(tr, .1f, Art.Actor + (beam ? 12 : 11)); l.sharedMaterial = beam ? BeamMat : Thread; l.widthMultiplier = beam ? width / 32 * 1.25f : Max(.3f, width / 32 * 1.15f); l.textureScale = new Vector2(beam ? .3f : 1.1f, 1); l.numCapVertices = beam ? 6 : 2; l.positionCount = beam ? 2 : 14; l.enabled = false;
-                if (beam) { splat = Art.Put(tr, "boss/selene.splat", Art.Actor + 13, default, 1, 0, false); splat.enabled = false; } if (warn > .2f) chalk = o.WarnLine(a.x, a.y, b.x, b.y, width + 8, warn); o.lines.Add(this);
+                if (beam) { splat = Art.Put(tr, "boss/selene.splat", Art.Actor + 13, default, 1, 0, false); splat.enabled = false; aura_ = Ray(tr, width / 32 * 4.2f, Art.Actor + 11); aura_.positionCount = 2; aura_.widthCurve = AnimationCurve.Linear(0, .55f, 1, 1); aura_.enabled = false; lace = Art.Put(tr, "boss/selene.lace", Art.Actor + 13, default, .2f, 0, false); lace.enabled = false; } if (warn > .2f) chalk = o.WarnLine(a.x, a.y, b.x, b.y, width + 8, warn); o.lines.Add(this);
             }
             public override bool Harmful => on && harm; public override IEnumerable<Box> HitBoxes() { if (on && SegDist(g.bead.cx, g.bead.cy, a, b) < width * .5f + 7) yield return g.bead.Hurtbox; }
             public override void Step(float dt)
             {
                 if (o.dead || o.mode != "fight") { dead = true; return; } t += dt * o.speedMul; track?.Invoke(this); if (chalk != null) { chalk.a = a; chalk.b = b; } bool was = on; on = t >= warn && t < warn + live; if (on && !was && sfx != null) g.snd.Play(sfx); if (t > warn + live + .22f) { dead = true; o.lines.Remove(this); }
-                if (on && beam && Rnd() < .5f) fx.Spark(b.x, b.y - 4, 1, Warm, 420, -1.57f, 2, .15f, .4f);
+                if (on && beam && b.y > o.GY - 6 && (float.IsNaN(bloomX) || Abs(b.x - bloomX) > 40)) { bloomX = b.x; g.Add(new Bloom(o, b.x, o.GY, Rand(.3f, .46f))); } if (on && beam && Rnd() < .6f) fx.Spark(b.x, b.y - 4, 1, Rnd() < .5f ? Warm : Lilac, 420, -1.57f, 2, .15f, .5f);
             }
             Fx fx => g.fx; public override void Gone() { if (chalk != null) chalk.dead = true; }
             public override void Render(float al, float dt)
             {
-                l.enabled = t >= warn; if (splat) splat.enabled = l.enabled; if (!l.enabled) return; float born = Mathf.Clamp01((t - warn) / .06f), fade = Mathf.Clamp01(1 - (t - warn - live) / .22f), k = born * fade; l.startColor = l.endColor = Color.white.A(beam ? Mathf.Clamp01(fade * 1.6f) : fade);
-                if (beam) { l.widthMultiplier = width / 32 * 1.3f * k * (1 + Sin(age * 50) * .05f); l.SetPosition(0, U.W(a.x, a.y)); l.SetPosition(1, U.W(b.x, b.y)); splat.transform.position = U.W(b.x, b.y + 4); splat.transform.localScale = new Vector3(1, .9f + .25f * Sin(age * 44), 1) * k * .95f; return; }
+                l.enabled = t >= warn; if (splat) splat.enabled = aura_.enabled = lace.enabled = l.enabled; if (!l.enabled) return; float born = Mathf.Clamp01((t - warn) / .06f), fade = Mathf.Clamp01(1 - (t - warn - live) / .22f), k = born * fade; l.startColor = l.endColor = Color.white.A(beam ? Mathf.Clamp01(fade * 1.6f) : fade);
+                if (beam) { l.widthMultiplier = width / 32 * 1.3f * k * (1 + Sin(age * 50) * .05f); l.SetPosition(0, U.W(a.x, a.y)); l.SetPosition(1, U.W(b.x, b.y)); splat.transform.position = U.W(b.x, b.y + 4); splat.transform.localScale = new Vector3(1, .92f + .12f * Sin(age * 30), 1) * k * .92f; l.sharedMaterial.mainTextureOffset = new Vector2(-age * 1.6f, 0); aura_.SetPosition(0, U.W(a.x, a.y)); aura_.SetPosition(1, U.W(b.x, b.y)); aura_.startColor = Cream.A(.5f * k); aura_.endColor = Lilac.A(.42f * k); lace.transform.position = U.W(a.x, a.y); lace.transform.rotation = Quaternion.Euler(0, 0, age * 70); lace.transform.localScale = Vector3.one * (.19f + .012f * Sin(age * 20)) * k; lace.color = Color.white.A(.95f * k); return; }
                 var d = (b - a).normalized; var nn = new Vector2(-d.y, d.x); for (int i = 0; i < 14; i++) { float u = i / 13f, wob = Sin(u * PI) * Sin(age * 70 + u * 11 + seed) * 5 * (1 - Mathf.Clamp01((t - warn) * 3)); var p = Vector2.Lerp(a, b, on ? u * born : u) + nn * wob; l.SetPosition(i, U.W(p.x, p.y)); }
             }
         }
         Strand Line(Vector2 a, Vector2 b, float warn, float live, float width, bool beam = false, string sfx = null) => (Strand)g.Add(new Strand(this, a, b, warn, live, width, beam) { sfx = sfx });
         static Material threadM, beamM; static Material Tiled(ref Material m, string art, bool lit) { if (m && m.mainTexture) return m; m = new Material(lit ? Art.Lit : Art.Unlit) { mainTexture = Art.Tex(art) }; m.mainTexture.wrapMode = TextureWrapMode.Repeat; return m; } static Material Thread => Tiled(ref threadM, "boss/selene.silver", true); static Material BeamMat => Tiled(ref beamM, "boss/selene.beam", false);
+
+        // ---------------------------------------------------------------- what her light leaves behind it. None of this can hurt.
+        static Material softM; static Material Soft => Tiled(ref softM, "boss/selene.soft", false); static readonly Color Lilac = Palette.Css("#b7a6ff"), Cream = Palette.Css("#fff3d6");
+        static LineRenderer Ray(Transform on, float width, int order) { var l = Art.Thread(on, .1f, order); l.sharedMaterial = Soft; l.textureScale = Vector2.one; l.widthMultiplier = width; l.numCapVertices = 0; l.numCornerVertices = 2; l.positionCount = 0; return l; }
+        /// A soft tail behind something that flies.
+        class Tail : Ent
+        {
+            readonly Ent s; readonly LineRenderer l; readonly List<Vector3> p = new List<Vector3>(); readonly Color c; readonly float len; float k = 1;
+            public Tail(Ent s, Color c, float width, float len) : base(s.g, s.x, s.y, 1, 1, "tail") { this.s = s; this.c = c; this.len = len; l = Ray(tr, width, Art.Actor + 7); l.widthCurve = AnimationCurve.Linear(0, 1, 1, .1f); }
+            public override void Step(float dt) { if (s.dead && (k -= dt * 5) <= 0) dead = true; }
+            public override void Render(float a, float dt)
+            {
+                if (!s.dead) p.Insert(0, U.W(s.cx, s.cy)); else if (p.Count > 1) p.RemoveAt(p.Count - 1); float L = 0; for (int i = 1; i < p.Count; i++) if ((L += (p[i] - p[i - 1]).magnitude) > len) { p.RemoveRange(i, p.Count - i); break; }
+                l.positionCount = p.Count; l.SetPositions(p.ToArray()); l.startColor = c.A(c.a * Mathf.Clamp01(k)); l.endColor = c.A(0);
+            }
+        }
+        /// A flower of light that opens on the floor and goes out.
+        class Bloom : Ent
+        {
+            readonly SpriteRenderer q; readonly float size, life; public Bloom(Selene o, float X, float Y, float size, float life = .8f) : base(o.g, X, Y, 1, 1, "bloom") { this.size = size; this.life = life; q = Art.Put(tr, "boss/selene.splat", Art.Actor - 3, default, 1, 0, false); tr.position = U.W(X, Y + 3); q.transform.localScale = Vector3.zero; }
+            public override void Step(float dt) { if (age > life) dead = true; }
+            public override void Render(float a, float dt) { float k = age / life, up = 1 - Mathf.Pow(1 - Mathf.Clamp01(k * 4), 3); q.transform.localScale = new Vector3(size * (.55f + .45f * up), size * up * (1 - k * .35f), 1); q.color = Color.white.A(.8f * Mathf.Clamp01((1 - k) * 1.8f)); }
+        }
+        /// Lace, opening behind her. When it is given something that flies outward it keeps its hem on it.
+        class Lace : Ent
+        {
+            readonly SpriteRenderer q; readonly Vector2 c; readonly Ent rim; readonly float speed, life, a0; float r; public Lace(Selene o, float X, float Y, float r, float speed, float life, float a0 = .7f, Ent rim = null) : base(o.g, X, Y, 1, 1, "lace") { c = new Vector2(X, Y); this.r = r; this.speed = speed; this.life = life; this.a0 = a0; this.rim = rim; q = Art.Put(tr, "boss/selene.lace", Art.Actor - 4, default, 1, 0, false); q.color = Color.clear; tr.position = U.W(X, Y); }
+            public override void Step(float dt) { r = rim != null && !rim.dead ? Hypot(rim.cx - c.x, rim.cy - c.y) : r + speed * dt; if (age > life) dead = true; }
+            public override void Render(float a, float dt) { float k = age / life; q.transform.localScale = Vector3.one * (r / 32 / 5.96f); q.transform.localRotation = Quaternion.Euler(0, 0, age * 14); q.color = Color.white.A(a0 * Mathf.Clamp01(k * 8) * Mathf.Clamp01((1 - k) * 1.6f)); }
+        }
+        /// A pin that has come down, standing in the boards. Only the falling ones hurt.
+        class Standing : Ent
+        {
+            readonly SpriteRenderer q; readonly float lean; public Standing(Selene o, float X, float Y) : base(o.g, X, Y, 1, 1, "pin") { lean = Rand(-4, 4); q = Art.Put(tr, "shot/selene_pin", Art.Actor - 2, default, .8f, -90 + lean); tr.position = U.W(X, Y); }
+            public override void Step(float dt) { if (age > .75f) dead = true; }
+            public override void Render(float a, float dt) { q.transform.localRotation = Quaternion.Euler(0, 0, -90 + lean + Sin(age * 60) * 5 * Max(0, 1 - age * 5)); q.color = Color.white.A(.75f * Mathf.Clamp01((.75f - age) * 3)); }
+        }
+        /// One of the pins of her crown, let fall.
+        void PinFall(float X, float Y)
+        {
+            Shot z = Fire(X, Y, 0, 760, new Opt { art = "shot/selene_pin", r = 11, life = 4, tint = Color.white, quiet = true, onDie = s => { if (dead || mode != "fight" || Abs(s.cy - GY) > 60) return; g.Add(new Bloom(this, s.cx, GY, .36f, .6f)); g.Add(new Standing(this, s.cx, GY + 5)); fx.Spark(s.cx, GY - 6, 4, Silver, 240, -1.57f, 1.8f, .12f, .4f); } }); foreach (var q in z.tr.GetComponentsInChildren<SpriteRenderer>()) if (q.name == "shot/selene_pin") q.transform.localScale = Vector3.one * .8f; g.Add(new Tail(z, Lilac.A(.5f), .42f, 6));
+        }
+        float shed, shedC, whirl; readonly LineRenderer[] arms = new LineRenderer[7]; LineRenderer swoosh; readonly List<Vector3> path = new List<Vector3>();
+        /// Moonlight drawn into her in long arms, and the track of light the crescent leaves as it swings.
+        void Streams(float dt)
+        {
+            shedC += (shed - shedC) * U.Damp(shed > shedC ? 7 : 3, dt); whirl = Mathf.MoveTowards(whirl, pulling && mode == "fight" ? 1 : 0, dt * 2.6f); for (int i = 0; i < arms.Length; i++)
+            {
+                if (!arms[i]) { arms[i] = Ray(g.actors, .5f, Art.Actor - 5); arms[i].positionCount = 26; arms[i].widthCurve = new AnimationCurve(new Keyframe(0, .25f), new Keyframe(.3f, 1), new Keyframe(1, .1f)); } var l = arms[i]; l.enabled = whirl > .01f; if (!l.enabled) continue;
+                var c = U.W(cx, cy); for (int j = 0; j < 26; j++) { float u = j / 25f, r = Lerp(2.6f, 15, u * u * .6f + u * .4f) * (1.15f - .15f * whirl), a = i * TAU / arms.Length + age * 2.1f + u * 2.5f + Sin(age * 3 + i) * .05f; l.SetPosition(j, c + new Vector3(Cos(a) * r, Sin(a) * r * .8f)); } var q = i % 2 == 0 ? Lilac : Cream; l.startColor = q.A(.6f * whirl); l.endColor = q.A(0);
+            }
+            if (!swoosh) { swoosh = Ray(g.actors, 2.5f, Art.Actor + 8); swoosh.widthCurve = AnimationCurve.Linear(0, 1, 1, .25f); } if (blade && form == 1) { path.Insert(0, U.W(cx, cy)); if (path.Count > 22) path.RemoveAt(22); } else if (path.Count > 0) path.RemoveAt(path.Count - 1); if (path.Count > 1 && (path[0] - path[1]).magnitude > 4) path.Clear();
+            swoosh.enabled = path.Count > 2; if (swoosh.enabled) { swoosh.positionCount = path.Count; swoosh.SetPositions(path.ToArray()); swoosh.startColor = Lilac.A(.62f); swoosh.endColor = Lilac.A(0); }
+        }
 
         // ---------------------------------------------------------------- MOONBEAM
         /// The chalk walks the floor the way the beam will.
@@ -304,18 +358,18 @@ namespace Unstrung
             foreach (var h in hs) { float a = AimFrom(h, bead, Off(h)); g.Add(new Crescent(this, h.x + Cos(a) * 60, h.y + Sin(a) * 60, a, 760 * Mathf.Sqrt(speedMul))); h.Aim(h.x + Cos(a) * 70, h.y + Sin(a) * 70, 14); h.crescent = false; h.open = 1.1f; } Sfx("throw", 1.3f); yield return .16f; foreach (var h in hs) Rest(h); eyeOpen = .6f;
         }
 
-        // ---------------------------------------------------------------- STARFALL: columns of stars; the next rank falls between the last
+        // ---------------------------------------------------------------- STARFALL: the pins leave her crown, hang at the top of the sky, and come down in ranks; the next rank falls between the last
         IEnumerator Starfall(int waves = 0)
         {
-            if (waves == 0) { waves = 3; yield return Slip(bead.cx + (cx > bead.cx ? -1 : 1) * 250, RestY() - 40); } hold = false; eyeOpen = 1; mouth = .5f; tele = .5f; Sfx("bell"); foreach (var h in hands) { h.Aim(cx + h.s * (R + 100), cy - 74, 6); h.open = 1.1f; h.glow = 1; } yield return Frames(.3f, k => { foreach (var h in hands) h.rot = Lerp(h.rot, -PI / 2 + h.s * .4f, .14f); }); const float sp = 112; float root = bead.cx + Rand(-sp / 2, sp / 2), top = TopY;
+            if (waves == 0) { waves = 3; yield return Slip(bead.cx + (cx > bead.cx ? -1 : 1) * 250, RestY() - 40); } hold = false; eyeOpen = 1; mouth = .5f; tele = .5f; shed = 1; Sfx("bell"); foreach (var h in hands) { h.Aim(cx + h.s * (R + 100), cy - 74, 6); h.open = 1.1f; h.glow = 1; } yield return Frames(.3f, k => { foreach (var h in hands) h.rot = Lerp(h.rot, -PI / 2 + h.s * .4f, .14f); }); const float sp = 112; float root = bead.cx + Rand(-sp / 2, sp / 2), top = TopY;
             for (int q = 0; q < waves; q++)
             {
-                var xs = new List<float>(); for (int k = -7; k <= 7; k++) { float X = root + q % 2 * sp / 2 + k * sp; if (X > L0 + 16 && X < L1 - 16) xs.Add(X); } float warn = q == 0 ? .8f : .62f; foreach (var X in xs) { marks.Add(new Mark { x = X, y = top + 40, t = warn, max = warn, sr = Art.Put(g.actors, "shot/selene_star", Art.Actor + 9, U.W(X, top + 40), .5f, 0, false) }); Warn(X - 12, top + 40, 24, GY - top - 40, warn); }
-                Sfx("warn"); yield return warn; foreach (var h in hands) { h.Aim(cx + h.s * (R + 110), cy + 60, 14); h.rot = PI / 2 + h.s * .2f; } Sfx("drop", .9f); foreach (var X in xs) Star(X, top + 40, 0, 760, 11); yield return phase >= 3 ? .35f : .5f; if (q < waves - 1) foreach (var h in hands) { h.Aim(cx + h.s * (R + 100), cy - 74, 9); h.rot = -PI / 2 + h.s * .4f; }
+                var xs = new List<float>(); for (int k = -7; k <= 7; k++) { float X = root + q % 2 * sp / 2 + k * sp; if (X > L0 + 16 && X < L1 - 16) xs.Add(X); } float warn = q == 0 ? .8f : .62f; foreach (var X in xs) { marks.Add(new Mark { x = X, y = top + 40, t = warn, max = warn, pin = true, sr = Art.Put(g.actors, "shot/selene_pin", Art.Actor + 9, U.W(X, top + 40), .8f, -90) }); Warn(X - 12, top + 40, 24, GY - top - 40, warn); }
+                Sfx("warn"); yield return Frames(warn, k => { foreach (var h in hands) h.Aim(cx + h.s * (R + 100), cy - 74 - 14 * k, 9); }); foreach (var h in hands) { h.Aim(cx + h.s * (R + 110), cy + 60, 14); h.rot = PI / 2 + h.s * .2f; } Sfx("drop", .9f); foreach (var X in xs) PinFall(X, top + 40); yield return phase >= 3 ? .35f : .5f; if (q < waves - 1) foreach (var h in hands) { h.Aim(cx + h.s * (R + 100), cy - 74, 9); h.rot = -PI / 2 + h.s * .4f; }
             }
-            foreach (var h in hands) Rest(h); eyeOpen = .6f; mouth = 0; hold = false; yield return .5f;
+            shed = 0; foreach (var h in hands) Rest(h); eyeOpen = .6f; mouth = 0; hold = false; yield return .5f;
         }
-        Shot Star(float X, float Y, float VX, float VY, float r, bool walls = false) => Fire(X, Y, VX, VY, new Opt { art = "shot/selene_star", r = r, life = 4, tint = Color.white, ignoreWalls = walls });
+        Shot Star(float X, float Y, float VX, float VY, float r, bool walls = false) { var z = Fire(X, Y, VX, VY, new Opt { art = "shot/selene_star", r = r, life = 4, tint = Color.white, ignoreWalls = walls }); g.Add(new Tail(z, Cream.A(.7f), .62f, 3.4f)); return z; }
 
         // ---------------------------------------------------------------- RESTRING: fingertip threads. Caught, Bead is reeled in and the hand closes
         IEnumerator Restring()
@@ -352,7 +406,7 @@ namespace Unstrung
         IEnumerator Tide()
         {
             yield return Slip(bead.cx + Pick(-1, 1) * 160, RestY() - 30); hold = true; eyeOpen = 1; mouth = .3f; for (int i = 0; i < 3; i++) fx.Ring(cx, cy, 420 - i * 60, R, .6f, Silver.A(.6f)); foreach (var h in hands) { h.Aim(cx + h.s * (R + 104), cy - 50, 6); h.rot = -PI / 2 - h.s * .5f; h.open = 1.1f; } tele = .6f; Sfx("phase"); yield return .6f; pull = 1.4f / speedMul; pulling = true; yield return Drift(bead.cx < cx ? -60 : 60, -46, 1.35f); pulling = false;
-            tele = .5f; mouth = .1f; frown = 1; WarnCircle(cx, cy, R + 40, .5f); Sfx("warn"); foreach (var h in hands) { h.Aim(cx + h.s * 70, cy + 10, 9); h.rot = -PI / 2 + h.s * .6f; } yield return .5f; mouth = 1; int n = 12 + phase * 2; float a0 = Rand(0, TAU); foreach (var h in hands) { h.Aim(cx + h.s * (R + 160), cy, 14); h.rot = h.s > 0 ? 0 : PI; } void Ring(float a) { for (int i = 0; i < n; i++) Star(cx + Cos(a + i * TAU / n) * 40, cy + Sin(a + i * TAU / n) * 40, Cos(a + i * TAU / n) * 250, Sin(a + i * TAU / n) * 250, 9, true); Shake(6, .4f); Sfx("burst"); }
+            tele = .5f; mouth = .1f; frown = 1; WarnCircle(cx, cy, R + 40, .5f); Sfx("warn"); foreach (var h in hands) { h.Aim(cx + h.s * 70, cy + 10, 9); h.rot = -PI / 2 + h.s * .6f; } yield return .5f; mouth = 1; int n = 12 + phase * 2; float a0 = Rand(0, TAU); foreach (var h in hands) { h.Aim(cx + h.s * (R + 160), cy, 14); h.rot = h.s > 0 ? 0 : PI; } void Ring(float a) { Shot rim = null; for (int i = 0; i < n; i++) rim = Star(cx + Cos(a + i * TAU / n) * 40, cy + Sin(a + i * TAU / n) * 40, Cos(a + i * TAU / n) * 250, Sin(a + i * TAU / n) * 250, 9, true); g.Add(new Lace(this, cx, cy, 40, 240, 1.9f, .75f, rim)); Shake(6, .4f); Sfx("burst"); }
             Ring(a0); if (phase >= 3) { yield return .45f; Ring(a0 + PI / n); } yield return .3f; mouth = frown = 0; eyeOpen = .6f; foreach (var h in hands) Rest(h); yield return .3f; yield return Fall(1.4f);
         }
 
@@ -400,7 +454,7 @@ namespace Unstrung
         IEnumerator Fall(float T)
         {
             yield return Slip(bead.cx, GY - 420); hold = true; eyeOpen = .15f; tele = .72f; Sfx("charge", 1, .7f); foreach (var h in hands) { h.Aim(cx + h.s * (R + 60), cy - 90, 7); h.rot = -PI / 2 + h.s * .5f; h.open = 1.1f; } float X = Clamp(bead.cx, L0 + 110, L1 - 110); var w_ = Warn(X - 92, GY - 176, 184, 176, .72f); yield return Frames(.72f, k => { if (k < .5f) X = Clamp(bead.cx, L0 + 110, L1 - 110); w_.box.x = X - 92; SetC(Lerp(cx, X, .14f), GY - 420 + Clamp(0, arena.y + R + 4 - GY + 420, 400) - Sin(k * PI / 2) * 14); foreach (var h in hands) h.Aim(cx + h.s * (R + 60), cy - 90, 9); });
-            falling = true; float y0 = cy, x0 = cx; yield return Frames(.2f, k => SetC(Lerp(x0, X, k), Lerp(y0, LowY, k * k))); falling = false; Zone(X - 92, GY - 176, 184, 176, .1f); Shake(12, .5f); g.HitStop(.06f); g.cam.Kick(0, 6); Sfx("slam", 1.4f, .7f); fx.Ring(X, GY - 40, 40, 260, .5f, Silver); foreach (int s in new[] { -1, 1 }) fx.Dust(X + s * 70, GY, 12, look.dust, 340); fx.Fluff(X, GY - 60, 14, Palette.Cotton, 380); Squash(1.12f, .86f);
+            falling = true; float y0 = cy, x0 = cx; yield return Frames(.2f, k => { SetC(Lerp(x0, X, k), Lerp(y0, LowY, k * k)); foreach (var h in hands) h.Aim(cx + h.s * (R + 70), cy - 70, 16); }); falling = false; Zone(X - 92, GY - 176, 184, 176, .1f); Shake(12, .5f); g.HitStop(.06f); g.cam.Kick(0, 6); Sfx("slam", 1.4f, .7f); fx.Ring(X, GY - 40, 40, 260, .5f, Silver); g.Add(new Lace(this, X, GY - 60, 60, 380, .8f, .7f)); foreach (int s in new[] { -3, -2, 2, 3 }) g.Add(new Bloom(this, X + s * 46, GY, .56f - Abs(s) * .07f)); foreach (int s in new[] { -1, 1 }) fx.Dust(X + s * 70, GY, 12, look.dust, 340); fx.Fluff(X, GY - 60, 14, Palette.Cotton, 380); Squash(1.12f, .86f);
             if (phase >= 2) foreach (int s in new[] { -1, 1 }) Shockwave(X + s * 90, s, 430, 32, new Opt { life = 1.6f, tint = Silver }); yield return Spent(T); hold = false;
         }
 
@@ -467,15 +521,15 @@ namespace Unstrung
         public override void Gone()
         {
             if (sky) { sky.color = sky.color.A(1); if (!risen) sky.transform.localPosition = skyHome; } foreach (var q in new Component[] { scythe, halo, cord, waveA, waveB, deep, light }) if (q) Kit.Kill(q.gameObject); if (hands != null) foreach (var h in hands) { if (h.t) Kit.Kill(h.t.gameObject); if (h.moon) Kit.Kill(h.moon.gameObject); } foreach (var v in veil) if (v.l) Kit.Kill(v.l.gameObject); foreach (var q in beads) if (q.sr) Kit.Kill(q.sr.gameObject); foreach (var q in pools) if (q.sr) Kit.Kill(q.sr.gameObject); foreach (var q in marks) if (q.sr) Kit.Kill(q.sr.gameObject);
-            if (gown) Kit.Kill(gown.gameObject); foreach (var h in hands ?? new Hand[0]) if (h.over != null) h.over.Kill(); foreach (var q in new Component[] { dark, claspPic, yarn, dizzy[0], dizzy[1], dizzy[2] }) if (q) Kit.Kill(q.gameObject); if (lens) UnityEngine.Object.DestroyImmediate(lens);
+            if (gown) Kit.Kill(gown.gameObject); foreach (var h in hands ?? new Hand[0]) if (h.over != null) h.over.Kill(); foreach (var q in arms) if (q) Kit.Kill(q.gameObject); if (swoosh) Kit.Kill(swoosh.gameObject); foreach (var q in new Component[] { dark, claspPic, yarn, dizzy[0], dizzy[1], dizzy[2] }) if (q) Kit.Kill(q.gameObject); if (lens) UnityEngine.Object.DestroyImmediate(lens);
         }
 
         // ================================================================= the puppet
         SpriteRenderer sky; readonly SpriteRenderer dark, claspPic; readonly LineRenderer yarn; readonly SpriteRenderer[] dizzy = new SpriteRenderer[3], pins = new SpriteRenderer[13], drape = new SpriteRenderer[2], neck = new SpriteRenderer[2], bites = new SpriteRenderer[5], eyes = new SpriteRenderer[2], irisGlow = new SpriteRenderer[2], iris = new SpriteRenderer[2], lids = new SpriteRenderer[2], brows = new SpriteRenderer[2], tears = new SpriteRenderer[2];
-        SpriteRenderer mantle, disc, seam, lips, mouthPic, crack1, crack2, thirdGlow, thirdPic, corona; UnityEngine.Rendering.Universal.Light2D lamp; Mesh lens; MeshRenderer lensR; readonly float[] quiver = new float[13]; readonly Vector3[] vp = new Vector3[11];
+        SpriteRenderer mantle, disc, seam, lips, mouthPic, crack1, crack2, thirdGlow, thirdPic, corona, aura; UnityEngine.Rendering.Universal.Light2D lamp; Mesh lens; MeshRenderer lensR; readonly float[] quiver = new float[13]; readonly Vector3[] vp = new Vector3[11];
         Hand MakeHand(int s)
         {
-            var h = new Hand { s = s, x = cx + s * 74, y = cy + 118 }; h.X = h.x; h.Y = h.y; h.t = Kit.Node("hand", g.actors); h.rig = new Rig(h.t, "boss/selene_hand", Art.Actor + 7); var q = h.rig.root.GetComponentsInChildren<SpriteRenderer>(); h.pic = Array.FindAll(q, z => z != q[0]); if (q.Length >= 13) { h.halo = q[0]; h.halo.sharedMaterial = Art.Unlit; for (int i = 0; i < 5; i++) { h.f2[i] = q[1 + i].transform; h.f1[i] = q[6 + i].transform; } }
+            var h = new Hand { s = s, x = cx + s * 74, y = cy + 118 }; h.X = h.x; h.Y = h.y; h.t = Kit.Node("hand", g.actors); h.rig = new Rig(h.t, "boss/selene_hand", Art.Actor + 7); var q = h.rig.root.GetComponentsInChildren<SpriteRenderer>(); h.pic = Array.FindAll(q, z => z != q[0]); h.halo = q[0]; h.halo.sharedMaterial = Art.Unlit; for (int i = 0; i < 5; i++) h.f[i] = new Cloth(h.rig.root, i == 0 ? "boss/selene_hand.thumb" : "boss/selene_hand.finger", 11, i == 0 ? 1 : 2 + i); q[q.Length - 1].sortingOrder = 9;
             h.moon = Art.Put(g.actors, "shot/selene_crescent", Art.Actor + 8, default, .9f); h.moon.enabled = false; return h;
         }
         void Collect()
@@ -484,9 +538,9 @@ namespace Unstrung
             {
                 q.sortingOrder *= 10; string n = q.name.Substring("boss/selene.".Length); switch (n) { case "pin": case "pinb": case "pinm": pins[pn++] = q; break; case "mantle": mantle = q; break; case "disc": disc = q; break; case "seam": seam = q; break; case "lips": lips = q; break; case "mouth": mouthPic = q; break; case "crack1": crack1 = q; break; case "crack2": crack2 = q; break; case "third.glow": thirdGlow = q; break; case "third": thirdPic = q; break; case "drape": Nth(q, drape, n); break; case "neck": Nth(q, neck, n); break; case "eye": Nth(q, eyes, n); break; case "iris.glow": Nth(q, irisGlow, n); break; case "iris": Nth(q, iris, n); break; case "lid": Nth(q, lids, n); break; case "brow": Nth(q, brows, n); break; case "tear": Nth(q, tears, n); break; default: if (n.StartsWith("bite")) Nth(q, bites, "bite"); break; }
             }
-            int under = drape[1].sortingOrder; for (int i = 0; i < 16; i++) { float u = i / 15f; var l = Art.Thread(rig.root, .07f, under + 1 + i % 3); l.sharedMaterial = Thread; l.textureScale = new Vector2(1.6f, 1); l.positionCount = vp.Length; l.widthCurve = new AnimationCurve(new Keyframe(0, 1), new Keyframe(.6f, .8f), new Keyframe(1, .15f)); veil.Add(new Veil { l = l, a = -PI + .1f + u * (PI - .2f), len = .55f + i * 37 % 11 / 11f * .6f, ph = i * 1.7f }); }
+            int under = drape[1].sortingOrder; for (int i = 0; i < 12; i++) { float u = i / 11f; var l = Art.Thread(rig.root, .042f, under + 1 + i % 3); l.sharedMaterial = Thread; l.textureScale = new Vector2(1.6f, 1); l.positionCount = vp.Length; l.widthCurve = new AnimationCurve(new Keyframe(0, 1), new Keyframe(.6f, .8f), new Keyframe(1, .15f)); veil.Add(new Veil { l = l, a = -PI + .1f + u * (PI - .2f), len = .55f + i * 37 % 11 / 11f * .6f, ph = i * 1.7f }); }
             lens = new Mesh { name = "eclipse" }; lens.MarkDynamic(); var tri = new int[LN * 3]; for (int i = 0; i < LN; i++) { tri[i * 3] = 0; tri[i * 3 + 1] = 1 + (i + 1) % LN; tri[i * 3 + 2] = 1 + i; } lens.vertices = lv; lens.uv = lu; lens.colors = Array.ConvertAll(lv, _ => Color.white); lens.triangles = tri; lensR = Art.Mesh(rig.root, lens, new Material(Art.Unlit) { mainTexture = Art.Tex("boss/selene.velvet") }, seam.sortingOrder - 5, "eclipse"); lensR.transform.localPosition = new Vector3(0, Mid); UnityEngine.Rendering.SortingGroup.UpdateAllSortingGroups();
-            corona = Art.Put(rig.root, "boss/selene.corona", disc.sortingOrder - 4, new Vector2(0, Mid), 1, 0, false); corona.color = Color.clear; lamp = Art.Lamp(body, Silver, .8f, 15, new Vector2(0, Mid)); fixedPic = Array.FindAll(rig.root.GetComponentsInChildren<SpriteRenderer>(), q => q != corona && q != thirdGlow && Array.IndexOf(tears, q) < 0 && Array.IndexOf(irisGlow, q) < 0); foreach (var q in bites) q.enabled = false; crack1.enabled = crack2.enabled = false;
+            corona = Art.Put(rig.root, "boss/selene.corona", disc.sortingOrder - 4, new Vector2(0, Mid), 1, 0, false); corona.color = Color.clear; lamp = Art.Lamp(body, Palette.Css("#fff1de"), .8f, 15, new Vector2(0, Mid)); aura = Art.Put(rig.root, "boss/selene.aura", -50, new Vector2(0, Mid), 1, 0, false); aura.color = Color.clear; fixedPic = Array.FindAll(rig.root.GetComponentsInChildren<SpriteRenderer>(), q => q != corona && q != aura && q != thirdGlow && Array.IndexOf(tears, q) < 0 && Array.IndexOf(irisGlow, q) < 0); foreach (var q in bites) q.enabled = false; crack1.enabled = crack2.enabled = false;
         }
         const int LN = 72; readonly Vector3[] lv = new Vector3[LN + 1]; readonly Vector2[] lu = new Vector2[LN + 1];
         /// The part of her the shadow covers: where two circles overlap.
@@ -499,10 +553,10 @@ namespace Unstrung
 
         protected override void Draw(float dt)
         {
-            Shaped(dt); var cam = g.cam.cam.transform.position; dark.transform.position = new Vector3(cam.x, cam.y, 0); dark.color = new Color(.012f, .016f, .05f, dim); if (sky && mode == "dying") sky.color = sky.color.A(0);
+            Shaped(dt); Streams(dt); var cam = g.cam.cam.transform.position; dark.transform.position = new Vector3(cam.x, cam.y, 0); dark.color = new Color(.012f, .016f, .05f, dim); if (sky && mode == "dying") sky.color = sky.color.A(0);
             for (int i = 0; i < 3; i++) { bool on = mode == "fight" && (stunned || open > 0); dizzy[i].enabled = on; if (!on) continue; float a = age * 5 + i * TAU / 3; dizzy[i].transform.position = U.W(cx + Cos(a) * 62, cy - R - 16 + Sin(a) * 14); dizzy[i].transform.rotation = Quaternion.Euler(0, 0, age * 200 + i * 40); }
             foreach (var h in hands) DrawHand(h, dt); foreach (var q in beads) { q.sr.transform.position = U.W(q.x, q.y); q.sr.transform.localScale = Vector3.one * (q.free ? .85f : .72f); q.sr.sortingOrder = q.free || Sin(q.a) >= 0 ? Art.Actor + 12 : Art.Actor; q.sr.transform.rotation = Quaternion.Euler(0, 0, Sin(age * 2 + q.a) * 14); }
-            foreach (var q in marks) { float k = 1 - Max(0, q.t) / q.max; q.sr.transform.position = U.W(q.x + Sin(q.t * 60) * k * 2, q.y); q.sr.transform.localScale = Vector3.one * (.25f + .45f * k); q.sr.transform.rotation = Quaternion.Euler(0, 0, k * 200); } foreach (var q in pools) { float k = Mathf.Clamp01((q.max - q.t) / .2f) * Mathf.Clamp01(q.t / .4f); q.sr.transform.localScale = new Vector3(q.w / 32 / 3.9f, k * (.9f + Sin(age * 6 + q.x) * .1f), 1); q.sr.color = Color.white.A(k); }
+            foreach (var q in marks) { float k = 1 - Max(0, q.t) / q.max; if (q.pin) { q.sr.transform.position = U.W(q.x, q.y - 150 * (1 - Ease(Mathf.Clamp01(k * 2))) + Sin(k * 40) * 2 * k); q.sr.color = Color.white.A(Mathf.Clamp01(k * 4)); continue; } q.sr.transform.position = U.W(q.x + Sin(q.t * 60) * k * 2, q.y); q.sr.transform.localScale = Vector3.one * (.25f + .45f * k); q.sr.transform.rotation = Quaternion.Euler(0, 0, k * 200); } foreach (var q in pools) { float k = Mathf.Clamp01((q.max - q.t) / .2f) * Mathf.Clamp01(q.t / .4f); q.sr.transform.localScale = new Vector3(q.w / 32 / 3.9f, k * (.9f + Sin(age * 6 + q.x) * .1f), 1); q.sr.color = Color.white.A(k); }
             claspPic.enabled = clasp != null; if (clasp is Vector2 cl) { claspPic.transform.position = U.W(cl.x, cl.y); claspPic.transform.localScale = Vector3.one * (1.45f + Sin(age * 12) * .16f); claspPic.transform.rotation = Quaternion.Euler(0, 0, Sin(age * 4) * 14); }
             yarn.enabled = reel != null; if (reel != null) { yarn.SetPosition(0, U.W(reel.h.X, reel.h.Y)); yarn.SetPosition(1, U.W(bead.cx, bead.cy)); } Gown(dt); if (rig == null) return;
 
@@ -510,42 +564,42 @@ namespace Unstrung
             // face
             if ((blinkT -= dt) < -.13f) blinkT = Rand(1.8f, 5); float lidE = Mathf.Clamp01(eyeC) * (blinkT < 0 && eyeC > .2f ? .15f : 1), hot = Max(tele > 0 ? 1 : 0, thirdC); var look_ = new Vector2(Clamp((bead.cx - cx) / 260, -1, 1), Clamp((cy - bead.cy) / 260, -1, 1)); for (int i = 0; i < 2; i++)
             {
-                int s = i == 0 ? -1 : 1; bool shut = lidE < .14f; lids[i].enabled = shut; eyes[i].enabled = !shut; float gap = .4f + .6f * lidE; Size(eyes[i], 1, gap); Move(iris[i], look_.x * .3f, look_.y * .13f - .04f); irisGlow[i].transform.localPosition = iris[i].transform.localPosition; float g_ = lidE * (.35f + .5f * hot) * (dim > .1f || shadow > .7f ? 1.3f : 1); irisGlow[i].color = Color.white.A(g_); iris[i].enabled = !shut; Size(iris[i], 1 + hot * .12f, gap * (1 + hot * .12f)); float lean = -s * frownC * 13; Turn(eyes[i], lean); Turn(iris[i], lean);
+                int s = i == 0 ? -1 : 1; bool shut = lidE < .14f; lids[i].enabled = shut; eyes[i].enabled = !shut; float gap = .4f + .6f * lidE; Size(eyes[i], 1, gap); Move(iris[i], look_.x * .2f, look_.y * .1f - .02f); irisGlow[i].transform.localPosition = iris[i].transform.localPosition; float g_ = lidE * (.35f + .5f * hot) * (dim > .1f || shadow > .7f ? 1.3f : 1); irisGlow[i].color = Color.white.A(g_); iris[i].enabled = !shut; Size(iris[i], 1 + hot * .12f, gap * (1 + hot * .12f)); float lean = -s * frownC * 13; Turn(eyes[i], lean); Turn(iris[i], lean);
                 brows[i].enabled = false; bool cry = weepC > .04f || crack > 0; tears[i].enabled = cry; if (cry) { Size(tears[i], 1, .5f + weepC * .75f + Sin(age * 1.6f + i) * .05f); Turn(tears[i], Sin(age * 1.7f + i * 2) * 4 - tilt); tears[i].color = Color.white.A(Mathf.Clamp01(.35f + weepC + crack * .3f)); }
                 float hang = Max(.5f, (GY - cy) / 32 - .7f), fold = Clamp(hang / 6.4f, .42f, 1); Size(drape[i], 1 + (1 - fold) * .25f, fold); drape[i].enabled = endK > .4f; Turn(drape[i], (i == 0 ? 1 : -1) * (1 - fold) * 46 + Sin(age * 1.1f + i * 2) * 2.4f - svx * .03f - tilt); float lie = 1 - Mathf.Clamp01(((GY - cy) / 32 - 2.8f) / 1.4f); Turn(neck[i], Sin(age * 1.5f + i) * 3 - tilt * .7f + (i == 0 ? -1 : 1) * lie * 40); Size(neck[i], 1 - lie * .2f, 1 - lie * .62f); if (crack > 0 && endK == 0) Size(neck[i], .72f, .72f);
             }
-            float mo = mouthC; mouthPic.enabled = mo > .06f; lips.enabled = false; Size(mouthPic, .55f + mo * .55f, .18f + mo * .9f); Size(lips, 1 - mo * .5f, 1 + mo); thirdPic.enabled = thirdC > .04f; seam.enabled = !thirdPic.enabled; Size(thirdPic, thirdC, .7f + .4f * thirdC); thirdGlow.color = Color.white.A(thirdC * (.6f + Sin(age * 30) * .1f)); thirdGlow.enabled = thirdC > .02f;
+            float mo = mouthC; mouthPic.enabled = false; lips.enabled = false; Size(mouthPic, .55f + mo * .55f, .18f + mo * .9f); Size(lips, 1 - mo * .5f, 1 + mo); thirdPic.enabled = thirdC > .04f; seam.enabled = !thirdPic.enabled; Size(thirdPic, thirdC, .7f + .4f * thirdC); thirdGlow.color = Color.white.A(thirdC * (.6f + Sin(age * 30) * .1f)); thirdGlow.enabled = thirdC > .02f;
             // what has come apart
             crack1.enabled = crack == 1; crack2.enabled = crack > 1; for (int i = 0; i < 5; i++) bites[i].enabled = i == 4 ? crack > 0 : crack > 1; if (endK > .5f) { crack1.enabled = crack2.enabled = false; foreach (var q in bites) q.enabled = false; }
-            for (int i = 0; i < 13; i++) { float n = Sin(age * 2.2f + i * 1.3f) * 1.2f + (tele > 0 ? Sin(age * 46 + i * 2) * 1.6f : 0); if (crack > 1 && endK < .5f) n += (i * 7 % 5 - 2) * 9; else if (crack > 0 && endK < .5f) n += (i * 7 % 5 - 2) * 3; Turn(pins[i], n); if (flashT > 0) quiver[i] = 1; quiver[i] = Max(0, quiver[i] - dt * 4); pins[i].transform.localPosition += pins[i].transform.localRotation * Vector3.up * quiver[i] * .12f * Sin(age * 60 + i); }
-            Shade(shadow); corona.color = Color.white.A(Mathf.Clamp01((shadow - .75f) * 4) * (.75f + Sin(age * 5) * .12f)); corona.transform.localRotation = Quaternion.Euler(0, 0, age * 5); lamp.intensity = (Lerp(1.05f, .25f, shadow) + hot * .3f) * Mathf.Max(Body, vis * .7f) * (big > 1 || mode == "intro" ? 1.9f : 1);
+            for (int i = 0; i < 13; i++) { float n = Sin(age * 2.2f + i * 1.3f) * 1.2f + (tele > 0 ? Sin(age * 46 + i * 2) * 1.6f : 0); if (crack > 1 && endK < .5f) n += (i * 7 % 5 - 2) * 9; else if (crack > 0 && endK < .5f) n += (i * 7 % 5 - 2) * 3; Turn(pins[i], n); pins[i].transform.localPosition += pins[i].transform.localRotation * Vector3.up * shedC * 3.4f; if (flashT > 0) quiver[i] = 1; quiver[i] = Max(0, quiver[i] - dt * 4); pins[i].transform.localPosition += pins[i].transform.localRotation * Vector3.up * quiver[i] * .12f * Sin(age * 60 + i); }
+            if (flashT <= 0) { disc.sharedMaterial = Art.Unlit; disc.color = new Color(1, .985f, .96f, disc.color.a); } Shade(shadow); corona.color = Color.white.A(Mathf.Clamp01((shadow - .75f) * 4) * (.75f + Sin(age * 5) * .12f)); corona.transform.localRotation = Quaternion.Euler(0, 0, age * 5); aura.color = Color.white.A((.34f + hot * .2f + Sin(age * 1.3f) * .04f) * (1 - Mathf.Clamp01(shadow)) * (mode is "dying" or "transform" ? 1 : Body)); aura.transform.localRotation = Quaternion.Euler(0, 0, age * 3); lamp.intensity = (Lerp(1.3f, .25f, shadow) + hot * .3f) * Mathf.Max(Body, vis * .7f) * (big > 1 || mode == "intro" ? 1.9f : 1);
             // silver coming off her, down over the night she wears
             var C = body.TransformPoint(piv); float frame = 1 + unravel * .4f + crack * .1f + (mode == "dying" ? .2f : 0), W = 4.05f * S_; foreach (var v in veil)
             {
                 float sd = Cos(v.a), wild = unravel * .8f + (mode == "transform" ? 2 : 0) + .4f; Vector3 p0 = C + turn_ * new Vector3(sd * W, -Sin(v.a) * W); float L = (2.6f + v.len * 4.4f) * frame, sw = Sin(age * .9f + v.ph) * .5f + Sin(age * 2.3f + v.ph * 2) * .16f * (1 + wild); var p1 = p0 + new Vector3(sd * 1.3f, .5f - Abs(sd) * .3f); var p3 = new Vector3(C.x + sd * (W + 1 + v.len * .9f) + sw - svx * .004f * (1 + v.len), Max(C.y - W * .35f - L * .6f, -GY / 32 + .15f + v.len * .2f)); var p2 = new Vector3(p3.x - sw * .5f + sd * .4f, Lerp(p0.y, p3.y, .4f));
                 for (int i = 0; i < vp.Length; i++) { float u = i / (vp.Length - 1f), q = 1 - u; vp[i] = p0 * (q * q * q) + p1 * (3 * q * q * u) + p2 * (3 * q * u * u) + p3 * (u * u * u); vp[i].x += Sin(u * 9 - age * 3 + v.ph) * .1f * u * (1 + wild); vp[i].z = 0; } v.l.SetPositions(vp); v.l.startColor = v.l.endColor = Color.white.A(Body * dress);
             }
-            Fade();
+            Fade(); if (shedC > .01f) foreach (var q in pins) q.color = q.color.A(q.color.a * (1 - Mathf.Clamp01(shedC * 1.15f)));
         }
-        // thumb, then four fingers: where each is rooted (units from the palm), its lean, its lean when spread on the floor
-        static readonly Vector2[] Root = { new Vector2(-.533f, -.167f), new Vector2(-.389f, -.656f), new Vector2(-.133f, -.767f), new Vector2(.133f, -.767f), new Vector2(.389f, -.656f) }; static readonly float[] Lean = { -44, -18, -6, 6, 18 }, Flat = { -86, -66, -34, 34, 66 }, Len = { .98f, 1.12f, 1.26f, 1.2f, 1 };
+        // thumb, then four fingers: where each is rooted (units from the palm), its lean, how it curves by itself, its lean when spread on the floor, its length
+        static readonly Vector2[] Root = { new Vector2(-.3f, .1f), new Vector2(-.27f, -.5f), new Vector2(-.09f, -.58f), new Vector2(.1f, -.57f), new Vector2(.265f, -.48f) }; static readonly float[] Lean = { -44, -13, -3, 6, 19 }, Curl = { 34, -9, 10, 19, -15 }, Flat = { -72, -58, -26, 26, 58 }, Len = { .74f, .8f, .88f, .82f, .68f };
         void DrawHand(Hand h, float dt)
         {
-            float k = U.Damp(60, dt); h.X += (h.x - h.X) * k; h.Y += (h.y - h.Y) * k; h.openC += (h.open - h.openC) * U.Damp(h.open < h.openC ? 22 : 13, dt); h.pressC += ((h.press ? 1 : 0) - h.pressC) * U.Damp(h.press ? 26 : 9, dt); h.rotC = Mathf.LerpAngle(h.rotC * 57.3f, h.rot * 57.3f, U.Damp(16, dt)) / 57.3f; if (h.f1[0] == null) return;
-            float o = h.openC, p = h.pressC; h.t.position = U.W(h.X, h.Y) + Vector3.up * (p * .42f + (1 - Mathf.Clamp01(o)) * .2f * Mathf.Clamp01(Sin(h.rotC))); h.t.rotation = Quaternion.Euler(0, 0, -(h.rotC * 57.3f - 90)); h.t.localScale = new Vector3(h.s > 0 ? 1 : -1, 1, 1) * (1 + h.glow * .05f) * grip; h.rig.Paint(flashT > 0 && h.rest ? Art.Flash : null); float ha = HandA(h); h.halo.color = Color.white.A((.12f + .45f * Mathf.Clamp01(h.glow) + (h.rest ? .12f : 0) + h.slam * .3f) * ha); foreach (var q in h.pic) if (q) q.color = q.color.A(ha);
+            float k = U.Damp(60, dt); h.X += (h.x - h.X) * k; h.Y += (h.y - h.Y) * k; h.openC += (h.open - h.openC) * U.Damp(h.open < h.openC ? 22 : 13, dt); h.pressC += ((h.press ? 1 : 0) - h.pressC) * U.Damp(h.press ? 26 : 9, dt); h.rotC = Mathf.LerpAngle(h.rotC * 57.3f, h.rot * 57.3f, U.Damp(16, dt)) / 57.3f;
+            float o = h.openC, p = h.pressC, shut_ = 1 - Mathf.Clamp01(o); h.t.position = U.W(h.X, h.Y) + Vector3.up * (p * .8f + shut_ * .2f * Mathf.Clamp01(Sin(h.rotC))); h.t.rotation = Quaternion.Euler(0, 0, -(h.rotC * 57.3f - 90)); h.t.localScale = new Vector3(h.s > 0 ? 1 : -1, 1, 1) * (1 + h.glow * .05f) * grip; bool hit = flashT > 0 && h.rest; h.rig.Paint(hit ? Art.Flash : null); float ha = HandA(h) * (mode == "dying" ? 1 - Mathf.Clamp01((dieT - .5f) / 1.4f) : mode == "transform" ? 1 - Mathf.Clamp01((tfT - 2.5f) / .2f) : 1); h.halo.color = Color.white.A((.05f + .34f * Mathf.Clamp01(h.glow) + (h.rest ? .08f : 0) + h.slam * .25f) * ha); foreach (var q in h.pic) if (q) q.color = q.color.A(ha);
             for (int i = 0; i < 5; i++)
-            {
-                float wave = Sin(age * 1.7f + i * .8f + h.s) * 3 * (1 - p), a = Lerp(Lean[i] * (.35f + .85f * o), Flat[i] * (.75f + .25f * o), p) + wave, f1 = Lerp(.5f, 1, Mathf.Clamp01(o)) * Len[i], f2 = Lerp(.2f, 1, Mathf.Clamp01(o)) * Len[i], a2 = a + Lerp((i < 2 ? 14 : i > 2 ? -14 : 4) * (1 - o), i < 2 ? 12 : -12, p) + Sin(age * 1.7f + i * .8f - .7f) * 3; if (p > 0 && i is 2 or 3) { f1 *= 1 - p * .45f; f2 *= 1 - p * .4f; }
-                float ra = a * Mathf.Deg2Rad; h.f1[i].localPosition = Root[i]; h.f1[i].localRotation = Quaternion.Euler(0, 0, a); h.f1[i].localScale = new Vector3(1.05f, f1, 1); h.f2[i].localPosition = Root[i] + new Vector2(Sin(ra), -Cos(ra)) * .81f * f1; h.f2[i].localRotation = Quaternion.Euler(0, 0, a2); h.f2[i].localScale = new Vector3(1.05f, f2, 1);
+            {   // one soft curve from knuckle to tip: open it reaches, closed it folds over the palm, on the floor it arches out and comes down on its tip
+                var f = h.f[i]; string art = i == 0 ? "boss/selene_hand.thumb" : "boss/selene_hand.finger"; f.Wear(art, hit); float wave = Sin(age * 1.5f + i * .7f + h.s) * 4 * (1 - p), a0 = Lerp(Lean[i] * (.45f + .8f * o), Flat[i], p) + wave, bend_ = Lerp(Curl[i] * (1.25f - .55f * o) + Sin(age * 1.5f + i * .7f - .9f) * 5 + shut_ * (i == 0 ? 60 : -Lean[i] * 1.5f), -Flat[i] * .5f, p), L = f.len * Len[i] * Lerp(.42f, 1, Mathf.Clamp01(o * 1.25f)) * (1 - (i is 2 or 3 ? .3f : .08f) * p) / (f.p.Length - 1);
+                Vector3 at = Root[i]; for (int j = 0; j < f.p.Length; j++) { f.p[j] = h.rig.root.TransformPoint(at); float u = j / (f.p.Length - 1f), a = (a0 + bend_ * u * u * (3 - 2 * u)) * Mathf.Deg2Rad; at += new Vector3(Sin(a), -Cos(a)) * L; } f.Draw(Color.white.A(ha));
             }
-            h.moon.enabled = h.crescent && ha > .3f; if (h.crescent) { h.moon.transform.position = h.t.position + new Vector3(Cos(h.rotC), -Sin(h.rotC)) * 2.1f; h.moon.transform.rotation = Quaternion.Euler(0, 0, age * 300); h.moon.transform.localScale = Vector3.one * (.6f + .4f * Mathf.Clamp01(h.glow)); }
+            h.moon.enabled = h.crescent && ha > .3f; if (h.crescent) { h.moon.transform.position = h.t.position + new Vector3(Cos(h.rotC), -Sin(h.rotC)) * 2.3f; h.moon.transform.rotation = Quaternion.Euler(0, 0, age * 300); h.moon.transform.localScale = Vector3.one * (.6f + .4f * Mathf.Clamp01(h.glow)); }
         }
 
         // ================================================================= the gown
-        Transform gown; UnityEngine.Rendering.SortingGroup gownG; SpriteRenderer bust; Cloth skirt; readonly Cloth[] trains = new Cloth[4]; Vector3 sho, waist, shoV; float bow, bend; bool worn;
+        Transform gown; UnityEngine.Rendering.SortingGroup gownG; SpriteRenderer bust; Cloth skirt; readonly Cloth[] trains = new Cloth[4], veils = new Cloth[2]; Vector3 sho, waist, shoV; float bow, bend; bool worn;
         void Dress()
         {
-            gown = Kit.Node("gown", g.actors); gownG = gown.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>(); gownG.sortingOrder = Art.Actor - 1; const string G_ = "boss/selene_gown."; for (int i = 0; i < 4; i++) trains[i] = new Cloth(gown, G_ + "train" + i / 2, 16, i / 2);
+            gown = Kit.Node("gown", g.actors); gownG = gown.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>(); gownG.sortingOrder = Art.Actor - 1; const string G_ = "boss/selene_gown."; for (int i = 0; i < 2; i++) veils[i] = new Cloth(gown, G_ + "veil", 15, -1); for (int i = 0; i < 4; i++) trains[i] = new Cloth(gown, G_ + "train" + i / 2, 16, i / 2);
             skirt = new Cloth(gown, G_ + "skirt", 8, 3); foreach (var h in hands) { h.wing = new Wing(gown, G_ + "wing", 4); h.back = new Cloth(gown, G_ + "arm", 18, 5); h.sleeve = new Cloth(gown, G_ + "upper", 9, 6); h.over = new Cloth(g.actors, G_ + "arm", 18, Art.Actor + 6); } bust = Art.Put(gown, G_ + "bust", 7); for (int i = 0; i < 40; i++) Hang(1 / 60f);
         }
         /// The body goes where the head goes, a little late.
@@ -557,19 +611,26 @@ namespace Unstrung
             {
                 var p = trains[i].p; int sd = i % 2 == 0 ? -1 : 1, far = i / 2; const float L = .66f; p[0] = waist + new Vector3(sd * .45f, -.25f); for (int j = 1; j < p.Length; j++)
                 {
-                    var d = worn ? p[j] - p[j - 1] : Vector3.down; float wide = .16f + .3f * j / 6f * (1 - far * .35f); d = d.normalized * .8f + new Vector3(sd * wide * .4f + Sin(age * 1.1f + i * 2 - j * .5f) * .03f, -.42f); p[j] = p[j - 1] + d.normalized * L; float low = floor + .62f + far * .2f - j * .015f; if (p[j].y < low) { float dy = Max(-L * .98f, low - p[j - 1].y); p[j] = new Vector3(p[j - 1].x + sd * Mathf.Sqrt(L * L - dy * dy), low); }
+                    var d = worn ? p[j] - p[j - 1] : Vector3.down; float wide = .16f + .3f * j / 6f * (1 - far * .35f); d = d.normalized * .8f + new Vector3(sd * wide * .4f + Sin(age * 1.1f + i * 2 - j * .5f) * .03f, -.42f); p[j] = p[j - 1] + d.normalized * L; float low = floor + .4f + far * .22f - j * .015f; if (p[j].y < low) { float dy = Max(-L * .98f, low - p[j - 1].y); p[j] = new Vector3(p[j - 1].x + sd * Mathf.Sqrt(L * L - dy * dy), low); }
+                }
+            }
+            for (int i = 0; i < 2; i++)
+            {   // the veil: from behind her head, down past her shoulders, late for everything she does
+                var p = veils[i].p; int sd = i == 0 ? -1 : 1; float drop = Clamp(C.y - floor - .3f, 1, 10.6f), L = drop / (p.Length - 1); p[0] = C + new Vector3(sd * R / 32 * .62f, -.2f); for (int j = 1; j < p.Length; j++)
+                {
+                    float u = j / (p.Length - 1f); var want = p[j - 1] + new Vector3(sd * (.3f * (1 - u) + .1f + .2f * b) + Sin(age * 1.25f - j * .55f + i * 1.9f) * .1f * u, -1).normalized * L; p[j] = worn ? Vector3.Lerp(p[j], want, U.Damp(24 - 13 * u, dt)) : want; var d = (p[j] - p[j - 1]).normalized; if (d.y > -.45f) { d.y = -.45f; d.x = Clamp(d.x, -.9f, .9f); } p[j] = p[j - 1] + d.normalized * L; if (p[j].y < floor + .12f) p[j].y = floor + .12f;
                 }
             }
             worn = true;
         }
         void Gown(float dt)
         {
-            if (gown == null) return; float gone = mode == "dying" ? 1 - Mathf.Clamp01((dieT - .5f) / 1.4f) : mode == "transform" ? 1 - Mathf.Clamp01((tfT - 2.5f) / .2f) : 1; if (gone >= 1) gone = Body * dress; var col = Color.white.A(gone); bool hit = flashT > 0; float floor = -GY / 32; foreach (var t in trains) t.Draw(col, .95f);
-            var hem = new Vector3(0, Max(floor + .1f, waist.y - 8.2f)); { float m = (waist.y - hem.y) * .16f; hem.x = waist.x + Clamp((waist.x - sho.x) * .8f, -m, m); } for (int i = 0; i < skirt.p.Length; i++) { float u = i / (skirt.p.Length - 1f); skirt.p[i] = Vector3.Lerp(waist + Vector3.up * .25f, hem, u) + new Vector3(Sin(age * 1.2f - u * 3) * .1f * u, 0); } skirt.Draw(col, Lerp(.92f, 1.22f, bow));
+            if (gown == null) return; float gone = mode == "dying" ? 1 - Mathf.Clamp01((dieT - .5f) / 1.4f) : mode == "transform" ? 1 - Mathf.Clamp01((tfT - 2.5f) / .2f) : 1; if (gone >= 1) gone = Body * dress; var col = Color.white.A(gone); bool hit = flashT > 0; float floor = -GY / 32; foreach (var v in veils) v.Draw(col.A(gone * .92f), 1.1f); foreach (var t in trains) t.Draw(col, .56f);
+            var hem = new Vector3(0, Max(floor + .1f, waist.y - 8.2f)); { float m = (waist.y - hem.y) * .16f; hem.x = waist.x + Clamp((waist.x - sho.x) * .8f, -m, m); } for (int i = 0; i < skirt.p.Length; i++) { float u = i / (skirt.p.Length - 1f); skirt.p[i] = new Vector3(Lerp(waist.x, hem.x, u * u * (3 - 2 * u)), Lerp(waist.y + .25f, hem.y, u)) + new Vector3(Sin(age * 1.2f - u * 3) * .1f * u * Min(1, (waist.y - hem.y) / 6), 0); } skirt.Draw(col, Lerp(.9f, .56f, bow));
             bust.transform.position = sho; bust.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(waist.x - sho.x, sho.y - waist.y) * 57.29578f); bust.transform.localScale = new Vector3(1.04f, Clamp((sho.y - waist.y) / 3.85f, .55f, 1), 1); bust.color = col; bust.sharedMaterial = hit ? Art.Flash : Art.Lit;
             foreach (var h in hands)
             {
-                var a = sho + new Vector3(h.s * Lerp(1.5f, 2.0f, bow), Lerp(-.72f, -.2f, bow)); var dir = new Vector3(Cos(h.rotC), -Sin(h.rotC)); var b = h.t.position - dir * 1.12f; float d = (b - a).magnitude, slack = Mathf.Sqrt(Max(.3f, 17 - d * d / 4)) * .62f, up = Mathf.Clamp01((a.y - b.y - .6f) / 2.6f); var want = new Vector3(h.s * (.55f + .5f * (1 - Mathf.Clamp01(d / 7))) * slack, Lerp(-1.05f, .7f, up) * slack); h.el = Vector3.Lerp(h.el, want, U.Damp(9, dt)); var e = (a + b) / 2 + h.el + new Vector3(0, Sin(age * 1.2f + h.s) * .08f); e = Vector3.Lerp(e, b - dir * 1.5f, .25f);
+                var a = sho + new Vector3(h.s * Lerp(1.34f, 1.75f, bow), Lerp(-.66f, -.2f, bow)); var dir = new Vector3(Cos(h.rotC), -Sin(h.rotC)); var b = h.t.position - dir * .98f * grip; float d = (b - a).magnitude, slack = Mathf.Sqrt(Max(.3f, 17 - d * d / 4)) * .62f, up = Mathf.Clamp01((a.y - b.y - .6f) / 2.6f); var want = new Vector3(h.s * (.55f + .5f * (1 - Mathf.Clamp01(d / 7))) * slack, Lerp(-1.05f, .7f, up) * slack); h.el = Vector3.Lerp(h.el, want, U.Damp(9, dt)); var e = (a + b) / 2 + h.el + new Vector3(0, Sin(age * 1.2f + h.s) * .08f); e = Vector3.Lerp(e, b - dir * 2, .42f);
                 var p = h.back.p; for (int i = 0; i < p.Length; i++) { float u = i / (p.Length - 1f), v = 1 - u; p[i] = a * (v * v) + e * (2 * u * v) + b * (u * u); p[i].z = 0; } h.back.Draw(col, h.s); { float al = 0; for (int i = 1; i < p.Length; i++) al += (p[i] - p[i - 1]).magnitude; float part = Min(8, 3.1f / Max(.1f, al) * 17); for (int i = 0; i < 9; i++) { float f = i / 8f * part; int k = Mathf.Min(p.Length - 2, (int)f); h.sleeve.p[i] = Vector3.Lerp(p[k], p[k + 1], f - k); } } h.sleeve.Draw(col, h.s); bool face = Hypot(h.x - cx, h.y - cy) < R * 1.25f; h.over.On = face && gone > 0; if (face) { Array.Copy(p, h.over.p, p.Length); h.over.Draw(col, h.s); }
                 h.wing.Draw(p, col, floor + .1f, dt, age + h.s); if (mode is "dying" or "transform" && gone < 1) foreach (var q in h.rig.root.GetComponentsInChildren<SpriteRenderer>()) if (q != h.halo) q.color = q.color.A(gone);
             }

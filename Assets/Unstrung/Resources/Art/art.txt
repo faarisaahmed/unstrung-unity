@@ -1255,8 +1255,6 @@ boss/selene_gown.upper 110 0.5 1
 boss/selene_gown.veil 110 0.5 1
 boss/selene_gown.wing 110 0.5 1
 boss/selene_hand.cuff 180 0.5 -1.0153846153846153
-boss/selene_hand.f1 180 0.5 0.768
-boss/selene_hand.f2 180 0.5 0.8466666666666667
 boss/selene_hand.finger 180 0.5 1
 boss/selene_hand.halo 180 0.5 0.5
 boss/selene_hand.palm 180 0.5 0.43243243243243246
