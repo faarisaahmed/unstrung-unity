@@ -47,7 +47,7 @@ namespace Unstrung
         static void Drop(Component c) { if (c) Kit.Kill(c.gameObject); } static void Hush(Sound s) { Drop(s.sheet); Drop(s.cord); Drop(s.halo); }
 
         // ================================================================= the beat
-        float Beat => (phase > 2 ? .35f : phase > 1 ? .4f : .46f) * tempo; float B => Beat / speedMul; float Until(int n) => (n - clk) * B;   // real seconds to the n-th tick from now
+        float Beat => (phase > 2 ? .31f : phase > 1 ? .355f : .41f) * tempo; float B => Beat / speedMul; float Until(int n) => (n - clk) * B;   // real seconds to the n-th tick from now
         IEnumerator ToBeat() { int k = tick; while (tick == k) yield return null; }
         IEnumerator Beats(int n) { for (int i = 0; i < n; i++) yield return ToBeat(); }
         void Tone(int midi, float vol = .8f, string bell = "glint") => g.snd.Play(bell, vol, Mathf.Pow(2, (midi - 62) / 12f), 0);
