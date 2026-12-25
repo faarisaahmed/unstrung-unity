@@ -299,6 +299,14 @@ class Score:
 
 # ---------------------------------------------------------------------------------------------------- playing and mixing
 EVEN = {'lead', 'counter', 'arp', 'pad', 'choir', 'organ', 'bells', 'bass'}; EVEN_DB = 20.; TRIMS = []
+class OnTime:
+    """For a tune that a fight counts on (grid=1): the drum is heard on the step, not started on it. Puts the stroke where it reaches a quarter of its height."""
+    def __init__(s, h, t): s.h, s.t = h, t
+    def add(s, seg, t, y, pan=None):
+        x = np.abs(y[:int(.06 * SR)]).max(1); s.h.add(seg, s.t - int(np.argmax(x >= x.max() * .25)) / SR, y, pan)
+def far(dep, wid):
+    """Samples from a player's place to the listener."""
+    x = np.zeros((SR // 2, 2), np.float32); x[4800] = 1; y = np.abs(B.on_stage(x, 1, dep, wid, 0, 0)).max(1); return max(0, int(np.argmax(y > y.max() * .5)) - 4800)
 def perform(sc, only=None):
     lens = {'body': sc.Ls}
     if sc.I0: lens['intro'] = sc.I0
@@ -309,14 +317,16 @@ def perform(sc, only=None):
         for j in sorted(J, key=lambda j: (j[1], j[2] if j[0] != 'line' else j[2][0]['t'])):
             if j[0] == 'line': pl.line(h, j[1], j[2], j[3], soft=j[4])
             elif j[0] == 'hit': _, seg, t, k, d, dur, rel = j; pl.hit(h, seg, t, k, d, dur, rel, pan=(k - 62) / 60 if dk in ('piano', 'harp', 'charp', 'mar', 'vib') else None)
-            elif j[0] == 'drum': _, seg, t, k, d, dur, rel = j; pl.hit(h, seg, t, k + float(rng(t, k).normal(0, .22)) if dk != 'timp' else k, d, None, rel)
+            elif j[0] == 'drum': _, seg, t, k, d, dur, rel = j; pl.hit(OnTime(h, t) if sc.A.get('grid') else h, seg, t, k + float(rng(t, k).normal(0, .22)) if dk != 'timp' else k, d, None, rel)
             elif j[0] == 'peak': _, seg, t, k, d = j; smp = [q for q in pl.pool if q.key == k][0]; up = int(np.argmax(smp.env)) * .01 - smp.on; pl.hit(h, seg, t - up - .12, k, d, up + .3, 1.6)
         st = stems.setdefault(role, {}); trim = 1.
         if role in EVEN:     # recordings come at every loudness: a line marked the same is as loud on the piano as on the cello
             D = [(j[3](np.array([(n['t'] + n['e']) / 2]))[0], n['e'] - n['t']) for j in J if j[0] == 'line' for n in j[2]] + [(j[4], .5) for j in J if j[0] == 'hit']; w = sum(l for _, l in D); m = math.sqrt(sum(l * db(2 * EVEN_DB * d) for d, l in D) / w); a = active(np.concatenate([x[Hall.PRE:] for x in h.t.values()])); trim = db(float(np.clip(-15 - EVEN_DB + 20 * math.log10(m) - a, -14, 14))); TRIMS.append(f'{role}/{dk}{20 * math.log10(trim):+.0f}')
         for seg, x in h.t.items():
             x *= trim
-            y = B.on_stage(x, bal, dep, wid, hp, air); a = st.setdefault(seg, [np.zeros_like(y), np.zeros_like(y)]); a[0] += y; a[1] += y * db(wet)
+            y = B.on_stage(x, bal, dep, wid, hp, air)
+            if sc.A.get('grid'): k = far(dep, wid); y = np.concatenate([y[k:], np.zeros_like(y[:k])])      # nobody waits for the sound to cross the stage either
+            a = st.setdefault(seg, [np.zeros_like(y), np.zeros_like(y)]); a[0] += y; a[1] += y * db(wet)
         del h
     return stems
 

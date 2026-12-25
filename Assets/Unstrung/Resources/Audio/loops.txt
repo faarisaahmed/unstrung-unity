@@ -15,7 +15,7 @@ boss_quill 7.741937 77.526021
 boss_rimehorn 9.600000 77.624333
 boss_selene 6.000000 60.000000
 boss_selene_2 6.000000 96.076917
-boss_sentinel 9.545458 84.023625
+boss_sentinel 5.818187 87.272729
 boss_stingercourt 6.666667 86.178917
 boss_unraveller 5.818167 52.363500
 boss_vitrius 9.230771 81.288292
