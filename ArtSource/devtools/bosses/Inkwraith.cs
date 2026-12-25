@@ -76,7 +76,7 @@ namespace Unstrung
             if (At(t, dt, 4.1f)) { under = false; shadeUp = 0; eyesUp = 0; run = true; veiled = true; s = OnFloor(shadeX); rdir = 1; Edge(s, out ra, out rp); Plant(); Sfx("rustle", 1.2f, .6f); Sfx("screech", .5f, .6f); Splat(shadeX, GY, 12, 320); }
             if (run && t < 5) grow = Ease(4.1f, 4.55f, t); if (At(t, dt, 4.6f)) { rdir = 1; sLeft = Mathf.Repeat(OnCeil(In(bx + 60, 160)) - s, Round); sTop = 2600; }   // eight legs, and gone up the wall
             for (int i = 0; i < 4; i++) if (At(t, dt, 4.75f + i * .28f)) { Dim(new[] { .42f, .26f, .15f, .08f }[i]); Sfx("lever", .7f, .7f - i * .08f); Shake(2, .08f); }                       // the lamps, one after another
-            if (t > 4.7f) g.cam.focus = t < 6.1f ? null : new Vector2(bx, t < 7.8f ? top + 235 : GY - 150);
+            if (t > 4.7f) g.cam.focusZoom = 1; if (t > 4.7f) g.cam.focus = t < 6.1f ? null : new Vector2(bx, t < 7.8f ? top + 235 : GY - 150);
             if (At(t, dt, 6f)) DripFx(bx - 34); if (At(t, dt, 6.55f)) DripFx(bx + 22);
             if (At(t, dt, 6.5f)) { stare = 1; sLeft = Min(sLeft, 60); }
             if (At(t, dt, 7.1f)) { veiled = false; Reveal(null, .8f); Sfx("screech", 1.2f); g.cam.Punch(1); fx.Ring(headAt.x, headAt.y, 20, 320, .7f, Pale); Dim(.9f, .25f); }
@@ -286,7 +286,7 @@ namespace Unstrung
             if (shade.enabled) { shade.transform.position = U.W(shadeX, GY - 2); shade.transform.localScale = new Vector3(.8f + .75f * shadeUp + .02f * wob, 1.8f * shadeUp * (1 + .03f * wob), 1); }
             for (int i = 0; i < watch.Count; i++)
             {
-                var q = watch[i]; bool two = shade.enabled && i < eyesUp && i < 2; if (two) { q.at = new Vector2(shadeX - 30 + i * 48, GY - 128 * shadeUp); q.size = i == 0 ? 1 : 1.2f; } bool want = two || mode == "fight" && (staring ? Sin(anim * .45f + q.seed * 7) < .75f && Sin(anim * 1.3f + q.seed * 3) < .96f : q.open); q.lid = Mathf.MoveTowards(q.lid, want ? 1 : 0, dt * (staring ? 5 : 14)); q.r.enabled = q.lid > .04f; if (!q.r.enabled) continue;
+                var q = watch[i]; bool two = shade.enabled && i < eyesUp && i < 2; if (two) { q.at = new Vector2(shadeX - 34 + i * 46, GY - 88 * shadeUp); q.size = i == 0 ? 1 : 1.2f; } bool want = two || mode == "fight" && (staring ? Sin(anim * .45f + q.seed * 7) < .75f && Sin(anim * 1.3f + q.seed * 3) < .96f : q.open); q.lid = Mathf.MoveTowards(q.lid, want ? 1 : 0, dt * (staring ? 5 : 14)); q.r.enabled = q.lid > .04f; if (!q.r.enabled) continue;
                 var look = new Vector2(bead.cx - q.at.x, bead.cy - q.at.y).normalized * 3; q.r.transform.position = U.W(q.at.x + look.x, q.at.y + look.y); q.r.transform.localScale = new Vector3(1, q.lid, 1) * q.size; q.r.sortingOrder = two ? Art.Actor : Art.Actor - 6; q.r.color = Color.white.A(staring ? .55f : 1);
             }
         }
