@@ -42,6 +42,8 @@ namespace Unstrung.EditorTools
         public static void ReleaseWindows() => Release(BuildTarget.StandaloneWindows64, "Build/release/windows/UNSTRUNG.exe");
         static void Release(BuildTarget to, string path)
         {
+            // A copy taken while the editor was open can have lost track of the one script everything hangs on. It still builds, and then starts to nothing.
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Unstrung/Scenes/Unstrung.unity"); if (UnityEngine.Object.FindFirstObjectByType<Game>() == null) { Debug.LogError("release Failed: the Game script is missing from the scene. Copy the project again, with Unity closed."); if (Application.isBatchMode) EditorApplication.Exit(3); return; }
             Icon(); UnityEditor.OSXStandalone.UserBuildSettings.architecture = UnityEditor.Build.OSArchitecture.x64ARM64;
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Unstrung/Scenes/Unstrung.unity" }, locationPathName = path, target = to, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.CompressWithLz4HC, extraScriptingDefines = new[] { "UNSTRUNG_RELEASE" } });
             Debug.Log("release " + to + " " + r.summary.result + " " + r.summary.totalErrors + " errors " + r.summary.totalSize / 1048576 + " MB"); if (Application.isBatchMode && r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
