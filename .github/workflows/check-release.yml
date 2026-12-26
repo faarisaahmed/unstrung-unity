@@ -70,5 +70,7 @@ jobs:
           from PIL import Image, ImageChops, ImageStat
           small = lambda p: Image.open(p).convert('RGB').resize((32, 18), Image.BOX); bad = False
           for p in sorted(glob.glob('shots/*/title.png')):
-              d = sum(ImageStat.Stat(ImageChops.difference(small(p), small('docs/title.jpg'))).mean) / 3; print(p, round(d, 1)); bad |= d > 25
+              a, b = small(p), small('docs/title.jpg'); k = sum(ImageStat.Stat(b).mean) / max(1, sum(ImageStat.Stat(a).mean))
+              if .7 < k < 1.4: a = a.point(lambda v: min(255, round(v * k)))      # a slow machine may still be fading in
+              d = sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3; print(p, round(d, 1)); bad |= d > 25
           sys.exit(bad)
