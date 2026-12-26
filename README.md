@@ -22,6 +22,16 @@ If a blue "Windows protected your PC" box appears, press **More info**, then **R
 
 To update, download again and install over the old one. Your saves are kept.
 
+## Soundtrack
+
+<img src="docs/soundtrack.jpg" width="320" alt="Soundtrack cover">
+
+44 tracks, a little over two hours, with the cover, names and credits inside every file.
+
+### [Download the soundtrack](https://github.com/faarisaahmed/unstrung-unity/releases/download/soundtrack/UNSTRUNG-Soundtrack.zip)
+
+To add it to Apple Music on a Mac, open the zip, then in Music choose **File > Import** and pick the folder. There is also a [lossless version](https://github.com/faarisaahmed/unstrung-unity/releases/download/soundtrack/UNSTRUNG-Soundtrack-Lossless.zip) (1.5 GB).
+
 ## Controls
 
 | Action | Keyboard | Gamepad |
