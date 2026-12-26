@@ -22,7 +22,7 @@ namespace Unstrung
         bool buffing, broken, echoOn, hurry; int buffs, cracks; float buffK, echoA, clock, home; readonly List<Shot_> tape = new List<Shot_>();
         readonly Twin me; Twin echoTwin; readonly SpriteRenderer frame, sheen, oval; readonly LineRenderer ring, axis; readonly UnityEngine.Rendering.Universal.Light2D lamp; float ovalT = 9, ovalL = 1, cue, lift = .74f, peek, axisK; int mood; bool dancing, woke;
 
-        public Reflection(Game g, Marker m) : base(g, m, new BossCfg { id = "reflection", music = "boss_optional", w = 24, h = 24, glints = 220, introTime = 2, staged = true, meet = 7, stagger = 55, staggerWindow = 2, staggerTime = 1.1f, noPhysics = true, warn = new Color(.59f, .92f, .96f) })
+        public Reflection(Game g, Marker m) : base(g, m, new BossCfg { id = "reflection", music = "boss_reflection", w = 24, h = 24, glints = 220, introTime = 2, staged = true, meet = 7, stagger = 55, staggerWindow = 2, staggerTime = 1.1f, noPhysics = true, warn = new Color(.59f, .92f, .96f) })
         {
             if (dead) return; faceTurns = false; home = cx; axisX = arena.cx; trigger = new Box(arena.x + 64, arena.y, arena.w - 128, groundY - arena.y - 6);   /* not while Bead is still coming up the shaft */ y = groundY - h; mot = new BeadMotor(); mot.Place(x, y); mot.grounded = true; mot.facing = -1; var c = mot.can; c.sap = c.dash = c.glide = c.dbljump = true; c.speed = 1.08f; mot.On += Moved; bead.m.On += Saw; sawSwing = bead.swing;
             var at = U.W(cx, groundY); frame = Art.Put(g.actors, A + "mirror", Art.Prop, at); sheen = Art.Put(g.actors, A + "sheen", Art.Actor + 4, at, 1, 0, false); oval = Art.Put(g.actors, A + "oval", Art.Actor + 6, at, 1, 0, false); oval.enabled = false;

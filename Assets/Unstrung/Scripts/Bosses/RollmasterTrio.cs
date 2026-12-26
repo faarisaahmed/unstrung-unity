@@ -27,7 +27,7 @@ namespace Unstrung
         class Toy { public Shot o; public SpriteRenderer r; public int kind; public float t, s; } class Funnel { public Master m; public float x, y, h, wide = 1; public bool on; public readonly SpriteRenderer[] f = new SpriteRenderer[9], b = new SpriteRenderer[9]; }
         readonly Master[] ms = { }; Master focus; Master W_ => ms[0]; Master C_ => ms[1]; Master V_ => ms[2]; readonly Funnel tw = new Funnel(); readonly List<Toy> toys = new List<Toy>(); readonly SpriteRenderer hoopF, hoopB, stance, hole; readonly Material wakeMat; float roof, hoopT, hoopX, holeT, holeX, stanceA; 
 
-        public RollmasterTrio(Game g, Marker m) : base(g, m, new BossCfg { id = "rollmasters", music = "boss_optional", w = 68, h = 68, air = true, noPhysics = true, glints = 300, introTime = 1.7f, staged = true, meet = 7.6f, stagger = 95, staggerWindow = 2.4f, staggerTime = 1.5f, phases = new[] { .8f, .6f, .4f } })
+        public RollmasterTrio(Game g, Marker m) : base(g, m, new BossCfg { id = "rollmasters", music = "boss_rollmasters", w = 68, h = 68, air = true, noPhysics = true, glints = 300, introTime = 1.7f, staged = true, meet = 7.6f, stagger = 95, staggerWindow = 2.4f, staggerTime = 1.5f, phases = new[] { .8f, .6f, .4f } })
         {
             if (dead) return; faceTurns = false; roof = room.CeilingAbove(cx, groundY - 40); trigger = new Box(cx - 250, arena.y, 500, arena.h); wakeMat = new Material(Art.Unlit) { mainTexture = Art.Tex(B_ + "wake") }; wakeMat.mainTexture.wrapMode = TextureWrapMode.Repeat; ms = new Master[3];
             for (int i = 0; i < 3; i++)

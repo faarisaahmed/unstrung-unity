@@ -16,7 +16,7 @@ namespace Unstrung
         float clap, clapV, walkPh, wingPh, steady, beamT, hotHorn, tHorn; bool flying, busy, scrabble, wide, wasWide; readonly List<SpriteRenderer> under = new List<SpriteRenderer>(); Vector2 beamA, beamB; float[] roof; readonly LineRenderer beam; readonly SpriteRenderer[] ding = new SpriteRenderer[3]; readonly Light2D lamp;
 
         protected override IEnumerable<Box> Shape() { yield return BodyBox(); yield return Lump("head", -.8f, 0, 60, 46); }
-        public BrassBeetle(Game g, Marker m) : base(g, m, new BossCfg { id = "brassbeetle", music = "boss", w = 150, h = 128, glints = 140, introTime = 2.4f, stagger = 62, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(1, .84f, .59f) })
+        public BrassBeetle(Game g, Marker m) : base(g, m, new BossCfg { id = "brassbeetle", music = "boss_brassbeetle", w = 150, h = 128, glints = 140, introTime = 2.4f, stagger = 62, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(1, .84f, .59f) })
         {
             if (dead) return; var tex = Art.Tex("boss/brassbeetle.hum"); if (tex) tex.wrapMode = TextureWrapMode.Repeat; beam = Art.Thread(g.actors, 1, Art.Actor + 9); beam.sharedMaterial = Art.TexMat("boss/brassbeetle.hum"); beam.widthMultiplier = 1.4f; beam.numCapVertices = 0; beam.positionCount = 24; beam.enabled = false;
             for (int i = 0; i < 3; i++) { ding[i] = Art.Put(g.actors, "boss/brassbeetle.ding", Art.Actor + 5); ding[i].enabled = false; } trigger = new Box(cx - 400, arena.y, 800, arena.h); lamp = Art.Lamp(tr, new Color(1, .72f, .32f), 0, 8, new Vector2(0, 1.6f)); Bind();

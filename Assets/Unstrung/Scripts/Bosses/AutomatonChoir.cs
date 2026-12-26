@@ -23,7 +23,7 @@ namespace Unstrung
         readonly float mx, G, L0, L1, alcY, leadY, gap, baseSpeed; readonly Singer[] voices = new Singer[7]; readonly List<Sound> sounds = new List<Sound>(); readonly Fan[] fans = new Fan[3]; readonly Glyph[] glyphs = new Glyph[12]; readonly List<SpriteRenderer> hall = new List<SpriteRenderer>(), pipeGlow = new List<SpriteRenderer>(); SpriteRenderer restMat; readonly UnityEngine.Rendering.Universal.Light2D leadLamp, tockLamp; Transform armN; readonly Material cordMat, haloMat;
         Singer lead, pending; int silenced, songs, tick, woke = -1, glyphAt, fanAt; float clk, pulse, tempo = 1, gild, fury, clink, restX, restA, restTo, swing = .5f; bool chosen; readonly Vector3[] wp = new Vector3[24];
 
-        public AutomatonChoir(Game g, Marker m) : base(g, m, new BossCfg { id = "choir", music = "boss_mid", w = 60, h = 128, air = true, noPhysics = true, glints = 160, introTime = 1.7f, staged = true, meet = 5.4f, warn = new Color(1, .9f, .75f) })
+        public AutomatonChoir(Game g, Marker m) : base(g, m, new BossCfg { id = "choir", music = "boss_choir", w = 60, h = 128, air = true, noPhysics = true, glints = 160, introTime = 1.7f, staged = true, meet = 5.4f, warn = new Color(1, .9f, .75f) })
         {
             if (dead) return; faceTurns = false; float X = m.tx * 32 + 16, probe = groundY - 144, l = X, r = X; while (l > 32 && !room.Blocked(l - 4, probe, 4, 4)) l -= 4; while (r < room.PxW - 32 && !room.Blocked(r, probe, 4, 4)) r += 4; float top = groundY - 144; while (top > 32 && !room.Blocked(X, top - 4, 4, 4)) top -= 4;
             G = groundY; L0 = l; L1 = r; mx = (l + r) / 2; arena = new Box(l, top, r - l, G - top); trigger = new Box(mx - 380, 0, 760, room.PxH); alcY = G - Min((G - top) * .6f, 316); leadY = G - 90; gap = (r - l) * .76f / 6; baseSpeed = speedMul;
@@ -81,7 +81,7 @@ namespace Unstrung
         protected override void OnPhase(int n) { speedMul = baseSpeed * (1 + .06f * (n - 1)); Interrupt(KeyChange(n)); } bool keyed2, keyed3;
         IEnumerator KeyChange(int n)
         {   // every voice left climbs into the new key; the masks weep gold, then crack
-            hittable = false; AllHome(); if (n == 2 && !keyed2) { keyed2 = true; Mood("#c8b8ff", .74f, .8f); Rise(); } if (n == 3 && !keyed3) { keyed3 = true; keyed2 = true; Mood("#ff9c90", .56f, .8f); foreach (var r in risers) if (r.k < 0) r.k = 0; } Sfx("bossRoar", .9f); Shake(5, .6f); g.cam.Punch(1); foreach (var s in Living()) { s.glow = s.mouth = s.armsTo = 1; Tone(s.midi + 12 + (n - 1) * 2, .9f); Note(s); fx.Spark(s.x, s.y - 50, 6, s.c, 260); yield return .12f; }
+            hittable = false; AllHome(); if (n == 2 && !keyed2) { keyed2 = true; Mood("#c8b8ff", .74f, .8f); Rise(); Theme("boss_choir_2"); } if (n == 3 && !keyed3) { keyed3 = true; keyed2 = true; Mood("#ff9c90", .56f, .8f); foreach (var r in risers) if (r.k < 0) r.k = 0; } Sfx("bossRoar", .9f); Shake(5, .6f); g.cam.Punch(1); foreach (var s in Living()) { s.glow = s.mouth = s.armsTo = 1; Tone(s.midi + 12 + (n - 1) * 2, .9f); Note(s); fx.Spark(s.x, s.y - 50, 6, s.c, 260); yield return .12f; }
             Sfx("phase"); if (n == 3) { Sfx("bell", 1.2f, .6f); Shake(7, .5f); fx.Ring(mx, G - 140, 10, 300, .8f, Palette.Candle); fx.Spark(mx, G - 140, 20, Palette.Candle, 420); } yield return .8f; foreach (var s in voices) s.armsTo = 0; hittable = true;
         }
         protected override IEnumerator Staggered() { stunned = true; Sfx("bossHit"); if (lead != null) { lead.bowTo = 1.6f; lead.hushTo = 1; } yield return 1.6f; stunned = false; if (lead != null) lead.bowTo = lead.hushTo = 0; yield return .3f; }
@@ -314,7 +314,7 @@ namespace Unstrung
         /// The curtain comes together behind the last voice.
         IEnumerator Alone()
         {
-            AllHome(); hittable = false; Sfx("rustle", 1.4f, .6f); curtTo = 0; g.snd.Play("bell", .8f, .5f, 0); Mood("#8a7cd0", .24f, 1); yield return 1.1f; if (pending != null && pending.alive) { lead = null; SetLead(pending); } pending = null; if (lead == null) { var l = Living(); if (l.Count > 0) SetLead(l[0]); } if (lead == null) yield break; Go(lead, mx, G - 46, 0, 3); lead.glow = 1; yield return .9f; Sing(lead); Tone(lead.midi, 1, "bell"); lead.armsTo = 1; Shake(4, .5f); fx.Ring(lead.x, G - 120, 20, 320, .9f, lead.c); hittable = true; yield return .7f; lead.armsTo = 0;
+            AllHome(); hittable = false; Sfx("rustle", 1.4f, .6f); curtTo = 0; g.snd.Play("bell", .8f, .5f, 0); Mood("#8a7cd0", .24f, 1); yield return 1.1f; if (pending != null && pending.alive) { lead = null; SetLead(pending); } pending = null; if (lead == null) { var l = Living(); if (l.Count > 0) SetLead(l[0]); } if (lead == null) yield break; Go(lead, mx, G - 46, 0, 3); lead.glow = 1; yield return .9f; Theme("boss_choir_3"); Sing(lead); Tone(lead.midi, 1, "bell"); lead.armsTo = 1; Shake(4, .5f); fx.Ring(lead.x, G - 120, 20, 320, .9f, lead.c); hittable = true; yield return .7f; lead.armsTo = 0;
         }
 
         // ================================================================= the house

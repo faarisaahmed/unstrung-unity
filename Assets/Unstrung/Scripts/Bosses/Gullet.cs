@@ -21,7 +21,7 @@ namespace Unstrung
         // the Black Tide
         bool tide; float tideX, tideR, tideA; readonly List<Vector2Int> inked = new List<Vector2Int>();
 
-        public Gullet(Game g, Marker m) : base(g, m, new BossCfg { id = "gullet", music = "boss_mid", w = 90, h = 70, air = true, noPhysics = true, glints = 170, introTime = 2.4f, staged = true, meet = 6.5f, stagger = 70, staggerWindow = 2.4f, staggerTime = 1.5f })
+        public Gullet(Game g, Marker m) : base(g, m, new BossCfg { id = "gullet", music = "boss_gullet", w = 90, h = 70, air = true, noPhysics = true, glints = 170, introTime = 2.4f, staged = true, meet = 6.5f, stagger = 70, staggerWindow = 2.4f, staggerTime = 1.5f })
         {
             if (dead) return; faceTurns = false; float px0 = room.PxW / 2, G = groundY, top = float.NaN; for (int i = 1; i < 8; i++) { float X = arena.x + arena.w * i / 8; for (float Y = arena.y + 16; Y < arena.y + arena.h; Y += 32) if (Room.Liquid(room.AtPx(X, Y))) { float T = Mathf.Floor(Y / 32) * 32; top = float.IsNaN(top) ? T : Max(top, T); break; } }
             floor = GroundAt(px0, G - 40); wet = !float.IsNaN(top) && top < floor - 40; W = wet ? top : floor; groundY = W; float l = px0, r = px0, y1 = W - 144, up = W - 8; while (l > arena.x && !room.Blocked(l - 4, y1, 4, 4)) l -= 4; while (r < arena.x + arena.w && !room.Blocked(r, y1, 4, 4)) r += 4; while (up > arena.y && !room.Blocked(px0 - 2, up - 4, 4, 4)) up -= 4;

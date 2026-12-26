@@ -18,7 +18,7 @@ namespace Unstrung
         float tx, ty, homeY, flap, flapRate = 7, dive, inhaling, wake, fallV; bool drift = true; float spread, fold, beak, ground, open, lean, beat, reach;
         readonly SpriteRenderer shade;
 
-        public Galeharrow(Game g, Marker m) : base(g, m, new BossCfg { id = "galeharrow", music = "boss_optional", w = 140, h = 112, air = true, noPhysics = true, glints = 260, staged = true, meet = 7.2f, introTime = 1.9f, phases = new[] { .66f, .33f, .15f }, stagger = 70, staggerWindow = 2.4f, staggerTime = 1.6f, scale = SK, warn = new Color(.86f, .95f, 1) })
+        public Galeharrow(Game g, Marker m) : base(g, m, new BossCfg { id = "galeharrow", music = "boss_galeharrow", w = 140, h = 112, air = true, noPhysics = true, glints = 260, staged = true, meet = 7.2f, introTime = 1.9f, phases = new[] { .66f, .33f, .15f }, stagger = 70, staggerWindow = 2.4f, staggerTime = 1.6f, scale = SK, warn = new Color(.86f, .95f, 1) })
         {
             if (dead) return; homeY = Max(arena.y + 90, groundY - 218); At(Mid, homeY); tx = cx; ty = cy; Sky(); Jumped(); trigger = new Box(cx - 330, arena.y, 660, arena.h); Lit(280, Lamp, .8f, new Vector2(-1.8f, 1.2f)); lamp0 = Art.Lamp(g.actors, Lamp, 0, 11); stage.Add(lamp0.gameObject);
             shade = Art.Put(g.actors, "fx/soft", Art.Prop + 3, default, 1, 0, false); for (int i = 0; i < 3; i++) { arms[i] = Line("coil", .34f, Art.Prop + 4); arms[i].positionCount = sp.Length; arms[i].enabled = false; }

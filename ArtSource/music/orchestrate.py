@@ -130,8 +130,8 @@ class Score:
     # ------------------------------------------------------------------------------------------ figures
     def arp(s, E, how, role='arp', base=-.07):
         for part in how.split('+'):
-            nm, _, thin = part.partition('/'); nm, _, g = nm.partition('*'); nm, _, o = nm.partition('@'); o = int(o or 0) * 12; bl = base + (20 * math.log10(float(g)) / 24 if g else 0); r = rng(s.id, part, s.si); P = s.unit * 4
-            for i, (q, l, ns, v) in enumerate(E):
+            nm, _, thin = part.partition('/'); nm, _, g = nm.partition('*'); nm, _, o = nm.partition('@'); o = int(o or 0) * 12; bl = base + (20 * math.log10(float(g)) / 24 if g else 0); r = rng(s.id, part, s.si); P = s.unit * 4; tune = role == 'bells' and nm in orn.AGILE and len(E) > 1 and sum(len(e[2]) for e in E) < len(E) * 1.3
+            for i, (q, l, ns, v) in enumerate(orn.choose(E, s.st, s.scale, rng(s.id, 'orn', s.si, role, len(E)), s.A['orn'], s.fierce, s.spb, s.si > 2) if tune else E):
                 if thin and l <= 1 and q % int(thin): continue
                 for j, p in enumerate(sorted(ns)):
                     if nm == 'pizz': dk = 'pvc' if p + o < 54 else 'pva' if p + o < 66 else 'pvn'; own = 'kcp' if p + o < 62 else None
@@ -139,7 +139,12 @@ class Score:
                     k = fit(p + o, dk)
                     if k is None: continue
                     x = (q % P) / P; d = s.lev * .78 + .05 + bl + .06 * math.sin(math.pi * x) + {3: .07, 2: .035, 1: 0, 0: -.045, -1: -.08}[s.st(q)] + (p - 60) * .0015 + (v - 1) * .14 + r.normal(0, .022)
-                    t = s.sec(q) + j * (.018 if nm != 'pizz' else .006); ring = s.sec((q // s.unit + 1) * s.unit) - s.sec(q); dur = None if nm in ('kal', 'mar', 'psal', 'pizz', 'chime', 'glock', 'cel', 'xyl', 'celr') or nm in SHORT else max(.35, ring + .12)
+                    t = s.sec(q) + j * (.006 if nm == 'pizz' else .034 if l >= 4 and len(ns) > 2 and s.spb * l > .45 else .018); ring = s.sec((q // s.unit + 1) * s.unit) - s.sec(q); dur = None if nm in ('kal', 'mar', 'psal', 'pizz', 'chime', 'glock', 'cel', 'xyl', 'celr') or nm in SHORT else max(.35, ring + .12)
+                    m = orn.marks(v).strip("'_%a") if tune else ''
+                    if m:      # a bell's grace notes, damped at once
+                        for a, b, kk, _, _ in orn.spell(m, k, t, max(s.sec(q + l), t + .1), k + s.scale.step(p, q, 1) - p, k + s.scale.step(p, q, -1) - p, nm, t - (s.sec(E[i - 1][0]) if i else t - .3)):
+                            if abs(a - t) > .001 or b - a < .12: s.job(role, dk, 'hit', s.seg, a, kk, d - (.05 if b - a < .12 else .02), .1 if b - a < .12 else dur, .22 if b - a < .12 else .5)
+                        if '^' in m or '~' in m: continue      # those have struck the note itself already
                     s.job(role, dk, 'hit', s.seg, t, k, d, dur, .5)
                     if own: s.job(role, own, 'hit', s.seg, t + .004, k, d - .02, None, .5)
     def bells(s, E, how):

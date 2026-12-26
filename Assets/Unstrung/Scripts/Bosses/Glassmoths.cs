@@ -24,7 +24,7 @@ namespace Unstrung
         readonly SpriteRenderer veil, sun, both, shade, peep, rise; readonly SpriteRenderer[] stars = new SpriteRenderer[6], ticks = new SpriteRenderer[22];
         static readonly Color Gold = Palette.Css("#ffe08a"), Violet = Palette.Css("#c58cff"), Ink = Palette.Css("#3a2670"); const string B_ = "boss/glassmoths.";
 
-        public Glassmoths(Game g, Marker m) : base(g, m, new BossCfg { id = "glassmoths", rig = "-", music = "boss", w = 70, h = 60, air = true, noPhysics = true, stagger = 48, staggerWindow = 2.4f, staggerTime = 1.5f, glints = 180, introTime = 2, staged = true, meet = 7.6f, warn = new Color(1, .94f, .78f) })
+        public Glassmoths(Game g, Marker m) : base(g, m, new BossCfg { id = "glassmoths", rig = "-", music = "boss_glassmoths", w = 70, h = 60, air = true, noPhysics = true, stagger = 48, staggerWindow = 2.4f, staggerTime = 1.5f, glints = 180, introTime = 2, staged = true, meet = 7.6f, warn = new Color(1, .94f, .78f) })
         {
             if (dead) return; noPhysics = true; trigger = new Box(cx - 420, arena.y, 840, arena.h);
             for (int i = 0; i < 2; i++) { float X = cx + (i == 1 ? 150 : -150); var q = moths[i] = new Moth { idx = i, shadow = i == 1, x = X, y = GY - 215, sx = X, sy = GY - 215, flap = i * 1.7f, facing = i == 1 ? -1 : 1 }; q.root = Kit.Node("moth", g.actors); q.a = new Rig(q.root, "boss/glassmoths", Art.Actor + 3, 1); q.b = new Rig(q.root, "boss/glassmoths_dark", Art.Actor + 2, 1); q.shown = new Vector2(X, q.y); q.lamp = Art.Lamp(q.root, Palette.Css("#ffd98a"), 0, 9); }

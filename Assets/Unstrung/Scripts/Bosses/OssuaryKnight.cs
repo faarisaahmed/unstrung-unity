@@ -23,7 +23,7 @@ namespace Unstrung
         Pose t = Seat; float quick = 14; readonly Pose p = new Pose(1.55f, 2.95f, -84, 5, 1.12f, -.1f, 1.45f, -.75f, 30, -.75f, 1.75f, -20);
         float goal = -84; void Take(Pose q, bool strike = false) { t = q; goal = p.ang + Mathf.DeltaAngle(p.ang, q.ang); if (strike) { if (q == LowSwing) while (goal < p.ang) goal += 360; else while (goal > p.ang + 20) goal -= 360; } quick = strike ? 42 : 14; strikeT = strike ? .24f : 0; if (strike) sweep?.Clear(); } void Raised() => guard = !shieldless;
 
-        public OssuaryKnight(Game g, Marker m) : base(g, m, new BossCfg { id = "ossuaryknight", music = "boss", w = 80, h = 160, stagger = 50, staggerWindow = 2.2f, staggerTime = 1.3f, glints = 200, introTime = 2, staged = true, meet = 5.8f, warn = new Color(1, .83f, .63f) })
+        public OssuaryKnight(Game g, Marker m) : base(g, m, new BossCfg { id = "ossuaryknight", music = "boss_ossuaryknight", w = 80, h = 160, stagger = 50, staggerWindow = 2.2f, staggerTime = 1.3f, glints = 200, introTime = 2, staged = true, meet = 5.8f, warn = new Color(1, .83f, .63f) })
         {
             if (dead) return; Lit(240, null, 1, new Vector2(0, 3.4f)); if (rig == null) return; foreach (var n in new[] { "torso", "tabard", "pauldron", "pauldronF" }) trunk.Add(rig[n]); foreach (var n in new[] { "pyre.flame", "hornb", "jaw", "skull", "broken", "eyes.glow", "eye1", "eye2", "helm", "horna" }) head_.Add(rig[n]);
             Transform Lick(string on, float X, float Y) => Art.Put(rig[on], "boss/ossuaryknight.flame", rig.Sprite(on).sortingOrder, new Vector2(X, Y), 1, 0, false).transform; flames[0] = Lick("helm", .2f, 1.34f); flames[1] = Lick("pauldron", .35f, .86f); flames[2] = Lick("torso", -.19f, 1.13f);

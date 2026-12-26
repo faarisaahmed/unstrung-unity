@@ -17,7 +17,7 @@ namespace Unstrung
         bool shedding; float steady, rot, rotT, walkPh, spin, flip = 1, hotEye, nod, mane; bool skitter, spinning, aloft, wasWide; int wide; readonly List<SpriteRenderer> under = new List<SpriteRenderer>(); string surface = "floor"; int spinDir = 1, husk; float? ceil; Shot line; readonly List<Shot> burrs = new List<Shot>();
         readonly LineRenderer rope; readonly SpriteRenderer[] down = new SpriteRenderer[3]; readonly Light2D ember;
 
-        public MossMother(Game g, Marker m) : base(g, m, new BossCfg { id = "mossmother", music = "boss", w = 150, h = 130, glints = 90, introTime = 2.6f, stagger = 46, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(.78f, 1, .92f) })
+        public MossMother(Game g, Marker m) : base(g, m, new BossCfg { id = "mossmother", music = "boss_mossmother", w = 150, h = 130, glints = 90, introTime = 2.6f, stagger = 46, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(.78f, 1, .92f) })
         {
             DB.Minion("{\"id\":\"mm_broodling\",\"name\":\"Burrling\",\"hp\":8,\"dmg\":1,\"size\":[28,18],\"behavior\":\"crawler\",\"params\":{\"speed\":80,\"noLedge\":true},\"journal\":\"A Burrwarden seed left too long in warm moss. It hatches already hungry for something to cling to.\",\"kills\":10}");
             if (dead) return; faceTurns = false; flip = -facing; var tex = Art.Tex("boss/mossmother.rope"); if (tex) tex.wrapMode = TextureWrapMode.Repeat; rope = Art.Thread(g.actors, .13f, Art.Actor + 7); rope.sharedMaterial = Art.TexMat("boss/mossmother.rope"); rope.positionCount = 12; rope.enabled = false;

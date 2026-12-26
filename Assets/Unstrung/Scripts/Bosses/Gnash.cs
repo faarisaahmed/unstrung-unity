@@ -19,7 +19,7 @@ namespace Unstrung
         static readonly Vector2 Fold = new Vector2(14, -188), Raise = new Vector2(-64, -128), High = new Vector2(-92, -104), Swept = new Vector2(24, 13), Stuck = new Vector2(27, 9), Limp = new Vector2(52, 8), Plunge = new Vector2(40, 66);
         float sink, walk, ox, shiver, wake, strikeT; bool flying, frenzy; int airN; float moundX = -1, moundK; readonly List<Egg> eggs = new List<Egg>(); readonly SpriteRenderer mound, fissure; readonly SortingGroup order; readonly UnityEngine.Rendering.Universal.Light2D lamp;
 
-        public Gnash(Game g, Marker m) : base(g, m, new BossCfg { id = "gnash", music = "boss_keeper", w = 190, h = 124, glints = 300, introTime = 2, staged = true, meet = 7.4f, stagger = 80, staggerWindow = 2.4f, staggerTime = 1.4f, scale = .95f, warn = new Color(1, .82f, .4f) })
+        public Gnash(Game g, Marker m) : base(g, m, new BossCfg { id = "gnash", music = "boss_gnash", w = 190, h = 124, glints = 300, introTime = 2, staged = true, meet = 7.4f, stagger = 80, staggerWindow = 2.4f, staggerTime = 1.4f, scale = .95f, warn = new Color(1, .82f, .4f) })
         {
             if (dead) return; ox = x; DB.Minion(DroneJ); DB.Minion(LarvaJ); trigger = new Box(cx - 430, arena.y, 860, arena.h); Rest(); want[Crouch] = 1.5f; for (int i = 0; i < Count; i++) now[i] = want[i];
             mound = Art.Put(g.actors, A_ + "mound", Art.Actor + 3); fissure = Art.Put(g.actors, A_ + "fissure.glow", Art.Actor + 4, default, 1, 0, false); mound.enabled = fissure.enabled = false; if (rig == null) return; order = rig.root.GetComponent<SortingGroup>(); lamp = Art.Lamp(body, Honey, .8f, 7.5f, new Vector2(2.3f, 2.4f));

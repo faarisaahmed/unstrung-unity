@@ -21,7 +21,7 @@ namespace Unstrung
         readonly SpriteRenderer dark, gaze; readonly SpriteRenderer[] dEyes = new SpriteRenderer[3], shades = new SpriteRenderer[2];
         readonly Dictionary<string, SpriteRenderer> by = new Dictionary<string, SpriteRenderer>(); readonly Transform[] arms = new Transform[2], hands = new Transform[2], legs = new Transform[2], ears = new Transform[2], lids = new Transform[2], pins = new Transform[2];
 
-        public Hush(Game g, Marker m) : base(g, m, new BossCfg { id = "hush", music = "boss_mid", w = 140, h = 150, air = true, noPhysics = true, scale = S_, glints = 220, introTime = 1.7f, staged = true, meet = 5.4f, stagger = 52, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(.89f, .86f, 1) })
+        public Hush(Game g, Marker m) : base(g, m, new BossCfg { id = "hush", music = "boss_hush", w = 140, h = 150, air = true, noPhysics = true, scale = S_, glints = 220, introTime = 1.7f, staged = true, meet = 5.4f, stagger = 52, staggerWindow = 2.4f, staggerTime = 1.5f, warn = new Color(.89f, .86f, 1) })
         {
             if (dead) return; float mid = arena.x + arena.w / 2; ceil = room.CeilingAbove(mid, GY - 80); lo = arena.x + 80; hi = arena.x + arena.w - 80; top = Max(ceil + 90, arena.y + 90); hoverY = GY - 250;
             var spots = new List<float>(); perchY = GY; for (float X = cx - 320; X < cx + 320; X += 16) if (room.OnewayLanding(X - 4, 8, GY - 230, GY - 70) is float f) { spots.Add(X); perchY = f; } float at = cx; if (spots.Count > 0) at = (spots[0] + spots[spots.Count - 1]) / 2;   // asleep on the nearest low branch

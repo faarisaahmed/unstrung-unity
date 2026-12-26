@@ -17,7 +17,7 @@ namespace Unstrung
         // the pose: p eases toward t
         class Pose { public float crouch, rear, fang, flare, curl, tuck, open, sink, lunge; } readonly Pose p = new Pose { curl = 1 }, t = new Pose { curl = 1 };
 
-        public Wickwidow(Game g, Marker m) : base(g, m, new BossCfg { id = "wickwidow", music = "boss", w = 210, h = 120, noPhysics = true, stagger = 44, staggerWindow = 2.4f, staggerTime = 1.4f, glints = 140, introTime = 1.9f, staged = true, meet = 6.3f, warn = new Color(1, .81f, .55f) })
+        public Wickwidow(Game g, Marker m) : base(g, m, new BossCfg { id = "wickwidow", music = "boss_wickwidow", w = 210, h = 120, noPhysics = true, stagger = 44, staggerWindow = 2.4f, staggerTime = 1.4f, glints = 140, introTime = 1.9f, staged = true, meet = 6.3f, warn = new Color(1, .81f, .55f) })
         {
             if (dead) return; hangY = Max(arena.y + 80, groundY - 178 - h); startY = hangY - 84; y = startY; Jumped(); trigger = new Box(cx - 380, arena.y, 760, arena.h); glim = Art.Lamp(tr, Glow_, 0, 11.5f, new Vector2(0, 3.2f)); if (rig == null) return; Furnish();
             foreach (var n in new[] { "c0", "c1", "c2", "c3", "c4", "c5", "c6", "bulb", "cracks.glow", "c7", "c8", "c9", "thorax" }) body_.Add(rig[n]); foreach (var n in new[] { "veil", "ruff", "fangb", "fanga", "mask", "eyes.glow", "eye1", "eye2", "brow", "crack", "hole", "crown" }) head_.Add(rig[n]);

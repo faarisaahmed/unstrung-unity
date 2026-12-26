@@ -194,7 +194,7 @@ namespace Unstrung
         readonly Marker m; int wave = -1; float wait; readonly List<Foe> foes = new List<Foe>(); public Ambush(Game g, Marker m) : base(g, m.tx * 32, m.ty * 32 - 200, 64, 232, "ambush") { this.m = m; if (save.Has(m.args[0])) dead = true; }
         public override void Step(float dt)
         {
-            if (wave < 0) { if (b.Hits(bead.m.b)) { wave = 0; wait = .9f; g.SetArena(true); g.snd.Play("screech"); g.snd.Music("boss_gnarlknot"); } return; } foes.RemoveAll(f => f.dead); if (foes.Count > 0 || (wait -= dt) > 0) return; wave++;
+            if (wave < 0) { if (b.Hits(bead.m.b)) { wave = 0; wait = .9f; g.SetArena(true); g.snd.Play("screech"); g.snd.Music("boss"); } return; } foes.RemoveAll(f => f.dead); if (foes.Count > 0 || (wait -= dt) > 0) return; wave++;
             if (wave >= m.args.Length) { dead = true; g.SetArena(false); save.Set(m.args[0]); save.Write(); g.snd.Play("unlock", 1.3f); g.snd.Music(room.music); g.SlowMo(.35f, .7f); Glint.Burst(g, bead.cx, bead.cy - 120, 18); return; }
             wait = .7f; foreach (var s in m.args[wave].Split(';')) { var p = s.Split(','); var f = Foe.At(g, "fray_" + p[0], int.Parse(p[1]), int.Parse(p[2])); foes.Add(f); g.Add(f); g.fx.Ring(f.cx, f.cy, 50, 6, .35f, Palette.Red); g.fx.Bits(f.cx, f.cy, 10, Palette.Red); }
         }

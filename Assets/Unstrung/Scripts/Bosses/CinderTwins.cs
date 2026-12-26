@@ -35,7 +35,7 @@ namespace Unstrung
         class Wheel { public float x, y, vx, ang, px, py, pang; } class Mark_ { public float x, t; } class Decal { public SpriteRenderer r; public float t, max; public Action<Decal, float> tick; }
         readonly Twin ash, ember; readonly Twin[] twins = { }; Wheel wheel; readonly List<Mark_> marks = new List<Mark_>(); readonly List<Decal> decals = new List<Decal>(); readonly SpriteRenderer disc, fringe; readonly LineRenderer lane; readonly Material laneMat, wakeMat; float laneT, laneMax, dim = 1; readonly SpriteRenderer[] held = { };
 
-        public CinderTwins(Game g, Marker m) : base(g, m, new BossCfg { id = "cindertwins", music = "boss_optional", w = 60, h = 60, glints = 220, staged = true, meet = 7, introTime = 1.8f, phases = new[] { .68f, .4f, .2f }, noPhysics = true, warn = Css("#ffc482") })
+        public CinderTwins(Game g, Marker m) : base(g, m, new BossCfg { id = "cindertwins", music = "boss_cindertwins", w = 60, h = 60, glints = 220, staged = true, meet = 7, introTime = 1.8f, phases = new[] { .68f, .4f, .2f }, noPhysics = true, warn = Css("#ffc482") })
         {
             if (dead) return; faceTurns = false; float mid = cx; trigger = new Box(mid - 420, arena.y, 840, arena.h); Material Strip_(string a) { var q = new Material(Art.Unlit) { mainTexture = Art.Tex(Art_ + a) }; q.mainTexture.wrapMode = TextureWrapMode.Repeat; return q; } laneMat = Strip_("lane"); wakeMat = Strip_("wake");
             Twin Make(bool a, float X)
@@ -409,7 +409,7 @@ namespace Unstrung
         {   // she goes out. The hall was only ever warm because of her
             hittable = false; var a = ash; var e = ember; foreach (var q in g.ents) if (q is Shot z && !z.friendly) z.dead = true; e.air = false; e.y = Min(e.y, GY - e.h); a.Go(Leap(a, e.cx + (a.cx < e.cx ? -70 : 70), 60, .4f)); widow = true; e.pose = "tired"; g.SlowMo(.4f, .4f); Sfx("glassHit"); Sfx("shrink", 1.2f, .7f); fx.Fluff(e.cx, e.y + 20, 24, Grey, 200); fx.Spark(e.cx, e.y, 20, Hot, 380); Mood("#5a6284", .1f, 1.3f); g.snd.Music(null); yield return Join(); a.facing = Sign(e.cx - a.cx); e.pose = "fall"; a.pose = "sleep"; coldTo = 1; ashTo = 1; yield return .5f; Cool(); Sfx("rustle", .8f, .6f); yield return 1.1f;
             // he takes the other half of the shears off her, and gets up
-            rung = true; a.pose = "windup"; a.tele = .8f; Sfx("clink", 1.4f, .6f); yield return .45f; g.snd.Music(cfg.music); Sfx("bossRoar", 1.2f, .8f); Shake(9, .6f); g.cam.Punch(1); Light(.8f); fx.Ring(a.cx, a.cy, 20, 340, .7f, Hot); fx.Spark(a.cx, a.cy, 34, Hot, 560); yield return .45f; a.pose = "idle"; hittable = true; turn = 0;
+            rung = true; a.pose = "windup"; a.tele = .8f; Sfx("clink", 1.4f, .6f); yield return .45f; Theme("boss_cindertwins_2"); Sfx("bossRoar", 1.2f, .8f); Shake(9, .6f); g.cam.Punch(1); Light(.8f); fx.Ring(a.cx, a.cy, 20, 340, .7f, Hot); fx.Spark(a.cx, a.cy, 34, Hot, 560); yield return .45f; a.pose = "idle"; hittable = true; turn = 0;
         }
         bool rung;
         protected override void OnPhase(int p) { if (p == 2) Interrupt(Kindle()); if (p == 3) { speedMul *= 1.06f; Interrupt(Rise()); } if (p == 4) { speedMul *= 1.05f; Interrupt(Widow()); } }

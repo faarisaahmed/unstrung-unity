@@ -21,7 +21,7 @@ namespace Unstrung
         readonly List<GameObject> mine = new List<GameObject>();
         bool gone = true, soft, bare, air_; int host = -1;
 
-        public LintKing(Game g, Marker m) : base(g, m, new BossCfg { id = "lintking", music = "boss_optional", w = 84, h = 176, stagger = 72, staggerWindow = 2.4f, staggerTime = 1.9f, glints = 220, introTime = 1.7f, staged = true, meet = 8.2f, phases = new[] { .74f, .48f, .25f }, warn = new Color(.9f, .96f, .55f) })
+        public LintKing(Game g, Marker m) : base(g, m, new BossCfg { id = "lintking", music = "boss_lintking", w = 84, h = 176, stagger = 72, staggerWindow = 2.4f, staggerTime = 1.9f, glints = 220, introTime = 1.7f, staged = true, meet = 8.2f, phases = new[] { .74f, .48f, .25f }, warn = new Color(.9f, .96f, .55f) })
         {
             if (dead) return; Flat(); trigger = new Box(cx - 420, arena.y, 840, arena.h);
             if (rig != null) foreach (var r in rig.root.GetComponentsInChildren<SpriteRenderer>(true)) { string n = r.name.Substring(A_.Length); if (!parts.TryGetValue(n, out var l)) parts[n] = l = new List<SpriteRenderer>(); l.Add(r); r.sortingOrder *= 10; }

@@ -21,7 +21,7 @@ namespace Unstrung
 
         Color Wine => Palette.Css(frenzy ? "#e0405a" : "#b02a50"); static readonly Color Bile = Palette.Css("#eef58c");
 
-        public Petalmaw(Game g, Marker m) : base(g, m, new BossCfg { id = "petalmaw", music = "boss", w = 150, h = 250, stagger = 40, staggerWindow = 2.4f, staggerTime = 1.4f, glints = 160, introTime = 1.9f, staged = true, meet = 7.2f, noPhysics = true, warn = new Color(.93f, .98f, .67f) })
+        public Petalmaw(Game g, Marker m) : base(g, m, new BossCfg { id = "petalmaw", music = "boss_petalmaw", w = 150, h = 250, stagger = 40, staggerWindow = 2.4f, staggerTime = 1.4f, glints = 160, introTime = 1.9f, staged = true, meet = 7.2f, noPhysics = true, warn = new Color(.93f, .98f, .67f) })
         {
             if (dead) return; trigger = new Box(cx - 64, arena.y, 128, arena.h); feetRate = 200; speedMul *= 1.13f; Lay(); at0 = Flo(cx); sink = Deep; Build(); buds.Add(NewBud(cx, 1.25f, 1)); buds[0].grow = 1; for (int i = 0; i < 8; i++) { int d = i < 4 ? -1 : 1; teeth.Add(Art.Put(g.actors, "boss/petalmaw.barb", Art.Actor + 6, U.W(cx + d * (66 + i % 4 * 30), GY + 4), .34f + i % 4 * .05f, 90 + d * (8 + i % 4 * 5))); }
         }
