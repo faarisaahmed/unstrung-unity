@@ -4,7 +4,7 @@ NEW IN THIS ROUND
 TinySOL 6.0 -- single notes by orchestral soloists, recorded at Ircam (violin, viola, cello, contrabass, flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba)
     Carmine Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Levy, Joshua Fineberg, Yan Maresz.  CC BY 4.0
     https://zenodo.org/records/3685367   DOI 10.5281/zenodo.3632192   https://creativecommons.org/licenses/by/4.0/
-    Changed: played, slurred, given vibrato and mixed into arrangements.
+    Changed: played, given vibrato and mixed into arrangements.
 Versilian Community Sample Library (VCSL) and VSCO 2 Community Edition, further instruments -- upright pianos, kalimbas, marimba, vibraphone, dan tranh, organ, frame drums, timpani, section strings
     Versilian Studios and contributors.  CC0 1.0   https://github.com/sgossner/VCSL   https://github.com/sgossner/VSCO-2-CE
     For the late bosses' own themes also: VSCO 2 CE and VSCO 1 percussion (anvil, brake drum, triangles, tambourine, sleigh bells, bell tree, guiro, claves, slapstick, slit drums, cymbals, gong), short winds, muted trumpet, xylophone; VCSL ratchet.  CC0 1.0
@@ -14,4 +14,7 @@ Karoryfer Samples and bigcat Instruments, solo cello by Kamila Borowiak (short a
 Etherealwinds Harp II: Community Edition, Versilian Studios.  CC BY 4.0
 Sonatina Symphonic Orchestra, Mattias Westlund, maintained by Peter Eastman (choir and celesta).  CC Sampling Plus 1.0
 OpenAIR library, Audiolab, University of York (concert halls and churches).  CC BY 4.0
-NO LONGER USED IN THE MUSIC: VocalSet, Iowa.
+VocalSet: A Singing Voice Dataset, Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo (the solo singers in the bosses' themes: female 2, 5, 8 and male 3, 6).  CC BY 4.0
+    https://zenodo.org/records/1193957   DOI 10.5281/zenodo.1193957   https://creativecommons.org/licenses/by/4.0/
+    Changed: cut into single notes, tuned, lengthened and mixed into arrangements.
+NO LONGER USED IN THE MUSIC: Iowa.

@@ -1,8 +1,8 @@
 """The late bosses' own themes, written down as text. python -I late.py -> puts them into tunes.json beside the older tunes (which it never touches; if dump.mjs is ever run again, run this after it).
-Melody: "Bb2:6 E3 Eb3:2" = note:sixteenths (the length stays until changed), '-' rest, '!' leaned on, '?' soft, '|' bar line (checked). Chords: "Bbm:20 F7". Figures: one sign a step, digits = chord notes counted from the bottom, '-' held, '.' rest.
+Melody: "Bb2:6 E3 Eb3:2" = note:sixteenths (the length stays until changed), '-' rest, '!' leaned on, '?' soft, ornaments as in orch/orn.py, '|' bar line (checked). Chords: "Bbm:20 F7". Figures: one sign a step, digits = chord notes counted from the bottom, '-' held, '.' rest.
 Bass: r root, R octave above, 5 fifth above, 4 fifth below, d the tritone. Drums: x hit, X hard, o soft; names are explained in orchestrate.py (drums, EXTRA)."""
-import itertools, json, os, re
-HERE = os.path.dirname(os.path.abspath(__file__)); L = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+import itertools, json, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, 'orch')); from orn import V, marks; MARKS = ",;=^~%$a'_"; L = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 Q = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'M7': (0, 4, 7, 11), 'mM7': (0, 3, 7, 11), 'dim': (0, 3, 6), 'dim7': (0, 3, 6, 9), 'hd': (0, 3, 6, 10), 'sus4': (0, 5, 7), 'sus2': (0, 2, 7), '6': (0, 4, 7, 9), 'm6': (0, 3, 7, 9), '5': (0, 7), '7b9': (0, 4, 10, 1), 'b5': (0, 4, 6), 'add9': (0, 4, 7, 2), 'm9': (0, 3, 7, 2), '+': (0, 4, 8), 'x': (0, 6)}
 def pc(s): return (L[s[0]] + s.count('#') - s[1:].count('b')) % 12
 def midi(s): m = re.fullmatch(r'([A-G])([#b]*)(-?\d)', s); return L[m[1]] + m[2].count('#') - m[2].count('b') + 12 * (int(m[3]) + 1)
@@ -23,9 +23,12 @@ def M(txt, U=None):
     e = []; q = 0; d = 4
     for w in txt.split():
         if w == '|': assert not U or q % U == 0, f'bar line at {q} (bar {U}): {txt[:300]}'; continue
-        v = 1
-        if w[-1] in '!?': v = 1.35 if w[-1] == '!' else .55; w = w[:-1]
-        if ':' in w: w, x = w.split(':'); d = int(x)
+        v = 1; w, _, x = w.partition(':')
+        if x[-1:] in ('!', '?'): w += x[-1]; x = x[:-1]
+        if x: d = int(x)
+        m = ''.join(c for c in w if c in MARKS); w = ''.join(c for c in w if c not in MARKS)
+        if '!' in w or '?' in w: v = 1.35 if '!' in w else .55; w = w.replace('!', '').replace('?', '')
+        if m: v = V(v, m)
         if w != '-': e.append([q, d, [midi(x) for x in w.split('+')], v])
         q += d
     assert not U or q % U == 0, f'{q} steps do not fill bars of {U}: {txt[:300]}'; return P(e, q)
@@ -98,7 +101,7 @@ class Tune:
     def sec(s, name, bars, pace=1, split=None, **tr):
         if split: a, b, at = split; s.sec(a, bars, pace, **{k: v[0:at] for k, v in tr.items()}); return s.sec(b, bars, pace, **{k: v[at:v.n] for k, v in tr.items()})     # one stretch written down, two sections with their own loudness and players
         n = {k: v.n for k, v in tr.items()}; assert len(set(n.values())) == 1, (s.id, name, n)
-        s.d['seq'].append(name); s.d['pats'][name] = dict(len=next(iter(n.values())), tr={k: v.e for k, v in tr.items()}, lens=n, bars=[[a, list(b)] for a, b in bars], pace=pace)
+        s.d['seq'].append(name); s.d['pats'][name] = dict(len=next(iter(n.values())), tr={k: [[a, b, c, float(d)] + ([marks(d)] if marks(d) else []) for a, b, c, d in v.e] for k, v in tr.items()}, lens=n, bars=[[a, list(b)] for a, b in bars], pace=pace)
         for k in tr: s.d['inst'].setdefault(k, {})
 
 # ==================================================================================================== Inkwraith: something in the walls

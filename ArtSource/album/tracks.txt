@@ -4,31 +4,50 @@ fray | The Fray | The Fray, where the strand snapped
 boss_gnarlknot | Gnarlknot | The fight with Gnarlknot
 victory | Victory | A keeper falls
 hollows | Mossbell Hollows | Mossbell Hollows, caverns of the old bells
-boss | The Burrwarden | The fights with the Burrwarden, Brass Beetle, Petalmaw, the Twin Glassmoths, Wickwidow and the Ossuary Knight
+boss_mossmother | The Burrwarden | The fight with the Burrwarden, who clings to everything
+boss_brassbeetle | Brass Beetle | The fight with the Brass Beetle, bellmaker's folly
+boss | Shut In | When the gates close and they all come at once
 town | Spindletown | Spindletown, last lamps above the dark
-boss_optional | The Rollmaster Trio | The fights with the Rollmaster Trio, the Lint King, the Cinder Twins, the Reflection and Galeharrow
+boss_rollmasters | Whirl, Carom, Vortice | The fight with the Rollmaster Trio
 gardens | Glasswing Gardens | Glasswing Gardens, the greenhouse of the moths
+boss_petalmaw | Petalmaw | The fight with Petalmaw, who sings it
+boss_glassmoths | Lumen & Lacuna | The fight with the Twin Glassmoths
 catacombs | Tallow Catacombs | Tallow Catacombs, where the wax remembers
+boss_wickwidow | Wickwidow | The fight with Wickwidow, who sings it
+boss_ossuaryknight | Ossuary Knight | The fight with the last of the Wax Guard
 hushwood | Hushwood | Hushwood, where one speaks softly
+boss_sporecap | Sporecap Elder | The fight with the Sporecap Elder, the softest voice
+boss_hush | Hush | The fight with Hush, the owl without a sound
 bastion | The Pinworks | The Pinworks, where every needle was forged
-boss_mid | The Treadle Colossus | The fights with the Treadle Colossus, the Tin Choir, Sporecap Elder, Hush, Gullet and Brine Matron
+boss_gearwright | The Treadle Colossus | The fight with the Treadle Colossus
+boss_choir | The Tin Choir | The fight with the Tin Choir, who sing it
+boss_choir_2 | The Tin Choir, New Key | The second act of the fight with the Tin Choir
+boss_choir_3 | One Voice | The last voice of the Tin Choir
 dunes | Dustmote Dunes | Dustmote Dunes, the kingdom of fluff
+boss_lintking | The Lint King | The fight with the Lint King
 boss_hoarder | Glint Hoarder | The fight with the Glint Hoarder
 cistern | Brine Cistern | Brine Cistern, the drowned reservoir
+boss_gullet | Gullet | The fight with Gullet, the Cistern Leviathan
+boss_brinematron | Brine Matron | The fight with the Brine Matron, mother of tides
 kilns | Ashen Kilns | Ashen Kilns, the glassmakers' furnace
+boss_cindertwins | Ash & Ember | The fight with the Cinder Twins
+boss_cindertwins_2 | Ash | The fight with the twin who is left
 boss_vitrius | Vitrius | The fight with Vitrius, the Glassblower
 mirror | Mirrored Deep | Mirrored Deep, every bead, twice
+boss_reflection | The Reflection | The fight with the Reflection
 boss_prismwarden | Prism Warden | The fight with the Prism Warden
 bellfry | Bellfry Heights | Bellfry Heights, above the clouds
-boss_keeper | Carillon | The fights with Carillon, the Great Bell, and Broodmother Gnash
+boss_galeharrow | Galeharrow | The fight with Galeharrow, wind without rest
+boss_carillon | Carillon | The fight with Carillon, the Great Bell
 archive | Silken Archive | Silken Archive, where all that was woven is kept
-boss_quill | Archivist Quill | The fight with Archivist Quill
 boss_inkwraith | Inkwraith | The fight with the Inkwraith
+boss_quill | Archivist Quill | The fight with Archivist Quill
 warrens | Rotgut Warrens | Rotgut Warrens, the hive beneath
 boss_stingercourt | The Stinger Court | The fight with the Stinger Court
+boss_gnash | Broodmother Gnash | The fight with Broodmother Gnash
 frost | Frostlit Reliquary | Frostlit Reliquary, the cold shrine
-boss_rimehorn | Rimehorn | The fight with Rimehorn, the Frozen Stag
 boss_sentinel | Frostbound Sentinel | The fight with the Frostbound Sentinel
+boss_rimehorn | Rimehorn | The fight with Rimehorn, the Frozen Stag
 loom | The Loom Below | The Loom Below, where the world was woven
 boss_weaver | The Weaver | The fight with the Weaver
 boss_weaver_2 | The Weaver, Part Two | The end of the fight with the Weaver

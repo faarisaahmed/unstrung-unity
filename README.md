@@ -62,7 +62,8 @@ Open the folder in Unity 6000.0.50f1 and press Play, or use the menu item **Unst
 
 Music is rendered from these recordings (the sample libraries themselves are not in this repo):
 
-- TinySOL 6.0 by C. E. Cella, D. Ghisi, V. Lostanlen, F. Lévy, J. Fineberg and Y. Maresz, recorded at Ircam ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Zenodo](https://zenodo.org/records/3685367)); played, slurred, given vibrato and mixed
+- TinySOL 6.0 by C. E. Cella, D. Ghisi, V. Lostanlen, F. Lévy, J. Fineberg and Y. Maresz, recorded at Ircam ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Zenodo](https://zenodo.org/records/3685367)); played, given vibrato and mixed
+- VocalSet by J. Wilkins, P. Seetharaman, A. Wahl and B. Pardo, solo singers ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Zenodo](https://zenodo.org/records/1193957)); cut into notes, tuned, lengthened and mixed
 - Sonatina Symphonic Orchestra by Mattias Westlund, maintained by Peter Eastman (CC Sampling Plus 1.0)
 - Etherealwinds Harp II: Community Edition by Versilian Studios (CC BY 4.0)
 - VSCO 2 Community Edition and VCSL by Versilian Studios and Ivy Audio

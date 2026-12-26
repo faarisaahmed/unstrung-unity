@@ -1,5 +1,5 @@
 """People playing. A Player holds one instrument and plays one line: it chooses its recordings (never the one it just used, nor the one its neighbour
-is using), slurs by letting two recordings follow the same finger from pitch to pitch, turns the bow when the bow runs out, starts vibrato
+is using), joins two notes by letting the old one go as the new one speaks (neither ever leaves its own pitch), turns the bow when the bow runs out, starts vibrato
 after the note has settled, speaks fast on short notes and slowly on soft long ones, and shapes loudness with the layer it picked, its gain and its brightness."""
 import hashlib, math
 import numpy as np
@@ -15,6 +15,7 @@ def bend(y, pos):
     pos = pos[pos < len(y) - 4]; i = pos.astype(np.int64); f = (pos - i)[:, None].astype(np.float32); y0, y1, y2, y3 = y[np.maximum(i - 1, 0)], y[i], y[i + 1], y[i + 2]
     return ((((y3 - y0) * .5 + 1.5 * (y1 - y2)) * f + (y0 - 2.5 * y1 + 2 * y2 - .5 * y3)) * f + .5 * (y2 - y0)) * f + y1
 
+JOIN = .028      # seconds in which one note hands over to the next
 class Take:
     """One recording being used for one note (or one bow of it)."""
     __slots__ = ('s', 't0', 'off', 'n', 'cents', 'gain', 'tilt')
@@ -43,8 +44,8 @@ class Hall:
 CLICK = signal.butter(2, 3500, 'hp', fs=SR, output='sos')
 RANGE = {}   # how many dB lie between nothing and everything
 class Player:
-    def __init__(s, name, pool, id, rangedb=26, vib=0, rate=5.4, cents=0., lag=0., pan=None, colour=0., own=None, glide=1., air=0., spread=1.6, vibam=.5, calm=None):
-        s.name, s.pool, s.r, s.R, s.vib, s.rate, s.cents, s.lag, s.pan, s.glide, s.spread, s.vibam = name, P.pool(pool), rng(id, name), rangedb, vib, rate, cents, lag, pan, glide, spread, vibam; s.id = id; s.air = air; s.layer = None; s.calm = calm
+    def __init__(s, name, pool, id, rangedb=26, vib=0, rate=5.4, cents=0., lag=0., pan=None, colour=0., own=None, air=0., spread=1.6, vibam=.5, calm=None):
+        s.name, s.pool, s.r, s.R, s.vib, s.rate, s.cents, s.lag, s.pan, s.spread, s.vibam = name, P.pool(pool), rng(id, name), rangedb, vib, rate, cents, lag, pan, spread, vibam; s.id = id; s.air = air; s.layer = None; s.calm = calm
         s.used = []; s.desk = own if own is not None else []   # desk: what the neighbours have in their hands
         q = rng(id, name, 'body'); s.body = [signal.butter(1, 1)] if False else None
         if colour:   # another instrument out of the same recordings: its own two or three resonances
@@ -85,12 +86,13 @@ class Player:
             D = max(.05, t1 - t0); d0 = float(dyn(t0 + min(.25, D / 2))); d0 = min(1, max(.03, d0 + q.get('acc', 0))); key = q['p']; iv = abs(N[i - 1]['p'] - key) if i else 0
             smp = s.pick(key, d0, tag if q['join'] in ('slur',) else None, need=D, r=r); tag = smp.tag; ratio = 2 ** ((key - smp.key) / 12)
             # how it begins
-            if q['join'] == 'slur': x = tr = s.glide * (.052 + .0065 * min(iv, 12)) * r.uniform(.85, 1.3) * (1.5 if iv in (3, 4, 5, 7) and D > .55 and r.random() < .3 * s.glide else 1); x = min(x, .45 * D, .45 * (T[i] - T[i - 1])); tr = x; pre = x / 2; off = smp.at(-3) + r.uniform(.04, .2); att = x
-            elif q['join'] == 'turn': x = r.uniform(.12, .22) * soft ** .5; x = min(x, .4 * D); pre = x / 2; off = smp.at(-4) + r.uniform(0, .06); att = x; tr = 0
+            if q['join'] == 'slur': x = min(JOIN, .45 * D, .45 * (T[i] - T[i - 1])); pre = x / 2; off = smp.at(-3) + (r.uniform(.3, .45) if s.name[:2] == 'ch' else r.uniform(.04, .2)); att = x
+            elif q['join'] == 'turn': x = r.uniform(.12, .22) * soft ** .5; x = min(x, .4 * D); pre = x / 2; off = smp.at(-4) + r.uniform(0, .06); att = x
             else:
-                want = np.clip(.10 + .30 * D * (1.15 - d0) * soft, .03, .55 if soft > 1 else .34) * (.55 if q['join'] == 'bow' else 1); body = smp.at(-3.5); on = smp.on; off = max(on, body - want * ratio); att = .012 if off <= on + .02 else min(want * .7, .16); say = max(0., (smp.at(-11) - off) / ratio); pre = min(.12, say * .75 + (att * .35 if off > on + .02 else 0)); tr = 0; x = 0
+                want = np.clip(.10 + .30 * D * (1.15 - d0) * soft, .03, .55 if soft > 1 else .34) * (.55 if q['join'] == 'bow' else 1); body = smp.at(-3.5); on = smp.on; off = max(on, body - want * ratio); att = .012 if off <= on + .02 else min(want * .7, .16); say = max(0., (smp.at(-11) - off) / ratio); pre = min(.12, say * .75 + (att * .35 if off > on + .02 else 0)); x = 0
+                if s.name[:2] == 'ch': off = max(off, on + .2); att = .1; pre = .05      # the recorded singers feel their way up to a note: come in once they are there
             # how it ends
-            if jn == 'slur': nxiv = nx['p'] - key; D2 = nx['e'] - nx['t']; tail = .06; end = 'x'
+            if jn == 'slur': tail = .06; end = 'x'
             elif jn == 'turn': tail = .14; end = 'x'
             elif jn == 'bow': tail = r.uniform(.05, .09); end = 'lift'
             else: tail = float(np.clip(.09 + .16 * min(D, 1.6), .08, .34)) * (1.35 if q.get('last') else 1) * soft ** .5; end = 'ring'
@@ -103,17 +105,14 @@ class Player:
             if L > .7: amp = min(1, L / 2.2) * (.055 + .03 * r.random()); pk = .42 + .16 * r.random(); d = d + amp * (np.where(u < pk, np.sin(np.pi / 2 * u / pk), np.cos(np.pi / 2 * (u - pk) / (1 - pk))) - .45) - (.07 * u ** 3 if q.get('last') else 0)
             d = np.clip(d, .02, 1.05); lv = s.R * (d - 1); ei = np.clip(((off + (tt + pre) * ratio) * 100).astype(int), 0, len(smp.env) - 1); w = np.ones(61) / 61; ev = np.convolve(np.pad(np.clip(smp.env[ei], -9, 6), 30, mode='edge'), w, 'valid'); lv = lv - .55 * ev * smooth((tt - .25) / .5)
             g = db(lv)
-            if q['join'] in ('slur', 'turn'): g = g * np.sin(np.pi / 2 * np.clip((tt + pre) / max(x, .01), 0, 1)) * (1 - (.1 if q['join'] == 'slur' else .16) * np.exp(-(tt / .05) ** 2))
+            if q['join'] in ('slur', 'turn'): g = g * np.sin(np.pi / 2 * np.clip((tt + pre) / max(x, .01), 0, 1)) * (1 - (.22 if q['join'] == 'slur' else .16) * np.exp(-(tt / .035) ** 2))
             else: g = g * smooth((tt + pre) / max(att, .005))
             if end == 'x':
-                x2 = s.glide * (.052 + .0065 * min(abs(nx['p'] - key), 12)) if jn == 'slur' else .17; x2 = min(x2, .45 * D, .45 * (nx['e'] - nx['t'])); g = g * np.cos(np.pi / 2 * np.clip((tt - D + x2 / 2) / x2, 0, 1))
+                x2 = JOIN if jn == 'slur' else .17; x2 = min(x2, .45 * D, .45 * (nx['e'] - nx['t'])); g = g * np.cos(np.pi / 2 * np.clip((tt - D + x2 / 2) / x2, 0, 1))
             elif end == 'lift': g = g * (1 - smooth((tt - D + tail * .8) / tail))
             else: v = np.maximum(tt - D + tail * .35, 0) / tail; g = g * np.exp(-2.3 * v - 1.1 * v ** 2)
             # pitch: the hand
             c = np.full(m, s.cents + r.normal(0, 1.6)); c += wander(r, m) * 2.2
-            if q['join'] == 'slur': c += (N[i - 1]['p'] - key) * 100 * (1 - smooth((tt + tr / 2) / max(tr, .01)))
-            elif q['join'] == 'new' and s.glide > .5 and D > .3 and r.random() < .35: c -= r.uniform(8, 26) * np.exp(-np.maximum(tt, 0) / .05)
-            if end == 'x' and jn == 'slur': c += nxiv * 100 * smooth((tt - D + x2 / 2) / x2)
             tilt = 11 * (d - smp.dyn) + s.air
             if s.vib and L > .32:
                 need = max(0, s.vib * (.75 + .5 * float(np.clip(d0, 0, 1))) - smp.vib * .9)

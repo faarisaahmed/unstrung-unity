@@ -101,6 +101,8 @@ POOLS = {   # name: (kind, how to find the files)
     'chf': ('sus', lambda: [(p, key_of('-' + os.path.basename(p).split('-')[-1]), .5, 'a') for p in sorted(glob.glob(os.path.join(LIB, SSO, 'Samples', 'Chorus', 'chorus-female-*')))]),
     'chm': ('sus', lambda: [(p, key_of('-' + os.path.basename(p).split('-')[-1]), .5, 'a') for p in sorted(glob.glob(os.path.join(LIB, SSO, 'Samples', 'Chorus', 'chorus-male-*')))]),
 }
+for _n, _w in dict(solof='female5', solof2='female8', solof3='female2', solom='male6', solom2='male3').items():     # singers who sing alone (voices.py); a new vowel now and then, like words
+    POOLS[_n] = ('sus', lambda w=_w: [(p, float(q[1]), DY[q[2]] + .15 * (q[2] in ('p', 'pp')), q[0]) for p in sorted(glob.glob(os.path.join(CACHE, 'voices', w, '*.wav'))) for q in [os.path.basename(p).split('_')]])
 def pc(*pats):   # drums: files relative to the libraries, each with the shelf (key) it stands on
     out = []
     for key, pat in pats:
