@@ -38,7 +38,8 @@ namespace Unstrung
             if (open >= 0) { open += dt / .8f; if (s != null && open > .35f) s.active = false; if (open >= 1) dead = true; return; } told -= dt; shy = Mathf.MoveTowards(shy, 0, dt * 3);
             if (back != "" && (back == "left" ? bead.cx < cx : back == "right" ? bead.cx > cx : back == "up" ? bead.cy < cy : bead.cy > cy)) { Undo(false); return; }   // from the far side it just comes unpicked
             if (s != null && s.box.Hits(bead.m.b)) { if (lying) bead.m.b.y = bead.cy < cy ? y - bead.m.b.h - 1 : y + h + 1; else bead.m.b.x = bead.cx > cx ? x + w + 1 : x - bead.m.b.w - 1; } if (held != null && held.dead) { dead = true; return; }
-            var z = new Box(x - 30, y - 30, w + 60, h + 60); if (bead.Working(by, z)) { Undo(true); return; }
+            // one overhead has to be reached at the top of a hop
+            float low = lying ? 56 : 30; var z = new Box(x - 30, y - low, w + 60, h + low * 2); if (bead.Working(by, z)) { Undo(true); return; }
             if (told <= 0 && z.Hits(bead.m.b) && !g.Locked) { told = 14; shy = 1; var q = Says[by]; g.hud.Hint(save.Can(by) && save.Has("lk_seen_" + by) ? q.sign + " " + q.use : q.sign); if (save.Can(by)) save.Set("lk_seen_" + by); }
         }
         void Undo(bool loud)

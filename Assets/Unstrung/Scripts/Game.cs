@@ -250,6 +250,9 @@ namespace Unstrung
         }
 
         void OnApplicationFocus(bool on) { if (!on && !Application.isEditor && mode == Mode.Play && !hud.Blocking && !busy) hud.Pause(); }
+        /// -mute on the command line: no sound at all, from before the first frame. For checking a build while somebody is in a meeting.
+        public static readonly bool Mute = Array.IndexOf(Environment.GetCommandLineArgs(), "-mute") >= 0;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hush() { if (Mute) { AudioListener.volume = 0; AudioListener.pause = true; } }
         /// `-shot file.png` on the command line: draw for a few seconds, save a picture, quit. For checking builds.
         System.Collections.IEnumerator Start() { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-shot"); if (i < 0 || i + 1 >= a.Length) yield break; AudioListener.volume = 0; yield return new WaitForSecondsRealtime(5); ScreenCapture.CaptureScreenshot(a[i + 1]); yield return new WaitForSecondsRealtime(1); Application.Quit(); }
         void OnApplicationQuit() { Settle(); Time.timeScale = 1; }

@@ -66,7 +66,7 @@ namespace Unstrung
             }
         }
         void Begin() { mode = "run"; Show(true); tip = Min(tip == 0 ? 1e9f : tip, bead.cx - 330); ty = bead.cy - 30; hold = .35f; lastX = bead.cx; g.snd.Music("boss_unraveller"); g.hud.Hint("Run. {dash} over the gaps."); }
-        void Back(float at = -1) { tip = (at >= 0 ? at : bead.cx) - 400; hold = 1; lastX = bead.cx; ty = bead.cy - 20; }
+        void Back(float at = -1) { tip = (at >= 0 ? at : bead.cx) - 400; hold = 1.6f; lastX = bead.cx; ty = bead.cy - 20; }
         void Chomp(float dt, float rate) { float was = Sin(phase); phase += dt * rate * PI; open = Mathf.Pow(Abs(Sin(phase)), .55f); if (was * Sin(phase) < 0) Snip(Clamp(1 - (bead.cx - tip) / 700, .25f, 1)); }
         public override void Render(float a, float dt)
         {
