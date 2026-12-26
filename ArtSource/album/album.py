@@ -6,11 +6,11 @@ import numpy as np, soundfile as sf
 from mutagen.mp4 import MP4, MP4Cover
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); SRC, COVER, OUT = sys.argv[1:4]
-ALBUM, ARTIST, COMPOSER, DATE, GENRE = 'UNSTRUNG (Original Soundtrack)', 'faarisaahmed', 'faarisaahmed with Claude', '2026-12-25', 'Soundtrack'
+ALBUM, ARTIST, COMPOSER, DATE, GENRE = 'UNSTRUNG (Original Soundtrack)', 'faarisaahmed', 'faarisaahmed with Claude', '2026-12-26', 'Soundtrack'
 THANKS = 'Recordings: TinySOL (Ircam, CC BY 4.0), VocalSet singers (CC BY 4.0), Sonatina Symphonic Orchestra (CC Sampling Plus 1.0), Etherealwinds Harp II (CC BY 4.0), VSCO 2 CE and VCSL (CC0), solo cello by Kamila Borowiak, halls from OpenAIR (CC BY 4.0). Full credits come with the album.'
 TRACKS = [[x.strip() for x in l.split('|')] for l in open(os.path.join(HERE, 'tracks.txt')) if l.strip() and l[0] != '#']
 LOOPS = {a: (float(b), float(c)) for a, b, c in (l.split() for l in open(os.path.join(ROOT, 'Assets/Unstrung/Resources/Audio/loops.txt')) if l.strip())}
-TUNES = json.load(open(os.path.join(ROOT, 'ArtSource/music/tunes.json'))); ENDS = {'victory', 'ending_a', 'ending_b'}      # these were written with an end
+sys.path[:0] = [os.path.join(HERE, '../music'), os.path.join(HERE, '../music/orch')]; import bosses; TUNES = {**json.load(open(os.path.join(ROOT, 'ArtSource/music/tunes.json'))), **bosses.TUNES}; ENDS = {'victory', 'ending_a', 'ending_b'}      # these were written with an end
 
 def cover():
     i = Image.open(COVER).convert('RGB'); f = ImageFont.truetype(os.path.join(ROOT, 'Assets/Unstrung/Resources/Fonts/IMFeENsc28P.ttf'), 86); t = 'Original Soundtrack'; gap = 9
