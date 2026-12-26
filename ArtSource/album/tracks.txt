@@ -1,0 +1,45 @@
+# tune | name on the album | where it plays            (in the order of the story)
+title | The Smallest Bead | The title screen
+fray | The Fray | The Fray, where the strand snapped
+boss_gnarlknot | Gnarlknot | The fight with Gnarlknot
+victory | Victory | A keeper falls
+hollows | Mossbell Hollows | Mossbell Hollows, caverns of the old bells
+boss | The Burrwarden | The fights with the Burrwarden, Brass Beetle, Petalmaw, the Twin Glassmoths, Wickwidow and the Ossuary Knight
+town | Spindletown | Spindletown, last lamps above the dark
+boss_optional | The Rollmaster Trio | The fights with the Rollmaster Trio, the Lint King, the Cinder Twins, the Reflection and Galeharrow
+gardens | Glasswing Gardens | Glasswing Gardens, the greenhouse of the moths
+catacombs | Tallow Catacombs | Tallow Catacombs, where the wax remembers
+hushwood | Hushwood | Hushwood, where one speaks softly
+bastion | The Pinworks | The Pinworks, where every needle was forged
+boss_mid | The Treadle Colossus | The fights with the Treadle Colossus, the Tin Choir, Sporecap Elder, Hush, Gullet and Brine Matron
+dunes | Dustmote Dunes | Dustmote Dunes, the kingdom of fluff
+boss_hoarder | Glint Hoarder | The fight with the Glint Hoarder
+cistern | Brine Cistern | Brine Cistern, the drowned reservoir
+kilns | Ashen Kilns | Ashen Kilns, the glassmakers' furnace
+boss_vitrius | Vitrius | The fight with Vitrius, the Glassblower
+mirror | Mirrored Deep | Mirrored Deep, every bead, twice
+boss_prismwarden | Prism Warden | The fight with the Prism Warden
+bellfry | Bellfry Heights | Bellfry Heights, above the clouds
+boss_keeper | Carillon | The fights with Carillon, the Great Bell, and Broodmother Gnash
+archive | Silken Archive | Silken Archive, where all that was woven is kept
+boss_quill | Archivist Quill | The fight with Archivist Quill
+boss_inkwraith | Inkwraith | The fight with the Inkwraith
+warrens | Rotgut Warrens | Rotgut Warrens, the hive beneath
+boss_stingercourt | The Stinger Court | The fight with the Stinger Court
+frost | Frostlit Reliquary | Frostlit Reliquary, the cold shrine
+boss_rimehorn | Rimehorn | The fight with Rimehorn, the Frozen Stag
+boss_sentinel | Frostbound Sentinel | The fight with the Frostbound Sentinel
+loom | The Loom Below | The Loom Below, where the world was woven
+boss_weaver | The Weaver | The fight with the Weaver
+boss_weaver_2 | The Weaver, Part Two | The end of the fight with the Weaver
+cradle | Moon's Cradle | Moon's Cradle, the way up
+boss_selene | Selene | The fight with Selene, the Unstrung Moon
+boss_selene_2 | Selene, Part Two | The end of the fight with Selene
+ending_a | Restrung | The first ending
+boss_hollow | The Hollow Thread | The fight with the Hollow Thread
+ending_b | Unstrung | The second ending
+unwoven | The Unwoven | The Unwoven
+boss_unraveller | The Unraveller | The fight with the Unraveller
+echoes | Hall of Echoes | Hall of Echoes, where they answer
+boss_firstbead | The First Bead | The fight with the First Bead
+credits | First Light | The third ending, and the credits
