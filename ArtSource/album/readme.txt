@@ -1,6 +1,6 @@
 UNSTRUNG (Original Soundtrack)
 faarisaahmed, 2026
-44 tracks, 2 hours 10 minutes
+63 tracks, 2 hours 57 minutes
 
 ADDING IT TO APPLE MUSIC
 On a Mac: open Music, choose File > Import, and pick this folder.
