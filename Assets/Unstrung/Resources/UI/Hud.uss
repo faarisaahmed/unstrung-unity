@@ -53,13 +53,18 @@
 .ribbon { position: absolute; left: 90px; top: 24px; height: 96px; overflow: hidden; }
 .ribbon-mid { position: absolute; left: 0; top: 0; width: 1200px; height: 96px; background-size: 144px 96px; background-repeat: repeat no-repeat; }
 .ribbon-end { position: absolute; top: 24px; width: 120px; height: 96px; }
+.strand { position: absolute; left: 150px; top: 120px; height: 24px; transform-origin: 0 50%; }
+.strand-back { position: absolute; left: 0; top: 0; right: 0; height: 24px; background-size: 128px 24px; background-repeat: repeat no-repeat; -unity-background-image-tint-color: #3A2348; opacity: 0.85; }
+.strand-on { position: absolute; left: 0; top: 0; height: 24px; overflow: hidden; }
+.strand-pic { position: absolute; left: 0; top: 0; width: 800px; height: 24px; background-size: 128px 24px; background-repeat: repeat no-repeat; }
+.strand-end { position: absolute; top: -12px; width: 80px; height: 48px; }
 .coat { position: absolute; width: 74px; height: 74px; }
 .bobbin { position: absolute; left: 0; top: 0; width: 159px; height: 180px; }
 .layer { position: absolute; left: 0; top: 0; width: 159px; height: 180px; }
 .wound { position: absolute; left: 0; width: 159px; overflow: hidden; }
 .wound-pic { position: absolute; left: 0; width: 159px; height: 180px; }
 .pin { position: absolute; left: 112px; width: 56px; height: 20px; scale: -1 1; }
-.purse { position: absolute; left: 204px; top: 150px; flex-direction: row; align-items: center; transform-origin: 0 50%; }
+.purse { position: absolute; left: 204px; top: 156px; flex-direction: row; align-items: center; transform-origin: 0 50%; }
 .purse-icon { width: 46px; height: 46px; margin-right: 10px; }
 .glints { font-size: 42px; color: #FFE3A6; }
 .gain { font-size: 30px; color: #FFC878; margin-left: 16px; }

@@ -39,7 +39,8 @@ namespace Unstrung
             if (First(g, "threadwisp")) return new Talk("Oh! Oh, you're awake. You fell such a long way. Everything did.",
                 "I'm only a thread. A little loose one. But I kept a little light, and you looked like you needed some.",
                 "If something tries to hurt you, Bonk it. Press {hit} and put your whole head into it. You have a very good head for it.",
-                "Scuffed? Hold {focus} while you roll to Buff yourself bright again. It burns Spin, and you build Spin by rolling fast. So keep moving. Always keep moving.",
+                "You've lost a Coat. Look, there, you can nearly see the glass. Somebody wound that on you by hand.",
+                "It'll go back. Roll fast, that puts the twist in, and then hold {focus} and keep rolling till it lies flat. She used to do it with her thumb. She called it buffing.",
                 "Go right. Keep rolling. The way out is up, and up is always further than it looks.");
             if (Ended(s)) return new Talk("You came back down! Nobody comes back down.", "You look... finished. Like the end of a seam. In a good way.");
             if (s.greatBeads >= 1) return new Talk("You're carrying something heavy and bright.", "You remind me of someone. Someone at the very end of the thread. ...No. Never mind. Keep rolling.");
@@ -56,8 +57,16 @@ namespace Unstrung
                 "I'm Mother Bobbin. I keep the shop, and the gossip, and an eye on everyone who comes up that road. Mostly the gossip.",
                 "Don't drip on the merchandise, dear. What can I do for you?")
                 : new Talk(Any("There you are. Wipe your... well, all of you.", "Back again! I knew it. I said to the kettle, I said, that bead will be back.", "Mind the pins. What'll it be?"));
-            return t.Choice("Shop", () => g.hud.Shop(Shops.Bobbin)).Choice("Marble Jar", () => n.Next(MarbleJar(g))).Choice("Talk", () => n.Next(Gossip(g.save))).Choice("Leave");
+            return t.Choice("Shop", () => g.hud.Shop(Shops.Bobbin)).Choice("Marble Jar", () => n.Next(MarbleJar(g))).Choice("Talk", () => n.Next(Gossip(g.save))).Choice("About Coats", () => n.Next(Coats(g.save))).Choice("Leave");
         }
+        /// What a Coat is, from somebody who sells wool.
+        static string[] Coats(Save s) => s.lore.Has("loom_2")
+            ? new[] { "She wound it on you herself? With her thumb?", "Well. That explains the tension. I've been in wool all my life and I never saw a first layer that even.", "You know nobody has to do that for you now. You do it yourself, every time you roll. But I'd do it, dear. If you wanted. Any evening." }
+            : new[] { "Your Coats? That's you, dear. Well. The middle of you is glass, and about as big as a pea. The rest is yarn, and every layer of yarn is a Coat.",
+                "Something clouts you, a layer rips off. When it's down to the glass, there's nothing left to rip.",
+                "To get one back you need twist. Pull a bit of fluff off anything and it falls apart in your fingers. Twist it and you could hang a kettle on it. You twist yourself up when you roll.",
+                "Then you buff it. Roll it down flat, hard and quick, till it shines and stays put. I do every ball in the shop before I close.",
+                "Whoever wound your first one was good. I'd like to meet them." };
         static string[] Gossip(Save s)
         {
             if (s.endings.Has("C")) return new[] { "Did you see it? The east went gold. Every candle in my stock is worthless now.", "I've never been so happy to be ruined." };

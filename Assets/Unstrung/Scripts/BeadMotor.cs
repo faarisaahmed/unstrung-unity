@@ -25,7 +25,7 @@ namespace Unstrung
         public Box b = new Box(0, 0, 24, 24);
         public float vx, vy;
         public int facing = 1, slope, dashDir = 1, airDashes = 1, airJumps, wall, cometDir = 1; public Vector2Int magnetTo;
-        public bool grounded, wasGrounded, jumping, tucked, clinging, gliding, small, inWater, onIce; public Vector2Int hook = new Vector2Int(-1, -1);
+        public bool grounded, wasGrounded, jumping, tucked, clinging, gliding, lifted, small, inWater, onIce; public Vector2Int hook = new Vector2Int(-1, -1);
         public float dashT, dashCd, coyote, jumpBuf, dropT, lockX, cometT; int cometWall;
         public event Action<string, float> On; void Tell(string e, float v = 0) => On?.Invoke(e, v);
         /// Cells of cracked floor or crystal that just gave way.
@@ -105,11 +105,11 @@ namespace Unstrung
         }
         void Fall(MoveInput i, Room room, float dt, bool cling, bool draft)
         {
-            bool was = clinging; gliding = clinging = false; if (inWater) { vy = Mathf.Min(vy + SwimGravity * dt, SwimFall); return; }
+            bool was = clinging; gliding = clinging = lifted = false; if (inWater) { vy = Mathf.Min(vy + SwimGravity * dt, SwimFall); return; }
             float grav = Gravity, max = MaxFall; if (vy > 0) grav *= FallMul; else if (vy > -95 && i.jump) grav *= .62f;   // hang at the top of a held jump
             vy += grav * dt;
             if (can.glide && !small && i.jump && !grounded && (vy > 0 || draft && !jumping)) { gliding = true; max = GlideFall * can.glideMul; }
-            if (gliding && draft) vy = U.Approach(vy, -Updraft, 4200 * dt);
+            lifted = gliding && draft; if (lifted) vy = U.Approach(vy, -Updraft, 4200 * dt);
             else if (cling && vy > 0 && i.x == wall) { clinging = true; gliding = false; max = WallSlide; ResetAir(); if (!was) Tell("cling", wall); }
             if (vy > max) vy = max >= MaxFall ? max : U.Approach(vy, max, 5000 * dt);
         }

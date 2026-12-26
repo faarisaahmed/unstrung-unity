@@ -113,6 +113,11 @@ namespace Unstrung
             }
             Spark(x, y, 40, c, 620, 0, TAU, .14f, .9f); Fluff(x, y, 18, Palette.Cotton, 300, 0, TAU, .3f, 1.3f);
         }
+        /// A Coat torn off: one whole layer of yarn, let go of in long loops.
+        public void Peel(float x, float y, int dir)
+        {
+            for (int i = 0; i < 4; i++) { var l = Art.Thread(root, .1f, Art.FxO + 1); l.widthMultiplier = U.Rand(.11f, .17f); l.widthCurve = new AnimationCurve(new Keyframe(0, .2f), new Keyframe(.5f, 1), new Keyframe(1, .3f)); l.positionCount = 30; curls.Add(new Curl { l = l, c = Color.white, at = U.W(x, y), a = (dir > 0 ? .5f : Mathf.PI - .5f) + U.Rand(-.6f, .6f), bend = U.Rand(2.4f, 4.6f) * (i % 2 == 0 ? 1 : -1), far = U.Rand(2, 4.2f), len = U.Rand(.6f, .85f), life = U.Rand(.8f, 1.3f), wave = U.Rand(0, 6) }); }
+        }
         static Material strand; class Curl { public LineRenderer l; public Color c; public Vector3 at; public float a, bend, far, len, life, t, wave; } readonly List<Curl> curls = new List<Curl>();
         static void Tick(Curl k, float dt)
         {

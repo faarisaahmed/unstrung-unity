@@ -147,8 +147,8 @@ key b mender
 key c lore Stitched on the wall|THE RED THREAD CROSSES HERE. The gap is wider than a bead can jump. Beads used to know a trick for that.
 key d lantern
 key e hint 4|map|{map} shows where you have been.
-key f hint 6|buff|When you are chipped: hold {focus} while rolling to spend Spin and Buff a Coat back.
-key g hint 3|dash|{dash} to dash. Jump, then dash, to cross the gap.
+key f hint 6|buff|Lost a Coat? Roll fast to twist your yarn, then hold {focus} and keep rolling. That winds a new one on.
+key g hint 3|dash|{dash} to Unroll. Jump, then Unroll, to cross the gap.
 tiles
 #########333##################################
 #########   ##################################

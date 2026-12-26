@@ -13,7 +13,7 @@ namespace Unstrung
         /// An area instead of a ball: w, h, and an offset from the centre. boxY is the top edge (NaN: centred).
         public float boxW, boxH, boxX, boxY = float.NaN; public bool Area => boxW > 0; public Func<Vector2> follow;
         /// "" no; "yes" a downward Bonk bounces off it; "break" and it shatters too
-        public string pogo = ""; public Action<Shot> onDie, onStick, onHit; public Action<Mob> onSting;
+        public string pogo = ""; public float arm, sway, swayRate = 5, swayAt; public Func<float, Vector2> path; public Action<Shot> onDie, onStick, onHit; public Action<Mob> onSting;
         public Opt Copy() => (Opt)MemberwiseClone();
     }
 
@@ -30,16 +30,18 @@ namespace Unstrung
             if (o.Area) { var f = o.follow?.Invoke() ?? new Vector2(cx, cy); return new Box(f.x - o.boxW / 2 + o.boxX, f.y + (float.IsNaN(o.boxY) ? -o.boxH / 2 : o.boxY), o.boxW, o.boxH); }
             return new Box(x + r * .2f, y + r * .2f, w - r * .4f, h - r * .4f);
         }
-        public override bool Hittable => hittable; public override bool Harmful => harmful; public override int Damage => Mathf.Max(1, Mathf.RoundToInt(damage)); public override IEnumerable<Box> HurtBoxes() { yield return Rect(); } public override IEnumerable<Box> HitBoxes() { yield return Rect(); }
+        public override bool Hittable => hittable; public override bool Harmful => harmful && age >= o.arm; public Sprite Picture => sr ? sr.sprite : null; public Color Tint => sr ? sr.color : tint; public override int Damage => Mathf.Max(1, Mathf.RoundToInt(damage)); public override IEnumerable<Box> HurtBoxes() { yield return Rect(); } public override IEnumerable<Box> HitBoxes() { yield return Rect(); }
 
         public override void Step(float dt)
         {
             life -= dt; if (life <= 0) { Die(false); return; }
-            if (o.follow == null)
+            if (o.path != null) { var q = o.path(age); vx = (q.x - cx) / Mathf.Max(dt, 1e-4f); vy = (q.y - cy) / Mathf.Max(dt, 1e-4f); x = q.x - r; y = q.y - r; rot = Atan2(vy, vx); }
+            else if (o.follow == null)
             {
                 if (!stuck) vy += o.gravity * dt;
                 if (o.homing > 0 && !friendly) { float a = Atan2(bead.cy - cy, bead.cx - cx), sp = Hypot(vx, vy), cur = Atan2(vy, vx), d = Mathf.DeltaAngle(cur * Mathf.Rad2Deg, a * Mathf.Rad2Deg) * Mathf.Deg2Rad, na = cur + Clamp(d, -o.homing * dt, o.homing * dt); vx = Cos(na) * sp; vy = Sin(na) * sp; }
                 if (o.accel != 0) { vx *= 1 + o.accel * dt; vy *= 1 + o.accel * dt; }
+                if (o.sway > 0) { float sp = Hypot(vx, vy), c_ = Cos(age * o.swayRate + o.swayAt) * o.sway * o.swayRate * dt; if (sp > 1) { x -= vy / sp * c_; y += vx / sp * c_; } }
                 if (o.ignoreWalls) { x += vx * dt; y += vy * dt; }
                 else if (r > 0)
                 {

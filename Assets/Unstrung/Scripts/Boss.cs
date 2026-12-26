@@ -37,7 +37,7 @@ namespace Unstrung
     /// `yield return LeapTo(...)` runs another script to its end. `result` holds what that script reported.
     public abstract partial class Boss : Mob
     {
-        public readonly BossCfg cfg; public readonly J info; public readonly bool echo, defeated; public string id => cfg.id; public string name_, title; public string mode = "dormant"; public int phase = 1; public float speedMul = 1, tele, anim, flashT, introT, dieT, groundY, gravity; public bool air, noPhysics, hitWall, stunned, dashing, airborne, noStagger; public string result = "";
+        public readonly BossCfg cfg; public readonly J info; public readonly bool echo, defeated; public string id => cfg.id; public string name_, title; public string mode = "dormant"; public int phase = 1; public float tele, anim, flashT, introT, dieT, groundY, gravity; public bool air, noPhysics, hitWall, stunned, dashing, airborne, noStagger; public string result = "";
         public readonly List<Box> hits = new List<Box>(); public readonly List<Foe> minions = new List<Foe>(); public Box arena; public Box? trigger; public Action<Boss> onWin;
         readonly Stack<IEnumerator> co = new Stack<IEnumerator>(); float wait, staggerDmg, staggerT; readonly List<string> history = new List<string>(); string last; readonly List<object> combo = new List<object>(); readonly List<object> warnings = new List<object>();
         /// The puppet: `rig` faces left like every drawing; `body` holds it and is mirrored, squashed and shaken by the base.
@@ -74,7 +74,7 @@ namespace Unstrung
                 case "intro": { float q = met ? dt * 1.6f : dt; introT += q; IntroUpdate(q, introT); if (framing && introT > introEnd * .72f) { framing = false; if (g.cam.focus == framed) g.cam.focus = null; } else if (framing && g.cam.focus == framed) g.cam.focus = framed = new Vector2(cx, cy); if (introT > introEnd) { mode = "fight"; hittable = harmful = true; g.cutscene = null; g.scene.Framed = false; if (framing && g.cam.focus == framed) g.cam.focus = null; } } PhysicsStep(dt); return;
                 case "dying": dieT += dt; if (Rnd() < .5f) { float X = cx + Rand(-.5f, .5f) * w, Y = cy + Rand(-.5f, .5f) * h; g.fx.Fluff(X, Y, 2, Palette.Cotton, 220, 0, TAU, .4f); g.fx.Bits(X, Y, 2, Palette.Red, 260); } if (dieT > 2.2f) Finish(); return;
             }
-            minions.RemoveAll(m => m.dead); Run(dt); PhysicsStep(dt); Think(dt); var at = new Vector2(cx, cy); rush = (at - wasAt).magnitude > 420 * dt; wasAt = at;
+            minions.RemoveAll(m => m.dead); Aside(dt); Run(dt); PhysicsStep(dt); Think(dt); var at = new Vector2(cx, cy); rush = (at - wasAt).magnitude > 420 * dt; wasAt = at;
         }
         void PhysicsStep(float dt)
         {
@@ -91,7 +91,7 @@ namespace Unstrung
         }
         IEnumerator Choose()
         {
-            var all = new List<Attack>(Attacks()); while (combo.Count > 0) { var c = combo[0]; combo.RemoveAt(0); if (c is Func<IEnumerator> f) return f(); var a = all.Find(q => q.name == (string)c); if (a != null && (a.cond == null || a.cond())) { Note(a.name); return a.fn(); } }
+            Hasten(); if (combo.Count == 0) { var w = Woven(); if (w != null) return w; } var all = new List<Attack>(Attacks()); while (combo.Count > 0) { var c = combo[0]; combo.RemoveAt(0); if (c is Func<IEnumerator> f) return f(); var a = all.Find(q => q.name == (string)c); if (a != null && (a.cond == null || a.cond())) { Note(a.name); return a.fn(); } }
             var list = all.FindAll(a => a.w > 0 && (a.cond == null || a.cond())); if (list.Count == 0) return null; var pool = list.FindAll(a => a.name != last && !(history.Count >= 2 && a.name == history[history.Count - 2] && list.Count > 2)); if (pool.Count == 0) pool = list.FindAll(a => a.name != last); if (pool.Count == 0) pool = list;
             float total = 0; foreach (var a in pool) total += a.w; float r = Rnd() * total; foreach (var a in pool) if ((r -= a.w) <= 0) { Note(a.name); return a.fn(); } Note(pool[0].name); return pool[0].fn();
         }
@@ -101,7 +101,7 @@ namespace Unstrung
         /// Drop everything and run this instead.
         public void Interrupt(IEnumerator script)
         {
-            co.Clear(); Heavy = false; if (script != null) co.Push(script); wait = 0; combo.Clear(); ClearWarnings(); stunned = dashing = airborne = false; if (!cfg.air) { noPhysics = cfg.noPhysics; gravity = cfg.gravity >= 0 ? cfg.gravity : 2200; } vx = 0; if (surface != "floor") { surface = "floor"; feet = 0; } OnInterrupt();
+            co.Clear(); side.Clear(); Heavy = false; if (script != null) co.Push(script); wait = 0; combo.Clear(); ClearWarnings(); stunned = dashing = airborne = false; if (!cfg.air) { noPhysics = cfg.noPhysics; gravity = cfg.gravity >= 0 ? cfg.gravity : 2200; } vx = 0; if (surface != "floor") { surface = "floor"; feet = 0; } OnInterrupt();
         }
         bool met, framing; Vector2? framed; float introEnd = 2;
         /// Every boss is weighed for the polish a wanderer usually has by then ("polish" in bosses.txt). Come with less and it gives way a little sooner, so
@@ -143,7 +143,7 @@ namespace Unstrung
         }
         public void BeginDeath()
         {
-            if (mode == "dying") return; mode = "dying"; dieT = 0; hittable = harmful = false; co.Clear(); combo.Clear(); ClearWarnings(); stunned = false; foreach (var m in minions) if (!m.dead) m.Die(); foreach (var e in g.ents) if (e is Shot s && !s.friendly) s.dead = true;
+            if (mode == "dying") return; mode = "dying"; dieT = 0; hittable = harmful = false; co.Clear(); side.Clear(); combo.Clear(); ClearWarnings(); stunned = false; foreach (var m in minions) if (!m.dead) m.Die(); foreach (var e in g.ents) if (e is Shot s && !s.friendly) s.dead = true;
             g.HitStop(.4f); g.SlowMo(.4f, 1.1f); g.hud.Flash(Palette.Bone.A(.7f), .6f); g.cam.AddTrauma(.9f); g.cam.Punch(1); g.fx.Unravel(cx, cy, cfg.warn); g.snd.Play("bossDie"); g.snd.Music(null); g.hud.Boss(null); OnDeath();
         }
         void Finish()

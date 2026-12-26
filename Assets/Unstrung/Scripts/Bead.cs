@@ -23,7 +23,7 @@ namespace Unstrung
         {
             this.g = g; m.On += Event; root = Kit.Node("bead", parent); squash = Kit.Node("squash", root); int o = Art.Hero; var mid = Vector2.up * R;
             turn = Art.Put(squash, "bead/wound", o, mid).transform; Art.Put(squash, "bead/shade", o + 1, mid); face = Kit.Node("face", squash, mid); for (int i = 0; i < 2; i++) { eyes[i] = Art.Put(face, "bead/eye", o + 2).transform; lids[i] = Art.Put(face, "bead/lid", o + 4); } curl = Art.Put(face, "bead/curl", o - 1, new Vector2(0, R * .9f)).transform;
-            parts = squash.GetComponentsInChildren<SpriteRenderer>(); tail = Art.Thread(parent, .094f, o - 2); tail.positionCount = N; for (int i = 0; i < 4; i++) { chute.Add(Art.Thread(parent, .05f, o - 2)); chute[i].enabled = false; } shell = Art.Put(root, "fx/soft", o + 6, Vector2.up * R, 1.5f, 0, false); shell.color = Color.clear; tipKnot = Art.Put(parent, "thread/knot", o - 1).transform; glow = Art.Lamp(root, Palette.Candle.To(Color.white, .5f), .5f, 4.2f, Vector2.up * R);
+            parts = squash.GetComponentsInChildren<SpriteRenderer>(); tail = Art.Thread(parent, .094f, o - 2); tail.positionCount = N; for (int i = 0; i < 6; i++) { chute.Add(Art.Thread(parent, .055f, i % 2 == 0 ? o - 2 : o + 5)); chute[i].enabled = false; } shell = Art.Put(root, "fx/soft", o + 6, Vector2.up * R, 1.5f, 0, false); shell.color = Color.clear; tipKnot = Art.Put(parent, "thread/knot", o - 1).transform; glow = Art.Lamp(root, Palette.Candle.To(Color.white, .5f), .5f, 4.2f, Vector2.up * R);
             var tri = new List<int>(); for (int k = 0; k < SM - 1; k++) for (int i = 0; i < WN - 1; i++) { int q = k * WN + i; tri.AddRange(new[] { q, q + 1, q + WN, q + 1, q + WN + 1, q + WN }); } smear.MarkDynamic(); smear.vertices = smV; smear.colors = smC; var uv = new Vector2[SM * WN]; for (int q = 0; q < uv.Length; q++) uv[q] = new Vector2(q / WN / (SM - 1f), (q % WN) / (WN - 1f)); smear.uv = uv; smear.triangles = tri.ToArray(); smearR = Art.Mesh(parent, smear, new Material(Art.Unlit) { mainTexture = Art.Tex("fx/smear") }, o - 3, "smear"); smearR.enabled = false;
         }
 
@@ -38,14 +38,14 @@ namespace Unstrung
                 case "jump": g.snd.Play("jump"); Impulse(.74f, 1.32f); g.fx.Dust(fx, fy, 4, dustc); break;
                 case "launch": g.snd.Play("jump", 1.3f, .8f); g.snd.Play("whip", .4f); Impulse(.7f, 1.4f); g.fx.Dust(fx, fy, 9, dustc, 160); g.fx.Ring(fx, fy, 4, 40, .3f, Palette.Moon); break;
                 case "land": KnotLand(v); if (v > 235) { float k = Mathf.Min(1, v / 740); Impulse(1 + .5f * k, 1 - .42f * k); g.snd.Play("land", .5f + k); g.fx.Dust(fx, fy, 3 + (int)(8 * k), dustc, 60 + 90 * k); if (v > 700) { g.cam.AddTrauma(.18f); g.cam.Kick(0, 2.5f); } } break;
-                case "dash": KnotDash(v); g.snd.Play("dash"); Impulse(1.45f, .72f); g.cam.Kick(v * 1.6f, 0); g.fx.Ring(fx - v * 12, cy, 6, 30, .22f, Palette.Felt); g.fx.Dust(fx - v * 10, fy, 6, dustc, 150, v > 0 ? Mathf.PI : 0, 1); break;
+                case "dash": KnotDash(v); Unroll(); g.snd.Play("dash"); g.snd.Play("rustle", .5f, 1.6f); Impulse(1.45f, .72f); g.cam.Kick(v * 1.6f, 0); g.fx.Dust(fx - v * 10, fy, 6, dustc, 150, v > 0 ? Mathf.PI : 0, 1); break;
                 case "tuck": g.snd.Play("rustle", .5f, 1.4f); Impulse(1.12f, .86f); break;
                 case "wall": g.snd.Play("land"); g.cam.AddTrauma(.2f); Impulse(.7f, 1.2f); break;
                 case "walljump": g.snd.Play("jump"); Impulse(1.25f, .8f); g.fx.Dust(fx - v * 12, cy, 5, dustc, 120); break; case "cling": Impulse(.8f, 1.12f); break;
-                case "hop": g.snd.Play("dbljump"); Impulse(.7f, 1.35f); g.fx.Ring(fx, fy, 4, 32, .3f, Palette.Moon); g.fx.Fluff(fx, fy, 6, Palette.Moon, 120, 1.57f, 1.6f, .25f, .5f); break;
+                case "hop": CastOn(); g.snd.Play("whip", .7f, 1.4f); g.snd.Play("jump", .9f, 1.2f); Impulse(.7f, 1.35f); g.fx.Bits(fx, fy, 3, Palette.Red, 160, 1.57f, 1.4f); break;
                 case "swim": g.snd.Play("swim"); Impulse(.86f, 1.18f); g.fx.Fluff(fx, fy, 3, Palette.Moon, 80, 1.57f, 1.5f, .16f, .5f); break;
                 case "poundStart": g.snd.Play("poundStart"); Impulse(.7f, 1.3f); break; case "pound": g.snd.Play("pound"); g.cam.AddTrauma(.45f); g.cam.Kick(0, 5); Impulse(1.55f, .55f); g.fx.Dust(fx, fy, 16, dustc, 280); g.fx.Bits(fx, fy, 8, dustc, 300); g.fx.Ring(fx, fy, 8, 90, .3f, Palette.Bone); g.Pounded(fx, fy); break;
-                case "charge": g.snd.Play("cometCharge"); break; case "comet": g.snd.Play("comet"); g.cam.AddTrauma(.25f); g.cam.Kick(v * 4, 0); Impulse(1.5f, .65f); g.fx.Ring(fx, cy, 8, 80, .3f, Palette.Red); break; case "cometHit": g.snd.Play("bonkWall"); g.cam.AddTrauma(.4f); g.fx.Dust(fx + m.facing * 12, cy, 10, dustc, 220); Impulse(.6f, 1.4f); break;
+                case "charge": g.snd.Play("cometCharge"); break; case "comet": Pay(SpinOffCost); g.snd.Play("comet"); g.cam.AddTrauma(.25f); g.cam.Kick(v * 4, 0); Impulse(1.5f, .65f); g.fx.Ring(fx, cy, 8, 80, .3f, Palette.Red); break; case "cometHit": g.snd.Play("bonkWall"); g.cam.AddTrauma(.4f); g.fx.Dust(fx + m.facing * 12, cy, 10, dustc, 220); Impulse(.6f, 1.4f); break;
                 case "hook": g.snd.Play("hook"); break; case "hang": g.snd.Play("hang"); Impulse(.86f, 1.18f); spinV -= v * .8f; break; case "thud": g.snd.Play("land", .8f); Impulse(.78f, 1.16f); g.fx.Dust(cx + (m.vx > 0 ? 12 : -12), cy, 4, dustc, 90); break; case "magnet": g.snd.Play("magnet"); g.fx.Spark(cx, cy, 8, Palette.Gold, 200); Impulse(1.2f, .8f); break;
                 case "shrink": g.snd.Play("shrink"); g.fx.Ring(cx, cy, 30, 5, .25f, Palette.Bone); break; case "grow": g.snd.Play("grow"); g.fx.Ring(cx, cy, 5, 34, .25f, Palette.Bone); Impulse(1.3f, 1.3f); break;
             }
@@ -60,21 +60,21 @@ namespace Unstrung
         bool Full => S.hp >= S.maxHp;
         public void Step(float dt)
         {
-            clock += dt; prev = new Vector2(m.b.x, m.b.y); invuln -= dt; stun -= dt; atkCd -= dt; atkBuf -= dt; comboT -= dt; spellCd -= dt; if (atkT >= 0) { atkT += dt; if (atkT > SwingT) atkT = -1; } if (dead) return; if (Stitching(dt)) { GameInput.Take(GameInput.B.Stitch); return; }
+            clock += dt; prev = new Vector2(m.b.x, m.b.y); invuln -= dt; stun -= dt; atkCd -= dt; atkBuf -= dt; comboT -= dt; spellCd -= dt; if (atkT >= 0) { atkT += dt; if (atkT > SwingT) atkT = -1; } if (dead) return; YarnStep(dt); if (dead) return; if (Rewinding(dt)) { GameInput.Eat(); buffing = false; focusT = atkBuf = 0; m.Step(new MoveInput(), g.room, dt); return; } if (Stitching(dt)) { GameInput.Take(GameInput.B.Stitch); return; }
             m.can.speed = Haste * (auto != 0 ? Mathf.Abs(auto) : 1); bool can = !locked && stun <= 0; var i = new MoveInput(); sinceDash = m.dashing ? 0 : sinceDash + dt; blocked = "";
             if (can)
             {
-                i.x = GameInput.X; i.y = GameInput.Y; i.jump = GameInput.Held(GameInput.B.Jump); i.jumpP = GameInput.Take(GameInput.B.Jump); i.dash = GameInput.Held(GameInput.B.Dash); i.dashP = GameInput.Take(GameInput.B.Dash); i.abilityP = GameInput.Take(GameInput.B.Ability); if (GameInput.Take(GameInput.B.Stitch)) { Backstitch(); if (reeling) return; } if (GameInput.Take(GameInput.B.Attack)) atkBuf = .14f; Focus(dt, i); Techniques(dt, i);
+                i.x = Fresh_(GameInput.X, dt); i.y = GameInput.Y; i.jump = GameInput.Held(GameInput.B.Jump); i.jumpP = GameInput.Take(GameInput.B.Jump); i.dash = GameInput.Held(GameInput.B.Dash); i.dashP = GameInput.Take(GameInput.B.Dash); i.abilityP = GameInput.Take(GameInput.B.Ability); if (GameInput.Take(GameInput.B.Stitch)) { Backstitch(); if (reeling) return; } if (GameInput.Take(GameInput.B.Attack)) atkBuf = .14f; Focus(dt, i); Techniques(dt, i);
             }
             else { buffing = false; focusT = 0; chargeT = 0; if (locked) { GameInput.Take(GameInput.B.Jump); GameInput.Take(GameInput.B.Dash); GameInput.Take(GameInput.B.Ability); GameInput.Take(GameInput.B.Attack); GameInput.Take(GameInput.B.Stitch); } if (auto != 0) i.x = auto > 0 ? 1 : -1; }
             if (atkBuf > 0 && atkCd <= 0 && can && !buffing && (m.mode is BeadMotor.Mode.Normal or BeadMotor.Mode.Hang or BeadMotor.Mode.Magnet)) Swing(i);
             Spring(ref i, dt); m.Step(i, g.room, dt); if (stun > 0 && knock != 0) m.vx = knock; else knock = 0; Wind(dt); Charms(dt);
-            if (m.dashing && (ghostT -= dt) < 0) { ghostT = .02f; g.fx.Fluff(cx, cy, 1, Palette.Red.A(.55f), 10, 0, 6, .55f, .22f); } if (m.mode == BeadMotor.Mode.Comet && (ghostT -= dt) < 0) { ghostT = .012f; g.fx.Fluff(cx, cy, 1, Palette.Red, 60, m.vx > 0 ? Mathf.PI : 0, 1, .7f, .3f); g.fx.Spark(cx, cy, 1, Palette.Candle, 260, m.vx > 0 ? Mathf.PI : 0, .9f); }
+            if (m.mode == BeadMotor.Mode.Comet && (ghostT -= dt) < 0) { ghostT = .012f; g.fx.Fluff(cx, cy, 1, Palette.Red, 60, m.vx > 0 ? Mathf.PI : 0, 1, .7f, .3f); g.fx.Spark(cx, cy, 1, Palette.Candle, 260, m.vx > 0 ? Mathf.PI : 0, .9f); }
             if (m.tucked && m.Ramming && (ghostT -= dt) < 0) { ghostT = .025f; g.fx.Spark(cx, cy + 10, 1, Palette.Candle, 120, m.vx > 0 ? Mathf.PI : 0, 1.2f); } if (m.mode == BeadMotor.Mode.Charge && U.Chance(60)) { float a = U.Rand(0, 6.28f); g.fx.Spark(cx + Mathf.Cos(a) * 50, cy + Mathf.Sin(a) * 50, 1, Palette.Red, 260, a + Mathf.PI, 0, .12f, .2f); }
             if (m.clinging && U.Chance(22)) g.fx.Dust(cx + m.wall * 12, cy, 1, g.look.dust, 30); if (atkT >= 0 && atkT < .1f && !terrainHit) Terrain(); Hazards();
             if (m.grounded && m.mode == BeadMotor.Mode.Normal && !m.inWater && (safeT += dt) > .12f && Mathf.Abs(m.vx) < 256 && SafeSpot()) { safe = new Vector2(m.b.x, m.b.y); safeT = 0; }
         }
-        bool SafeSpot() { var near = new Box(m.b.x - 44, m.b.y - 30, m.b.w + 88, m.b.h + 54); foreach (char c in "^!GC") if (g.room.Has(near, c)) return false; return !g.FoeNear(cx, cy, 60) && g.room.Blocked(m.b.x, m.b.y + m.b.h + 1, m.b.w, 2); }
+        bool SafeSpot() { var near = new Box(m.b.x - 44, m.b.y - 30, m.b.w + 88, m.b.h + 54); foreach (char c in "^!GC") if (g.room.Has(near, c)) return false; return !g.FoeNear(cx, cy, 60) && g.room.Blocked(m.b.x, m.b.y + m.b.h + 1, m.b.w, 2) && (g.room.Blocked(m.b.x - 16, m.b.y + m.b.h + 1, 8, 2) || g.room.Blocked(m.b.x - 16, m.b.y, 8, m.b.h)) && (g.room.Blocked(m.b.x + m.b.w + 8, m.b.y + m.b.h + 1, 8, 2) || g.room.Blocked(m.b.x + m.b.w + 8, m.b.y, 8, m.b.h)); }
         void Hazards()
         {
             if (g.Busy) return; var b = new Box(m.b.x + 5, m.b.y + 6, m.b.w - 10, m.b.h - 7); bool hit = false; for (int ty = Mathf.FloorToInt(b.y / 32); ty <= Mathf.FloorToInt((b.y + b.h) / 32) && !hit; ty++) for (int tx = Mathf.FloorToInt(b.x / 32); tx <= Mathf.FloorToInt((b.x + b.w) / 32); tx++) if (g.room.At(tx, ty) == '^' && b.Hits(new Box(tx * 32 + 5, ty * 32 + 7, 22, 20))) { hit = true; break; }
@@ -99,15 +99,15 @@ namespace Unstrung
         }
         void Cast(MoveInput i)
         {
-            if (spellCd > 0) return; var a = S.abilities; string k = i.y < 0 && a.Has("howl") ? "howl" : i.y > 0 && a.Has("unravel") ? "unravel" : a.Has("shard") ? "shard" : a.Has("unravel") ? "unravel" : null; if (k == null) return; if (S.spin < K.spellCost) { g.snd.Play("deny"); return; } S.spin -= K.spellCost; spellCd = .35f; Sing(k, null, m.facing, Verse(k));
+            if (spellCd > 0) return; var a = S.abilities; string k = i.y < 0 && a.Has("howl") ? "howl" : i.y > 0 && a.Has("unravel") ? "unravel" : a.Has("shard") ? "shard" : a.Has("unravel") ? "unravel" : null; if (k == null) return; if (Yarn < SpellYarn(k) + 2) { g.snd.Play("deny"); g.fx.Text(cx, cy - 34, "Not enough yarn", Palette.Bone); return; } Pay(SpellYarn(k), .9f); spellCd = .35f; Sing(k, null, m.facing, Verse(k));
         }
         /// The spell itself, from Bead, or (Second Verse) from a spot it has since left.
         void Sing(string k, Vector2? from, int f, float mul)
         {
             var a = S.abilities; float X = from?.x ?? cx, Y = from?.y ?? cy; bool live = from == null; Vector2 Here() => from ?? new Vector2(cx, cy); var cut = Offcut();
-            if (k == "shard") { bool up = a.Has("shardUp"); float[] an = K["tripleShard"] ? new[] { -.16f, 0, .16f } : new[] { 0f }; foreach (float q in an) g.Add(new Shot(g, X + f * 10, Y, Mathf.Cos(q) * f * 820, Mathf.Sin(q) * 820, new Opt { friendly = true, onSting = cut, dmg = (up ? 30 : 15) * mul * (an.Length > 1 ? .6f : 1), pierce = true, art = "shard", life = 1.2f, r = up ? 14 : 10, color = "#ffe9c0" })); if (live) { m.vx -= f * 120; Impulse(1.4f, .7f); g.cam.Kick(-f * 2, 0); } g.snd.Play("shard"); }
-            else if (k == "howl") { g.Add(new Shot(g, X, Y - 20, 0, 0, new Opt { friendly = true, onSting = cut, dmg = 13 * mul, multi = 3, art = "howl", life = .45f, r = 0, boxW = 84, boxH = 175, boxY = -175, follow = () => Here() + new Vector2(0, -10) })); if (live) Impulse(.7f, 1.4f); g.cam.AddTrauma(.25f); g.snd.Play("howl"); }
-            else { g.Add(new Shot(g, X, Y, 0, 0, new Opt { friendly = true, onSting = cut, dmg = 12 * mul, multi = 3, art = "unravel", life = .5f, r = 0, boxW = 185, boxH = 185, follow = Here })); if (live) Impulse(1.4f, 1.4f); g.cam.AddTrauma(.3f); g.snd.Play("unravel"); }
+            if (k == "shard") { bool up = a.Has("shardUp"); float[] an = K["tripleShard"] ? new[] { -.62f, 0, .5f } : new[] { 0f }; foreach (float q in an) Throw(X, Y, f > 0 ? q : Mathf.PI - q, live, up, mul * (an.Length > 1 ? .7f : 1), cut); if (live) { m.vx -= f * 90; Impulse(1.4f, .7f); g.cam.Kick(f * 2, 0); } g.snd.Play("throw"); g.snd.Play("whip", .7f, 1.2f); }
+            else if (k == "howl") { CastNet(X, Y, mul, cut); if (live) Impulse(.7f, 1.4f); g.cam.AddTrauma(.12f); g.snd.Play("throw", 1, .8f); g.snd.Play("rustle", 1, .9f); }
+            else { g.Add(new Shot(g, X, Y, 0, 0, new Opt { friendly = true, onSting = cut, dmg = 15 * mul, multi = 3, art = "unravel", life = .5f, r = 0, boxW = 210, boxH = 210, follow = Here })); if (live) Impulse(1.4f, 1.4f); g.cam.AddTrauma(.3f); g.snd.Play("unravel"); }
         }
         /// What the three Rollmasters teach.
         void Techniques(float dt, MoveInput i)
@@ -146,7 +146,7 @@ namespace Unstrung
         public void Landed(bool gainsSpin, bool bounce = true)
         {
             bonked = true;
-            if (gainsSpin) { Sewn(); S.spin = Mathf.Min(S.maxSpin, S.spin + K.spinGain * (finisher ? 1.5f : 1)); }
+            if (gainsSpin) { Sewn(); S.spin = Mathf.Min(S.maxSpin, S.spin + K.spinGain * (finisher ? 1.5f : 1)); WindIn(5); }
             if (dir.y > 0) { if (bounce) { m.Pogo(); Impulse(.78f, 1.26f); } } else Recoil(finisher ? 1.3f : 1);
         }
 
@@ -156,20 +156,20 @@ namespace Unstrung
             if (dead || g.Safe || g.god || !pins && invuln > 0) return false; if (pins && clock - hurtT < .6f) { g.PinReset(); return true; } hurtT = clock;
             S.hp -= Paid(Mathf.Max(1, dmg), pins); KnotHurt(fromX, pins); g.hud.Coats(-1); invuln = K.invuln; flash = 1; stun = .2f; buffing = false; focusT = 0; m.Release(); m.tucked = false;
             float d = cx < fromX ? -1 : 1; if (!K["noKnock"]) { m.vx = d * 215; knock = d * 215; } m.vy = -335; m.lockX = .2f; m.grounded = false; Impulse(1.4f, .6f);
-            g.HitStop(.14f); g.cam.AddTrauma(.62f); g.cam.Kick(d * 4, 0); g.cam.hurt = 1; g.cam.Punch(.6f); g.snd.Play("hurt"); g.fx.Bits(cx, cy, 12, Palette.Red, 380); g.fx.Spark(cx, cy, 10, Palette.Bone, 500); g.fx.Ring(cx, cy, 8, 80, .35f, Palette.Red);
+            g.HitStop(.14f); g.cam.AddTrauma(.62f); g.cam.Kick(d * 4, 0); g.cam.hurt = 1; g.cam.Punch(.6f); g.snd.Play("hurt"); g.fx.Peel(cx, cy, (int)d); g.fx.Bits(cx, cy, 8, Palette.Red, 380); g.fx.Spark(cx, cy, 10, Palette.Bone, 500); g.fx.Ring(cx, cy, 8, 80, .35f, Palette.Red);
             if (S.hp <= 0) { S.hp = 0; Die(); } else if (pins) g.PinReset(); return true;
         }
         void Die()
         {
-            dead = true; Unpin(); root.gameObject.SetActive(false); tail.enabled = smearR.enabled = false; foreach (var l in chute) l.enabled = false; Untie(); tipKnot.gameObject.SetActive(false); g.fx.Fluff(cx, cy, 16, Palette.Bone, 260); g.fx.Bits(cx, cy, 26, Palette.Red, 420, -1.57f, 6.28f, .3f, 1.4f); g.fx.Pop(cx, cy, 200, Palette.Cotton, .3f); g.snd.Play("death"); g.OnDeath();
+            dead = true; Unpin(); root.gameObject.SetActive(false); tail.enabled = smearR.enabled = false; foreach (var l in chute) l.enabled = false; HideYarn(); Untie(); tipKnot.gameObject.SetActive(false); g.fx.Fluff(cx, cy, 16, Palette.Bone, 260); g.fx.Bits(cx, cy, 26, Palette.Red, 420, -1.57f, 6.28f, .3f, 1.4f); g.fx.Pop(cx, cy, 200, Palette.Cotton, .3f); g.snd.Play("death"); g.OnDeath();
         }
-        public void Revive() { dead = false; root.gameObject.SetActive(true); tail.enabled = true; tipKnot.gameObject.SetActive(true); invuln = 1; stun = 0; hitched = false; woven = tackN = hangN = tackCoats = lint = streak = 0; hangCd = patchCd = lagCd = 0; loose = 0; }
+        public void Revive() { Refill(); wakeT = heldT = 0; dead = false; root.gameObject.SetActive(true); tail.enabled = true; tipKnot.gameObject.SetActive(true); invuln = 1; stun = 0; hitched = false; woven = tackN = hangN = tackCoats = lint = streak = 0; hangCd = patchCd = lagCd = 0; loose = 0; }
 
         // ================================================================= presentation
         public Vector2 Shown(float a) => new Vector2(Mathf.Lerp(prev.x, m.b.x, a) + m.b.w / 2, Mathf.Lerp(prev.y, m.b.y, a) + m.b.h / 2);
         public void Render(float a, float dt)
         {
-            var p = Shown(a); Loosen(Mathf.Max(dt, 1e-5f)); size = Mathf.Lerp(size, (m.small ? .5f : 1) * Loose, U.Damp(18, Mathf.Max(dt, 1e-5f))); root.localPosition = U.W(p.x, p.y + m.b.h / 2); root.localScale = Vector3.one * size; if (dt <= 0) dt = 1e-5f; float run = Mathf.Abs(m.vx) / BeadMotor.RunSpeed;
+            var p = Shown(a); Loosen(Mathf.Max(dt, 1e-5f)); size = Mathf.Lerp(size, (m.small ? .5f : 1) * Loose * (Loosened ? .82f : 1), U.Damp(18, Mathf.Max(dt, 1e-5f))); root.localPosition = U.W(p.x, p.y + m.b.h / 2); root.localScale = Vector3.one * (size * unrollK * Mathf.Max(.02f, WakeK)); if (dt <= 0) dt = 1e-5f; float run = Mathf.Abs(m.vx) / BeadMotor.RunSpeed;
             vsx += ((1 - sx) * 420 - vsx * 21) * dt; vsy += ((1 - sy) * 420 - vsy * 21) * dt; sx += vsx * dt; sy += vsy * dt; float air = m.grounded ? 0 : Mathf.Clamp(-m.vy / 3300, -.16f, .2f), br = m.grounded && run < .02f ? Mathf.Sin(Time.time * 2.6f) * .022f : 0; float shiver = m.mode == BeadMotor.Mode.Charge ? Mathf.Sin(Time.time * 70) * .05f * Mathf.Min(1, m.cometT * 2) : 0; squash.localScale = new Vector3(Mathf.Clamp(sx - air * .5f - br + shiver, .5f, 1.7f), Mathf.Clamp(sy + air + br - shiver, .5f, 1.6f), 1);
             var mode = m.mode; float roll = mode == BeadMotor.Mode.Charge ? -m.cometDir * m.cometT * 900 : mode == BeadMotor.Mode.Magnet ? m.MagnetRoll(new MoveInput { x = GameInput.X, y = GameInput.Y }) : mode == BeadMotor.Mode.Pound ? 700 : m.vx; bool swinging = atkT >= 0 && !dead;
             // The face is part of the wool, so it goes wherever the wool goes: over and over in a roll, tumbling through a jump. Standing still, the ball rocks to rest the right way up, like a toy with a weight in it.
@@ -189,7 +189,7 @@ namespace Unstrung
             { float want = rolls ? 0 : Mathf.Clamp(m.vx * .09f, -48, 48) + Mathf.Sin(Time.time * 2.1f) * 3, h = Mathf.Min(dt, .04f); for (int n = 0; n < 2; n++) { curlV += ((want - curlA) * 190 - curlV * 9) * h * .5f; curlA += curlV * h * .5f; } curlA = Mathf.Clamp(curlA, -75, 75); curl.localRotation = Quaternion.Euler(0, 0, curlA); float up = (m.grounded ? 1 : Mathf.Clamp(1 + m.vy / 2600, .7f, 1.3f)) * Mathf.Lerp(.42f, 1, faceUp * .5f + .5f); curl.localScale = new Vector3(-faceSide, up, 1); }
             flash = Mathf.MoveTowards(flash, 0, dt * 9); bool fl = flash > 0 || invuln > 0 && !dead && Mathf.Repeat(Time.time * 9, 1) < .32f && invuln < 1.2f; var mat = fl ? Art.Flash : Art.Lit; if (parts[0].sharedMaterial != mat) foreach (var r in parts) r.sharedMaterial = mat; glow.intensity = Mathf.Lerp(glow.intensity, buffing || chargeT > .65f || mode == BeadMotor.Mode.Comet ? 1.7f : g.room.dark ? 1.05f : .5f, U.Damp(8, dt)); glow.pointLightOuterRadius = (g.room.dark ? S.Can("lantern") ? 9 : 3.1f : 4.2f) + (K["firefly"] ? 3.5f : 0); bool wet = m.can.shell && m.inWater; float sh = wet ? .3f : chargeT > .2f ? Mathf.Min(.45f, chargeT * .6f) : 0; shell.color = Color.Lerp(shell.color, (wet ? Palette.Moon : Palette.Gold).A(sh), U.Damp(10, dt));
             var c = squash.TransformPoint(new Vector3(0, R, 0)); float lunge = swinging ? Mathf.Sin(Mathf.Clamp01(atkT / .16f) * Mathf.PI) : 0; squash.localPosition = new Vector3(dir.x, -dir.y, 0) * (lunge * (finisher ? .2f : .12f));
-            if (swinging) DrawSwing(c, Mathf.Min(1, atkT / SwingT)); else if ((mode is BeadMotor.Mode.Hook or BeadMotor.Mode.Hang) && !dead) Rope(c); else Trail(c, dt); Chute(c, dt); DrawStitch(c); KnotDraw(c, dt);
+            if (swinging) DrawSwing(c, Mathf.Min(1, atkT / SwingT)); else if ((mode is BeadMotor.Mode.Hook or BeadMotor.Mode.Hang) && !dead) Rope(c); else Trail(c, dt); Chute(c, dt); DrawStitch(c); if (!dead) DrawYarn(c, dt); KnotDraw(c, dt);
         }
 
         // Where the thread is, f of the way through a swing: it uncoils off the ball, the far end always lagging, cracks out straight in front, then winds back in.
@@ -203,12 +203,6 @@ namespace Unstrung
         void Rope(Vector3 c)
         {
             wasSwinging = true; smearR.enabled = false; var h = U.W(m.HookAt.x, m.HookAt.y); tail.widthMultiplier = .16f; tail.positionCount = WN; for (int i = 0; i < WN; i++) { float s = i / (WN - 1f); whip[i] = Vector3.Lerp(c, h, s) + new Vector3(Mathf.Sin(s * 9 + Time.time * 20) * .06f * (m.mode == BeadMotor.Mode.Hook ? 1 : 0) * Mathf.Sin(s * Mathf.PI), 0, 0); } tail.SetPositions(whip); Knot(h, h - c, .8f);
-        }
-        /// Gliding: a loop of thread billows out overhead like a parachute.
-        void Chute(Vector3 c, float dt)
-        {
-            chuteK = Mathf.MoveTowards(chuteK, m.gliding && !dead ? 1 : 0, dt * 7); bool on = chuteK > .02f; foreach (var l in chute) l.enabled = on; if (!on) return; float k = 1 - (1 - chuteK) * (1 - chuteK), sway = Mathf.Sin(Time.time * 5) * .06f - m.vx / 1500; Vector3 Rim(float t) { float a = Mathf.Lerp(Mathf.PI * .97f, Mathf.PI * .03f, t); return c + new Vector3(Mathf.Cos(a) * .95f * k + sway, .35f + (.55f + Mathf.Sin(a) * .62f) * k + Mathf.Sin(t * 9 + Time.time * 9) * .03f, 0); }
-            chute[0].positionCount = 20; for (int i = 0; i < 20; i++) chute[0].SetPosition(i, Rim(i / 19f)); chute[0].widthMultiplier = .16f; for (int n = 1; n < 4; n++) { chute[n].positionCount = 2; chute[n].SetPosition(0, c + Vector3.up * .3f); chute[n].SetPosition(1, Rim((n - 1) * .5f)); chute[n].widthMultiplier = .06f; }
         }
         void DrawSwing(Vector3 c, float f)
         {

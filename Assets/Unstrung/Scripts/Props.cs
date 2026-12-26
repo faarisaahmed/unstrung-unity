@@ -42,7 +42,7 @@ namespace Unstrung
         public override void Step(float dt) { if (resting && !Near()) resting = false; }
         public override void Use()
         {
-            if (resting) return; resting = true; use = 1.1f; save.bench = room.id; save.room = room.id; g.Refresh(); save.hp = save.maxHp; save.fallen.Clear(); save.Write(); g.hud.Coats(1); g.hud.Toast("Rested. Your thread is safe."); g.snd.Play("rest", 1.2f); g.fx.Ring(cx, cy, 10, 130, .8f, Palette.Candle); g.fx.Spark(cx, cy, 22, Palette.Candle, 260, 0, 6.28f, .12f, .8f); bead.Impulse(1.25f, .8f); g.Rewake();
+            if (resting) return; resting = true; use = 1.1f; save.bench = room.id; save.room = room.id; g.Refresh(); save.hp = save.maxHp; bead.Refill(); save.fallen.Clear(); save.Write(); g.hud.Coats(1); g.hud.Toast("Rested. Your thread is safe."); g.snd.Play("rest", 1.2f); g.fx.Ring(cx, cy, 10, 130, .8f, Palette.Candle); g.fx.Spark(cx, cy, 22, Palette.Candle, 260, 0, 6.28f, .12f, .8f); bead.Impulse(1.25f, .8f); g.Rewake();
         }
         public override void Render(float a, float dt) { base.Render(a, dt); use = Mathf.Max(0, use - dt); rig.rate = 1 + use * 4; rig.Pose(dt); if (rig["flame"]) rig["flame"].localScale *= 1 + use * .5f; if (U.Chance(3)) g.fx.Spark(cx + U.Rand(-14, 14), y - 4, 1, Palette.Candle, 30, -1.57f, .6f, .07f, 1.4f); }
     }

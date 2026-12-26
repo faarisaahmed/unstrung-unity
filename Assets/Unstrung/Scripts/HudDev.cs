@@ -15,7 +15,7 @@ namespace Unstrung
         {
             if (menu == null) g.snd.Play("menuOpen"); var p = Panel("dev", "Dev menu"); var l = new List<Item> { It("Fight a boss", () => DevBosses(0)), It("Go anywhere", Map), It("Powers and upgrades", DevKit) }; var now = Dev.Now(g); string f = Dev.Fighting;
             if (now != null) l.Add(It(now.phase <= now.cfg.phases.Length ? "Skip to its next act" : "Beat it now", () => { Close(); Dev.NextAct(g); })); if (f != null) l.Add(It("Fight " + DB.Bosses[f].S("name") + " again", () => { Close(); Dev.Fight(g, f); }));
-            l.Add(Flip("Can't be hurt", () => g.god, v => g.god = v)); l.Add(Flip("Endless Spin", () => Dev.EndlessSpin, v => Dev.EndlessSpin = v)); l.Add(Flip("Gates stay open", () => Dev.GatesOpen, v => Dev.GatesOpen = v)); l.Add(Flip("Show hitboxes", () => Boxes.On, v => Boxes.On = v)); l.Add(Flip("Story scenes", () => !Scenes.Off, v => Scenes.Off = !v)); l.Add(It("Close", Close));
+            l.Add(Flip("Can't be hurt", () => g.god, v => g.god = v)); l.Add(Flip("Endless Spin and yarn", () => Dev.EndlessSpin, v => Dev.EndlessSpin = v)); l.Add(Flip("Gates stay open", () => Dev.GatesOpen, v => Dev.GatesOpen = v)); l.Add(Flip("Show hitboxes", () => Boxes.On, v => Boxes.On = v)); l.Add(Flip("Story scenes", () => !Scenes.Off, v => Scenes.Off = !v)); l.Add(It("Close", Close));
             SetMenu(p, Close, l.ToArray()); L(p, "foot", "Open this any time with  `  or  F1");
         }
         void DevBosses(int from)

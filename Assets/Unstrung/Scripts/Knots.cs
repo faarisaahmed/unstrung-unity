@@ -91,7 +91,7 @@ namespace Unstrung
         // ================================================================= Second Verse, Offcuts, Over and Under
         int woven; readonly List<(float t, Vector2 at, int f, string k, float mul)> verses = new List<(float, Vector2, int, string, float)>();
         float Verse(string k) { float mul = K["weave"] && woven == 1 ? 1.4f : 1; woven = 2; if (K["verse"]) { verses.Add((1, new Vector2(cx, cy), m.facing, k, mul * .6f)); g.fx.Ring(cx, cy, 50, 8, .3f, Palette.Moon); } return mul; }
-        Action<Mob> Offcut() { if (!K["offcuts"]) return null; bool done = false; return q => { if (done) return; done = true; g.Add(new Scrap(g, "offcut", q.cx, q.cy, U.Rand(-60, 60), -260, 5, () => { S.spin = Mathf.Min(S.maxSpin, S.spin + 16); g.snd.Play("glint", .8f, .8f); g.fx.Spark(cx, cy, 8, Palette.Red, 220); })); }; }
+        Action<Mob> Offcut() { if (!K["offcuts"]) return null; bool done = false; return q => { if (done) return; done = true; g.Add(new Scrap(g, "offcut", q.cx, q.cy, U.Rand(-60, 60), -260, 5, () => { WindIn(20); g.snd.Play("glint", .8f, .8f); g.fx.Spark(cx, cy, 8, Palette.Red, 220); })); }; }
 
         // ================================================================= Hair's Breadth, Overfull Spool
         readonly HashSet<Ent> grazed = new HashSet<Ent>(); float nearT, nearCd, over;

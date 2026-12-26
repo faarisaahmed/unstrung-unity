@@ -16,7 +16,7 @@ namespace Unstrung
         {
             var v = g.save; string title, desc = "", id = s.S("id"); float dur = 3.5f; bool hold = false; g.snd.Play("itemGet"); switch (s.S("item"))
             {
-                case "ring": v.rings++; g.Refresh(); v.hp = v.maxHp; g.hud.Coats(1); title = "Gilded Ring"; desc = "A ring of gold leaf settles around Bead like a halo.\nOne more Coat."; dur = 4; hold = true; g.snd.Play("abilityGet"); break;
+                case "ring": v.rings++; g.Refresh(); v.hp = v.maxHp; g.hud.Coats(1); title = "Gilded Ring"; desc = "A gold hoop, to go round one more layer of yarn than you could hold before.\nOne more Coat."; dur = 4; hold = true; g.snd.Play("abilityGet"); break;
                 case "bearing": v.bearings++; g.Refresh(); title = "Brass Bearing"; desc = "Bead spins truer than ever. Room for 50 more Spin."; break;
                 case "marble": case "shellFrag": case "vesselFrag": v.marbles++; title = "Glass Marble"; desc = $"A perfect little world, swirled inside. {v.marbles} of 11.\nMother Bobbin collects these in her Marble Jar."; break;
                 case "knot": { if (!v.knots.Contains(id)) v.knots.Add(id); var k = DB.Knots.TryGetValue(id, out var q) ? q : J.Empty; title = k.S("name", id); desc = k.S("desc") + "\nTie Knots on while resting at a Spindle."; break; }
