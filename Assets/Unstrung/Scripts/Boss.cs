@@ -150,7 +150,7 @@ namespace Unstrung
         {
             var gift = echo ? null : Relic.PowerIn(info["reward"]); if (gift != null && save.Can(gift.S("id"))) gift = null; dead = true; Unstage(); if (gift == null) g.SetArena(false); rig?.Scatter(g, cx, cy, 0); g.fx.Fluff(cx, cy, 34, Palette.Cotton, 460, 0, TAU, .7f, 1.4f); g.fx.Bits(cx, cy, 30, Palette.Red, 480, 0, TAU, .35f, 1.3f); g.fx.Ring(cx, cy, 20, 260, 1, Palette.Bone);
             if (echo) { save.echoes[id] = 1; OnFinish(); g.EchoWon(); return; } save.Set("boss_" + id); if (key != null) save.Set(key); g.snd.Music("victory"); Glint.Burst(g, cx, cy, Mathf.RoundToInt(cfg.glints * g.stats.glintMul)); string area = room.look; g.After(6.5f, () => { if (g.room.look == area && g.snd.Track == "victory") g.snd.Music(room.music); });
-            float at = 1.2f; var rw = info["reward"]; if (gift != null) { var ft = g.Footing(); g.Add(new Relic(g, id, rw, new Vector2(cx, cy), ft, true)); } else if (rw != null) foreach (var one in rw.List ?? new List<J> { rw }) { var r = one; g.After(at, () => Items.Grant(g, r), true); at += 5.2f; } OnFinish(); save.Write();
+            float at = 1.2f; var rw = info["reward"]; if (gift != null) { save.Set("left_" + id); var ft = g.Footing(); g.Add(new Relic(g, id, rw, new Vector2(cx, cy), ft, true)); } else if (rw != null) foreach (var one in rw.List ?? new List<J> { rw }) { var r = one; g.After(at, () => Items.Grant(g, r), true); at += 5.2f; } OnFinish(); save.Write();
         }
         public string key;
 

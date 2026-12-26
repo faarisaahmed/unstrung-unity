@@ -477,7 +477,7 @@ room bellfry_orenook The Windless Room
 look bellfry
 music bellfry
 door 1 bellfry_galestair:2
-key o item {"item":"ore"}
+key o item {"item":"ore","by":"unravel"}
 key l lore {"id":"bellfry_3"}
 key L deco {"kind":"lamp","hang":true}
 key c deco {"kind":"candle"}

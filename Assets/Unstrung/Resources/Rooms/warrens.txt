@@ -185,7 +185,7 @@ key d enemy {"id":"warrens_dropper"}
 key g enemy {"id":"warrens_gnat"}
 key n enemy {"id":"warrens_needler"}
 key w enemy {"id":"warrens_wasp"}
-key x item {"item":"knot","id":"vengeful"}
+key x item {"item":"knot","id":"vengeful","by":"howl"}
 key y enemy {"id":"warrens_sentry"}
 tiles
 ##############################################

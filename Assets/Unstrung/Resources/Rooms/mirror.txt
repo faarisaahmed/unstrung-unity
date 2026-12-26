@@ -344,7 +344,7 @@ room mirror_gauntlet The Splintered Mile
 look mirror
 music mirror
 door 1 mirror_glitter:2
-key n item {"item":"notch"}
+key n item {"item":"notch","by":"shardUp"}
 key g enemy {"id":"mirror_glitter"}
 tiles
 ##########111###############################################

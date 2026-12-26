@@ -385,7 +385,7 @@ look catacombs
 music catacombs
 dark 1
 door 1 catacombs_boss:2
-key K item {"item":"knot","id":"shardsong"}
+key K item {"item":"knot","id":"shardsong","by":"shard"}
 key T lore {"id":"catacombs_4"}
 key b deco {"kind":"bones"}
 key c deco {"kind":"candle"}
@@ -600,7 +600,7 @@ look catacombs
 music catacombs
 door 1 catacombs_niches:3
 key L deco {"kind":"lamp","hang":true}
-key S item {"item":"marble"}
+key S item {"item":"marble","by":"stitch"}
 key c deco {"kind":"candle"}
 key d enemy {"id":"catacombs_dripling"}
 key m enemy {"id":"catacombs_snuffwing"}

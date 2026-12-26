@@ -103,6 +103,11 @@ namespace Unstrung
             ["carillon"] = new[] { "At night he could hear her breathing, all that way up. It sounded like hard work.", "So he rang, to let her know somebody else was awake." },
             ["quill"] = new[] { "The Archivist wrote down what happened, and locked it in a drawer.", "\u201CIt was the clasp. The little one, at the back. It won't remember, but it'll turn up here sooner or later, wanting to know.\u201D" },
             ["gnash"] = new[] { "She saw the last one come down. It didn't shine like the rest.", "It was small, and slow, and it had an awful lot of red string." },
+            ["brinematron"] = new[] { "Things came down on the water and she gathered them up. Ribbon, feathers, a glove.", "Nobody asked for any of it back. She kept it soft for them anyway." },
+            ["reflection"] = new[] { "It went everywhere Bead went, a little behind.", "Then one day it got there first, and waited, and thought about that." },
+            ["galeharrow"] = new[] { "It hit every wall in the Heights, trying to follow her down.", "After a while it stopped minding the walls. It only minded stopping." },
+            ["sentinel"] = new[] { "It was told to stand until the next one came.", "One loop through another, and another through that. It counted them. It never got to the end." },
+            ["hoarder"] = new[] { "There was a purse, and somebody pulled the string.", "It has been trying to do that to the whole world ever since." },
             ["rimehorn"] = new[] { "The stag froze itself solid to keep one thing from spoiling.", "It isn't a light. It's a clasp, sitting open in the ice. It's your size." },
         };
         /// A few words as each one rises. Name first, or nothing for the tale's own voice.

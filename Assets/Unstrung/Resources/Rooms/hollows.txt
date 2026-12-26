@@ -430,7 +430,7 @@ room hollows_shrine Little Bell Shrine
 look hollows
 music hollows
 door 1 hollows_drips:3
-key a item {"item":"knot","id":"spoolheart"}
+key a item {"item":"knot","id":"spoolheart","by":"dash"}
 key b deco {"kind":"candle"}
 key c deco {"kind":"statue"}
 tiles

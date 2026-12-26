@@ -7,7 +7,7 @@ namespace Unstrung
     public struct MoveInput { public int x, y; public bool jump, jumpP, dash, dashP, abilityP; }
 
     /// What Bead has learned, and the Knots that bend it.
-    public class Powers { public bool sap, dash, glide, magnet, shell, pound, comet, dbljump, shrink, hook; public float speed = 1, dashCd = 1, glideMul = 1, hookMul = 1, pogo = 1; }
+    public class Powers { public bool sap, dash, glide, magnet, shell, pound, comet, dbljump, shrink, hook; public int hops = 1, turns; public float speed = 1, dashCd = 1, glideMul = 1, hookMul = 1, pogo = 1; }
 
     /// Bead's movement. Ported from the original stepBead, then tightened: heavier fall, apex hang,
     /// quicker turns, a dash you can jump out of, and Tuck: hold Down while rolling to keep your
@@ -24,7 +24,7 @@ namespace Unstrung
         public enum Mode { Normal, Dash, Pound, Charge, Comet, Hook, Hang, Magnet } public Mode mode = Mode.Normal; public Powers can = new Powers();
         public Box b = new Box(0, 0, 24, 24);
         public float vx, vy;
-        public int facing = 1, slope, dashDir = 1, airDashes = 1, airJumps, wall, cometDir = 1; public Vector2Int magnetTo;
+        public int turns, facing = 1, slope, dashDir = 1, airDashes = 1, airJumps, wall, cometDir = 1; public Vector2Int magnetTo;
         public bool grounded, wasGrounded, jumping, tucked, clinging, gliding, lifted, small, inWater, onIce; public Vector2Int hook = new Vector2Int(-1, -1);
         public float dashT, dashCd, coyote, jumpBuf, dropT, lockX, cometT; int cometWall;
         public event Action<string, float> On; void Tell(string e, float v = 0) => On?.Invoke(e, v);
@@ -35,7 +35,7 @@ namespace Unstrung
         public bool Ramming => mode == Mode.Comet || tucked && Mathf.Abs(vx) > RamSpeed; public Vector2 HookAt => new Vector2(hook.x * 32 + 16, hook.y * 32 + 16);
         /// The thread as a pendulum: how much is let out, how much there is room for, and how long since the last hard landing.
         public float line; float lineMax, slowT; public bool Swinging => mode == Mode.Hang;
-        void ResetAir() { airDashes = 1; airJumps = can.dbljump ? 1 : 0; }
+        void ResetAir() { airDashes = 1; airJumps = can.dbljump ? can.hops : 0; }
         public void Release() { if (mode != Mode.Normal) { mode = Mode.Normal; hook = new Vector2Int(-1, -1); } }
 
         public void Step(MoveInput i, Room room, float dt)
@@ -165,13 +165,14 @@ namespace Unstrung
         void StepCharge(MoveInput i, Room room, float dt)
         {
             vx = vy = 0; cometT += dt; if (i.jumpP) { mode = Mode.Normal; jumpBuf = 0; return; }
-            if (!i.dash) { if (cometT < CometCharge) { mode = Mode.Normal; return; } mode = Mode.Comet; if (i.x != 0 && cometWall == 0) cometDir = i.x; facing = cometDir; grounded = false; Tell("comet", cometDir); return; }
+            if (!i.dash) { if (cometT < CometCharge) { mode = Mode.Normal; return; } mode = Mode.Comet; turns = can.turns; if (i.x != 0 && cometWall == 0) cometDir = i.x; facing = cometDir; grounded = false; Tell("comet", cometDir); return; }
             if (cometWall == 0) { if (i.x != 0) cometDir = facing = i.x; room.MoveY(ref b, 1); }
         }
         void StepComet(MoveInput i, Room room, float dt)
         {
             vx = cometDir * CometSpeed; vy = 0; if (i.jumpP || i.dashP) { mode = Mode.Normal; vx = cometDir * RunSpeed; jumpBuf = 0; Tell("cometEnd"); return; }
             if (!room.MoveX(ref b, vx * dt)) return; Shatter(room, new Box(cometDir > 0 ? b.x + b.w + 1 : b.x - 3, b.y, 2, b.h), 'C', out bool through); if (through) return;
+            if (turns > 0) { turns--; cometDir = facing = -cometDir; Tell("ricochet", cometDir); return; }
             mode = Mode.Normal; vx = -cometDir * 220; vy = -260; Tell("cometHit");
         }
         void Throw(Room room, Vector2Int h)

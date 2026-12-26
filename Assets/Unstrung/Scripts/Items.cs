@@ -9,7 +9,7 @@ namespace Unstrung
         static J Info(string kind, string id) => DB.Items[kind]?[id] ?? J.Empty;
         public static string AbilityName(string id) => Info("abilities", id).S("name", id); public static string AbilityDesc(string id) => Hud.Keys(Info("abilities", id).S("desc")); public static string KeyName(string id) => Info("keys", id).S("name", id); public static string KeyDesc(string id) => Info("keys", id).S("desc");
         /// The picture for an item spec.
-        public static string Icon(J s) { string item = s.S("item"), id = s.S("id"); string a = item switch { "ability" => "item/" + (id == "dashUp" ? "dash" : id == "shardUp" ? "shard" : id), "greatBead" => "item/greatbead", "shellFrag" or "vesselFrag" => "item/marble", "relic" => "item/key", "knot" => Art.Has("knot/" + id) ? "knot/" + id : "item/knot", _ => "item/" + item }; return Art.Has(a) ? a : "item/key"; }
+        public static string Icon(J s) { string item = s.S("item"), id = s.S("id"); string a = item switch { "ability" => "item/" + id, "greatBead" => "item/greatbead", "shellFrag" or "vesselFrag" => "item/marble", "relic" => "item/key", "knot" => Art.Has("knot/" + id) ? "knot/" + id : "item/knot", _ => "item/" + item }; return Art.Has(a) ? a : "item/key"; }
         public static void Grant(Game g, string json) => Grant(g, J.Parse(json));
         /// `quiet`: something else is already telling the player about it.
         public static void Grant(Game g, J s, bool quiet = false)

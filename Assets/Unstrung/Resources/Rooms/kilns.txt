@@ -222,7 +222,7 @@ room kilns_vault Tempered Reliquary
 look kilns
 music kilns
 door 1 kilns_gauntlet:2
-key k item {"item":"knot","id":"leadshell"}
+key k item {"item":"knot","id":"leadshell","by":"shard"}
 key p pot {"value":60,"cache":true}
 key d deco {"kind":"statue"}
 key c deco {"kind":"candle"}
@@ -527,6 +527,7 @@ key w enemy {"id":"kilns_emberwisp"}
 key j enemy {"id":"kilns_bellowsjelly"}
 key b enemy {"id":"kilns_cinderbat"}
 key p pot {"value":15}
+key U lock {"by":"glide","w":1,"h":3,"back":"left"}
 tiles
 ##############################
 ##############################
@@ -534,7 +535,7 @@ tiles
 #####         b          #####
 ##                          ##
 ##                          ##
-2                WWWW       ##
+2U               WWWW       ##
 2                WWWW       ##
 2                WWWW       ##
 ########         WWWW       ##

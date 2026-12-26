@@ -23,8 +23,8 @@ namespace Unstrung
 
         void YarnStep(float dt)
         {
-            backT -= dt; if (undone > 0 && m.grounded) backT = 0; if (backT <= 0 && spent > 0) { bool stood = m.grounded || m.clinging || m.mode is BeadMotor.Mode.Hang or BeadMotor.Mode.Magnet; spent = Mathf.Max(0, spent - dt * (stood ? Rolling ? 44 : 24 : m.inWater ? 18 : 6)); if (spent > 0 && Rolling && U.Chance(24)) { float a = U.Rand(0, 6.28f); g.fx.Fluff(cx + Mathf.Cos(a) * 26, cy + Mathf.Sin(a) * 26, 1, Palette.Red.A(.7f), 90, a + Mathf.PI, .2f, .2f, .22f); } }
-            if (m.gliding && !m.lifted) Pay(LooseCost * dt, .3f);
+            burstT -= dt; backT -= dt; if (undone > 0 && m.grounded) backT = 0; if (backT <= 0 && spent > 0) { bool stood = m.grounded || m.clinging || m.mode is BeadMotor.Mode.Hang or BeadMotor.Mode.Magnet; spent = Mathf.Max(0, spent - dt * (stood ? Rolling ? 44 : 24 : m.inWater ? 18 : 6)); if (spent > 0 && Rolling && U.Chance(24)) { float a = U.Rand(0, 6.28f); g.fx.Fluff(cx + Mathf.Cos(a) * 26, cy + Mathf.Sin(a) * 26, 1, Palette.Red.A(.7f), 90, a + Mathf.PI, .2f, .2f, .22f); } }
+            if (m.gliding && !m.lifted) Pay(LooseCost * (S.Can("glideUp") ? .5f : 1) * dt, .3f);
             Lines(dt); YoYos(dt); Nets(dt); Tangle(dt); Casts(dt); Unravelling(dt);
         }
         void Unravelling(float dt)
@@ -66,12 +66,12 @@ namespace Unstrung
         }
 
         // ================================================================= Loosen: a ball shaken out into a big soft tangle hardly falls at all, and what flies into it stays there until it is pulled tight
-        readonly List<(Sprite s, Color c, float a, float r)> caught = new List<(Sprite, Color, float, float)>(); readonly List<SpriteRenderer> held = new List<SpriteRenderer>(); bool wasLoose; const int MostCaught = 8; public bool Loosened => m.gliding && !dead;
+        readonly List<(Sprite s, Color c, float a, float r)> caught = new List<(Sprite, Color, float, float)>(); readonly List<SpriteRenderer> held = new List<SpriteRenderer>(); bool wasLoose; int MostCaught => S.Can("glideUp") ? 14 : 8; public bool Loosened => m.gliding && !dead;
         void Tangle(float dt)
         {
             bool on = Loosened; if (on && !wasLoose) { g.snd.Play("rustle", .9f, .8f); g.fx.Bits(cx, cy, 5, Palette.Red, 160); } if (on)
             {
-                var net = new Box(cx - 34, cy - 40, 68, 66); foreach (var e in g.ents) if (e is Shot q && !q.dead && q.Harmful && !q.stuck && !q.o.Area && q.Damage < 2 && q.r < 17 && caught.Count < MostCaught && Yarn > 14 && q.Rect().Hits(net)) { caught.Add((q.Picture, q.Tint, Mathf.Atan2(cy - q.cy, q.cx - cx), U.Rand(.35f, .7f))); q.dead = true; Pay(CatchCost); g.snd.Play("hook", .7f, .9f + caught.Count * .08f); g.fx.Ring(q.cx, q.cy, 14, 4, .18f, Palette.Red); Impulse(1.12f, .9f); }
+                var net = new Box(cx - 34, cy - 40, 68, 66); foreach (var e in g.ents) if (e is Shot q && !q.dead && q.Harmful && !q.stuck && !q.o.Area && (q.Damage < 2 && q.r < 17 || S.Can("glideUp") && q.r < 34) && caught.Count < MostCaught && Yarn > 14 && q.Rect().Hits(net)) { caught.Add((q.Picture, q.Tint, Mathf.Atan2(cy - q.cy, q.cx - cx), U.Rand(.35f, .7f))); q.dead = true; Pay(CatchCost * (S.Can("glideUp") ? .5f : 1)); g.snd.Play("hook", .7f, .9f + caught.Count * .08f); g.fx.Ring(q.cx, q.cy, 14, 4, .18f, Palette.Red); Impulse(1.12f, .9f); }
             }
             else if (wasLoose) { g.snd.Play("whip", .5f, 1.5f); Impulse(.8f, 1.2f); if (caught.Count > 0 && !dead && stun <= 0) Tighten(); caught.Clear(); }
             wasLoose = on;
@@ -80,7 +80,7 @@ namespace Unstrung
         void Tighten()
         {
             int n = caught.Count; var q = Nearest(cx, cy, 1000); float a = q != null ? Mathf.Atan2(Close(q, cx, cy).y - cy, q.cx - cx) : m.facing > 0 ? 0 : Mathf.PI; g.snd.Play("shard", .9f, 1.1f); g.snd.Play("whip", 1); g.HitStop(.05f); g.cam.AddTrauma(.1f + .03f * n); g.fx.Ring(cx, cy, 34, 8, .2f, Palette.Red);
-            for (int i = 0; i < n; i++) { float d = (i - (n - 1) / 2f) * Mathf.Min(.13f, .7f / n); g.Add(new Shot(g, cx, cy, Mathf.Cos(a + d) * 760, Mathf.Sin(a + d) * 760, new Opt { friendly = true, dmg = Mathf.Round(Bonk * .8f), art = "shot/yarnback", r = 9, life = 1.5f, tint = Color.white })); }
+            for (int i = 0; i < n; i++) { float d = (i - (n - 1) / 2f) * Mathf.Min(.13f, .7f / n); g.Add(new Shot(g, cx, cy, Mathf.Cos(a + d) * 760, Mathf.Sin(a + d) * 760, new Opt { friendly = true, dmg = Mathf.Round(Bonk * (S.Can("glideUp") ? 1.1f : .8f)), art = "shot/yarnback", r = 9, life = 1.5f, tint = Color.white })); }
         }
         /// Loops thrown out all round and swinging back through the middle, with the eyes somewhere in there.
         void Chute(Vector3 c, float dt)
@@ -127,20 +127,26 @@ namespace Unstrung
         void DrawYoYos(Vector3 c) { foreach (var y in yoyos) { var from = y.live ? c : U.W(y.home.x, y.home.y); var to = U.W(y.at.x, y.at.y); y.pic.position = to; y.pic.localRotation = Quaternion.Euler(0, 0, -y.t * 1500); for (int i = 0; i < 14; i++) { float k = i / 13f; y.l.SetPosition(i, Vector3.Lerp(from, to, k) + new Vector3(0, Mathf.Sin(k * 12 - y.t * 40) * .05f * Mathf.Sin(k * Mathf.PI), 0)); } } }
 
         // ================================================================= Cast Net: thrown overhead, opens, comes down. Shots stay in it and so do small foes
-        class Net { public Vector2 from, top, at; public float t, open, w = 176, h = 92; public readonly List<LineRenderer> l = new List<LineRenderer>(); public Shot hit; public readonly HashSet<Mob> got = new HashSet<Mob>(); public void Kill() { foreach (var q in l) if (q) Kit.Kill(q.gameObject); if (hit != null) hit.dead = true; } }
+        class Net { public Vector2 from, top, at; public bool up, shut; public int kept; public float mul = 1; public Action<Mob> cut; public float t, open, w = 176, h = 92; public readonly List<LineRenderer> l = new List<LineRenderer>(); public Shot hit; public readonly HashSet<Mob> got = new HashSet<Mob>(); public void Kill() { foreach (var q in l) if (q) Kit.Kill(q.gameObject); if (hit != null) hit.dead = true; } }
         readonly List<Net> nets = new List<Net>(); const float NetLife = 1.5f;
-        void CastNet(float X, float Y, float mul, Action<Mob> cut)
+        void CastNet(float X, float Y, float mul, Action<Mob> cut, bool drawn)
         {
-            float up = 0; while (up < 176 && !g.room.Blocked(X - 20, Y - up - 40, 40, 10)) up += 8; var n = new Net { from = new Vector2(X, Y), at = new Vector2(X, Y), top = new Vector2(X, Y - up) }; for (int i = 0; i < 12; i++) { var q = Art.Thread(root.parent, .06f, Art.Hero - 2); q.positionCount = 11; n.l.Add(q); } nets.Add(n);
+            float up = 0; while (up < 176 && !g.room.Blocked(X - 20, Y - up - 40, 40, 10)) up += 8; var n = new Net { up = drawn, mul = mul, cut = cut, from = new Vector2(X, Y), at = new Vector2(X, Y), top = new Vector2(X, Y - up) }; for (int i = 0; i < 12; i++) { var q = Art.Thread(root.parent, .06f, Art.Hero - 2); q.positionCount = 11; n.l.Add(q); } nets.Add(n);
             n.hit = new Shot(g, X, Y, 0, 1, new Opt { friendly = true, onSting = cut, dmg = Mathf.Round(8 * mul), multi = 5, art = "none", life = NetLife, r = 0, boxW = n.w, boxH = n.h, follow = () => n.at }); g.Add(n.hit);
         }
         void Nets(float dt)
         {
             for (int i = nets.Count - 1; i >= 0; i--)
             {
-                var n = nets[i]; n.t += dt; if (n.t > NetLife) { n.Kill(); nets.RemoveAt(i); continue; } float u = Mathf.Clamp01(n.t / .26f); u = 1 - (1 - u) * (1 - u); n.open = Mathf.Clamp01((n.t - .06f) / .24f); n.at = Vector2.Lerp(n.from, n.top, u) + new Vector2(0, Mathf.Max(0, n.t - .4f) * Mathf.Max(0, n.t - .4f) * 150); var b = new Box(n.at.x - n.w / 2 * n.open, n.at.y - n.h / 2, n.w * n.open, n.h);
-                foreach (var e in g.ents) { if (e.dead) continue; if (e is Shot q && q.Harmful && !q.stuck && !q.o.Area && q.Damage < 2 && q.Rect().Hits(b)) { q.Die(true); g.snd.Play("hook", .4f, 1.2f); } else if (e is Foe f && f.hittable && f.b.h < 80 && !n.got.Contains(f) && f.b.Hits(b)) { n.got.Add(f); f.vx = 0; f.vy = 260; f.stunT = Mathf.Max(f.stunT, 1.4f); } }
+                var n = nets[i]; n.t += dt; if (n.t > NetLife) { n.Kill(); nets.RemoveAt(i); continue; } float u = Mathf.Clamp01(n.t / .26f); u = 1 - (1 - u) * (1 - u); n.open = Mathf.Clamp01((n.t - .06f) / .24f) * (1 - .8f * Mathf.Clamp01((n.t - 1.08f) / .14f) * (n.up ? 1 : 0)); if (n.up && !n.shut && n.t > 1.08f) Draw_(n); n.at = Vector2.Lerp(n.from, n.top, u) + new Vector2(0, Mathf.Max(0, n.t - .4f) * Mathf.Max(0, n.t - .4f) * 150); var b = new Box(n.at.x - n.w / 2 * n.open, n.at.y - n.h / 2, n.w * n.open, n.h);
+                foreach (var e in g.ents) { if (e.dead) continue; if (e is Shot q && q.Harmful && !q.stuck && !q.o.Area && q.Damage < 2 && q.Rect().Hits(b)) { q.Die(true); n.kept++; g.snd.Play("hook", .4f, 1.2f); } else if (e is Foe f && f.hittable && f.b.h < 80 && !n.got.Contains(f) && f.b.Hits(b)) { n.got.Add(f); f.vx = 0; f.vy = 260; f.stunT = Mathf.Max(f.stunT, 1.4f); } }
             }
+        }
+        /// Drawstring: the net is pulled shut on whatever is in it, and the shots it caught are flung out at whoever is nearest.
+        void Draw_(Net n)
+        {
+            n.shut = true; g.snd.Play("whip", 1.1f, .9f); g.snd.Play("hook", 1, .8f); g.HitStop(.05f); g.cam.AddTrauma(.2f); g.fx.Ring(n.at.x, n.at.y, 100, 10, .22f, Palette.Red); g.Add(new Shot(g, n.at.x, n.at.y, 0, 1, new Opt { friendly = true, onSting = n.cut, dmg = Mathf.Round(20 * n.mul), art = "none", life = .1f, r = 0, boxW = n.w, boxH = n.h }));
+            foreach (var e in n.got) if (e is Foe f && !f.dead) f.Throw(f.cx < n.at.x ? 1 : -1, -200, 1); var to = Nearest(n.at.x, n.at.y, 1000); if (to == null) return; int c = Mathf.Min(10, n.kept); float a = Mathf.Atan2(Close(to, n.at.x, n.at.y).y - n.at.y, to.cx - n.at.x); for (int i = 0; i < c; i++) { float d = a + (i - (c - 1) / 2f) * .12f; g.Add(new Shot(g, n.at.x, n.at.y, Mathf.Cos(d) * 760, Mathf.Sin(d) * 760, new Opt { friendly = true, dmg = Mathf.Round(Bonk * .8f), art = "shot/yarnback", r = 9, life = 1.5f, tint = Color.white })); }
         }
         void DrawNets() { foreach (var n in nets) { float a = Mathf.Clamp01((NetLife - n.t) * 4), W = n.w / U.T * n.open, H = n.h / U.T * (.35f + .65f * n.open); var c = U.W(n.at.x, n.at.y); Vector3 P(float u, float v) => c + new Vector3((u - .5f) * W * (.82f + v * .3f), (.5f - v) * H + Mathf.Sin(u * Mathf.PI) * .42f * n.open + Mathf.Sin(u * 9 + n.t * 9) * .04f, 0); for (int i = 0; i < 12; i++) { var l = n.l[i]; l.startColor = l.endColor = Color.white.A(a); for (int k = 0; k < 11; k++) { float s = k / 10f; l.SetPosition(k, i < 7 ? P(i / 6f, s) : P(s, (i - 7) / 4f)); } } } }
 

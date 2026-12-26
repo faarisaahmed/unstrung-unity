@@ -11,4 +11,11 @@ If the game is quit before the relic is taken, it is there again next time (`Rel
 - The Shears are a red herring: everyone says the strand was cut. The Weaver tells the truth after her fight (Bead was the clasp, and let go).
 - `Resources/Data/map.txt` places rooms on the map. Fray, Dunes, Gardens and Frost sit 216 tiles further west than before.
 
+## Yarn, second windings and locks (2026-12-26)
+
+- `BeadYarn.cs`: everything Bead does with yarn pays some out (`Pay`). At nothing left there is a short grace, then Bead comes undone and dies.
+- A power `x` can have a second winding `xUp` (`items.json`). It shares the first one's cell in the bag. Who leaves it: Petalmaw Taut Line, Brine Matron Wool-Gathering, The Reflection Cross Stitch, Galeharrow Ricochet, Frostbound Sentinel Chain Stitch, Glint Hoarder Drawstring, Stinger Court Coat Button.
+- Saves from before that beat one of those bosses find the power waiting in its room (`Relic.Left`); nothing else is given twice.
+- `Locks.cs`: `key U lock {"by":"glide","w":1,"h":3,"back":"left"}` hangs a doorway with felt; `"by":"shard"` on an item puts a hoop round it. `by` is the power that opens it. Only ever lock something optional, and run `Reach.World` afterwards.
+
 Tests (`ArtSource/devtools/tools/u.sh eval 'return ...;'`): `Trial.Chase(slack, seed)`, `Trial.Gift("mossmother ...")`, `Reach.Area`, `Reach.World`, `duel.sh`, `roam.sh`.

@@ -31,6 +31,6 @@ namespace Unstrung
         public static Save Load(int s) { try { var v = JsonUtility.FromJson<Save>(PlayerPrefs.GetString(Key(s))) ?? new Save(); v.slot = s; return v; } catch (Exception e) { Debug.LogWarning("save unreadable, starting fresh: " + e.Message); return new Save { slot = s }; } }
 
         /// How much of the thread is rewoven. Like its inspirations, it goes a little past a hundred.
-        public int Percent() => Mathf.RoundToInt(abilities.Count * 2 + rings + bearings + marbles / 2 + knots.Count + notches - 3 + polish + techniques.Count + flags.CountOf("boss_") * .5f + echoes.Count * .25f + (endings.Has("A") ? 1 : 0));
+        public int Percent() => Mathf.RoundToInt(abilities.Count * 34 / 22f + rings + bearings + marbles / 2 + knots.Count + notches - 3 + polish + techniques.Count + flags.CountOf("boss_") * .5f + echoes.Count * .25f + (endings.Has("A") ? 1 : 0));
     }
 }

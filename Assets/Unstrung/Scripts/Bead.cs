@@ -45,7 +45,7 @@ namespace Unstrung
                 case "hop": CastOn(); g.snd.Play("whip", .7f, 1.4f); g.snd.Play("jump", .9f, 1.2f); Impulse(.7f, 1.35f); g.fx.Bits(fx, fy, 3, Palette.Red, 160, 1.57f, 1.4f); break;
                 case "swim": g.snd.Play("swim"); Impulse(.86f, 1.18f); g.fx.Fluff(fx, fy, 3, Palette.Moon, 80, 1.57f, 1.5f, .16f, .5f); break;
                 case "poundStart": g.snd.Play("poundStart"); Impulse(.7f, 1.3f); break; case "pound": g.snd.Play("pound"); g.cam.AddTrauma(.45f); g.cam.Kick(0, 5); Impulse(1.55f, .55f); g.fx.Dust(fx, fy, 16, dustc, 280); g.fx.Bits(fx, fy, 8, dustc, 300); g.fx.Ring(fx, fy, 8, 90, .3f, Palette.Bone); g.Pounded(fx, fy); break;
-                case "charge": g.snd.Play("cometCharge"); break; case "comet": Pay(SpinOffCost); g.snd.Play("comet"); g.cam.AddTrauma(.25f); g.cam.Kick(v * 4, 0); Impulse(1.5f, .65f); g.fx.Ring(fx, cy, 8, 80, .3f, Palette.Red); break; case "cometHit": g.snd.Play("bonkWall"); g.cam.AddTrauma(.4f); g.fx.Dust(fx + m.facing * 12, cy, 10, dustc, 220); Impulse(.6f, 1.4f); break;
+                case "charge": g.snd.Play("cometCharge"); break; case "comet": Pay(SpinOffCost); g.snd.Play("comet"); g.cam.AddTrauma(.25f); g.cam.Kick(v * 4, 0); Impulse(1.5f, .65f); g.fx.Ring(fx, cy, 8, 80, .3f, Palette.Red); break; case "ricochet": Pay(5); g.snd.Play("bonkWall", .8f, 1.3f); g.snd.Play("whip", .8f, 1.3f); g.HitStop(.04f); g.cam.AddTrauma(.25f); g.cam.Kick(v * 5, 0); Impulse(.55f, 1.4f); g.fx.Ring(cx - v * 12, cy, 8, 90, .3f, Palette.Candle); g.fx.Bits(cx - v * 12, cy, 8, Palette.Red, 300); break; case "cometHit": g.snd.Play("bonkWall"); g.cam.AddTrauma(.4f); g.fx.Dust(fx + m.facing * 12, cy, 10, dustc, 220); Impulse(.6f, 1.4f); break;
                 case "hook": g.snd.Play("hook"); break; case "hang": g.snd.Play("hang"); Impulse(.86f, 1.18f); spinV -= v * .8f; break; case "thud": g.snd.Play("land", .8f); Impulse(.78f, 1.16f); g.fx.Dust(cx + (m.vx > 0 ? 12 : -12), cy, 4, dustc, 90); break; case "magnet": g.snd.Play("magnet"); g.fx.Spark(cx, cy, 8, Palette.Gold, 200); Impulse(1.2f, .8f); break;
                 case "shrink": g.snd.Play("shrink"); g.fx.Ring(cx, cy, 30, 5, .25f, Palette.Bone); break; case "grow": g.snd.Play("grow"); g.fx.Ring(cx, cy, 5, 34, .25f, Palette.Bone); Impulse(1.3f, 1.3f); break;
             }
@@ -54,7 +54,7 @@ namespace Unstrung
         // ================================================================= simulation
         public void Refresh()
         {
-            var a = S.abilities; var c = m.can; c.sap = a.Has("sap"); c.dash = a.Has("dash"); c.glide = a.Has("glide"); c.magnet = a.Has("magnet"); c.shell = a.Has("shell"); c.pound = a.Has("pound"); c.comet = a.Has("comet"); c.dbljump = a.Has("dbljump"); c.shrink = a.Has("shrink"); c.hook = a.Has("hook"); c.glideMul = K["feather"] ? .7f : 1; c.hookMul = K["longline"] ? 1.5f : 1; c.pogo = K["bouncy"] ? 1.2f : 1;
+            var a = S.abilities; var c = m.can; c.sap = a.Has("sap"); c.dash = a.Has("dash"); c.glide = a.Has("glide"); c.magnet = a.Has("magnet"); c.shell = a.Has("shell"); c.pound = a.Has("pound"); c.comet = a.Has("comet"); c.dbljump = a.Has("dbljump"); c.shrink = a.Has("shrink"); c.hook = a.Has("hook"); c.hops = a.Has("dbljumpUp") ? 2 : 1; c.turns = a.Has("cometUp") ? 2 : 0; c.glideMul = K["feather"] ? .7f : 1; c.hookMul = K["longline"] ? 1.5f : 1; c.pogo = K["bouncy"] ? 1.2f : 1;
             kissed = false;
         }
         bool Full => S.hp >= S.maxHp;
@@ -106,8 +106,8 @@ namespace Unstrung
         {
             var a = S.abilities; float X = from?.x ?? cx, Y = from?.y ?? cy; bool live = from == null; Vector2 Here() => from ?? new Vector2(cx, cy); var cut = Offcut();
             if (k == "shard") { bool up = a.Has("shardUp"); float[] an = K["tripleShard"] ? new[] { -.62f, 0, .5f } : new[] { 0f }; foreach (float q in an) Throw(X, Y, f > 0 ? q : Mathf.PI - q, live, up, mul * (an.Length > 1 ? .7f : 1), cut); if (live) { m.vx -= f * 90; Impulse(1.4f, .7f); g.cam.Kick(f * 2, 0); } g.snd.Play("throw"); g.snd.Play("whip", .7f, 1.2f); }
-            else if (k == "howl") { CastNet(X, Y, mul, cut); if (live) Impulse(.7f, 1.4f); g.cam.AddTrauma(.12f); g.snd.Play("throw", 1, .8f); g.snd.Play("rustle", 1, .9f); }
-            else { g.Add(new Shot(g, X, Y, 0, 0, new Opt { friendly = true, onSting = cut, dmg = 15 * mul, multi = 3, art = "unravel", life = .5f, r = 0, boxW = 210, boxH = 210, follow = Here })); if (live) Impulse(1.4f, 1.4f); g.cam.AddTrauma(.3f); g.snd.Play("unravel"); }
+            else if (k == "howl") { CastNet(X, Y, mul, cut, a.Has("howlUp")); if (live) Impulse(.7f, 1.4f); g.cam.AddTrauma(.12f); g.snd.Play("throw", 1, .8f); g.snd.Play("rustle", 1, .9f); }
+            else { burstT = .4f; g.Add(new Shot(g, X, Y, 0, 0, new Opt { friendly = true, onSting = cut, dmg = 15 * mul, multi = 3, art = "unravel", life = .5f, r = 0, boxW = 210, boxH = 210, follow = Here })); if (live) Impulse(1.4f, 1.4f); g.cam.AddTrauma(.3f); g.snd.Play("unravel"); }
         }
         /// What the three Rollmasters teach.
         void Techniques(float dt, MoveInput i)

@@ -430,7 +430,7 @@ room hushwood_sporewell The Sporewell
 look hushwood
 music hushwood
 door 1 hushwood_clearing:3
-key a item {"item":"marble"}
+key a item {"item":"marble","by":"glide"}
 key b enemy {"id":"hushwood_puffbud"}
 key c enemy {"id":"hushwood_sporemote"}
 key d enemy {"id":"hushwood_hushmoth"}

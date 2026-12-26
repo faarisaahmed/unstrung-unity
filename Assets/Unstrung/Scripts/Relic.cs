@@ -10,6 +10,9 @@ namespace Unstrung
         public static J PowerIn(J reward) { if (reward == null) return null; foreach (var r in reward.List ?? new List<J> { reward }) if (r.S("item") == "ability") return r; return null; }
         /// Beaten, but its gift never picked up: the game was put down at just the wrong moment.
         public static bool Owed(Save s, J info) { var p = PowerIn(info["reward"]); return p != null && !s.Can(p.S("id")); }
+        /// Bosses that were beaten before they had a power to leave behind: everything else was handed over at the time, so only the power is still owed.
+        static readonly HashSet<string> Later = new HashSet<string> { "glideUp", "stitchUp", "dbljumpUp", "cometUp", "howlUp" };
+        public static J Left(Save s, string id, J reward) { var p = PowerIn(reward); return p != null && Later.Contains(p.S("id")) && !s.Has("left_" + id) ? J.Parse("[{\"item\":\"ability\",\"id\":\"" + p.S("id") + "\"}]") : reward; }
         public Relic(Game g, string boss, J reward, Vector2 from, Vector2 feet, bool shut) : base(g, feet.x - 24, feet.y - 74, 48, 74, "relic")
         {
             this.boss = boss; this.shut = shut; gifts = reward.List ?? new List<J> { reward }; power = PowerIn(reward).S("id"); this.from = from; to = new Vector2(feet.x, feet.y - 46); body = Kit.Node("b", tr); var h = Art.Put(body, "fx/soft", Art.Prop + 8, default, 3.2f, 0, false); h.color = Palette.Red.A(.38f); var h2 = Art.Put(body, "fx/soft", Art.Prop + 9, default, 1.7f, 0, false); h2.color = Palette.Candle.A(.45f);

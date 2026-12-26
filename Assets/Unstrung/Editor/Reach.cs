@@ -23,6 +23,17 @@ public static class Reach
         }
         string r = $"{area}: {pairs - bad} of {pairs} ways found, {w.ElapsedMilliseconds / 1000f:0.0}s\n{sb}"; File.WriteAllText(outFile, r); return r;
     }
+    static string how = "";
+    /// Is a lock really shut to somebody who has everything except what it asks for?
+    public static string Shut(string budget = "9000")
+    {
+        var sb = new StringBuilder(); src = (Dictionary<string, string>)typeof(Game).GetField("src", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Game.I); foreach (var id in Game.I.RoomIds.Where(i => src[i].Contains(" lock {")).ToList())
+        {
+            var plan = new Room(src[id]); for (int y = 0; y < plan.h; y++) for (int x = 0; x < plan.w; x++) if (plan.g[x, y] is 'B' or 'C' or 'G') plan.g[x, y] = ' '; var doors = plan.doors.Values.Where(d => d.room != null && d.edge != null).ToList(); var lk = plan.markers.First(m => m.kind == "lock"); plan.dyn.Add(new DynSolid { box = new Box(lk.tx * 32, lk.ty * 32, lk.j.F("w", 1) * 32, lk.j.F("h", 3) * 32) });
+            foreach (var from in doors) { var got = new HashSet<char> { from.id }; how = ""; Explore(plan, from, doors, all, got, new List<Marker>(), new HashSet<Marker>(), int.Parse(budget)); sb.Append($"{id} from {from.id}: reaches {string.Join("", got)}  {how}\n"); }
+        }
+        return sb.ToString();
+    }
     class Node { public BeadMotor m; }
     static readonly Powers all = new Powers { sap = true, dash = true, glide = true, magnet = true, shell = true, dbljump = true, shrink = true, hook = true };
     static HashSet<char> Search(Room room, Door from, List<Door> doors, int budget) { var got = new HashSet<char> { from.id }; Explore(room, from, doors, all, got, new List<Marker>(), new HashSet<Marker>(), budget); return got; }
@@ -46,7 +57,7 @@ public static class Reach
                 bool j = jump && t < hold && !(t > hop - .04f && t < hop) || t >= hop; bool Now(float at) => t >= at && t < at + 1 / 60f; m.Step(new MoveInput { x = t < turn ? dir : dir2, y = down, jump = j, jumpP = j && !was, dashP = Now(dash), dash = Now(dash), abilityP = Now(abil) }, room, 1 / 60f); was = j;
                 var b = m.b; if (b.cx < 0 || b.cx > room.PxW || b.cy < 0 || b.cy > room.PxH)
                 {
-                    string e = b.cx < 0 ? "left" : b.cx > room.PxW ? "right" : b.cy > room.PxH ? "bottom" : "top"; bool side = e is "left" or "right"; Door hit = null; float bd = 1e9f; foreach (var d in doors) if (d.edge == e) { float D = side ? Mathf.Abs((d.y0 + d.y1 + 1) * 16 - b.cy) : Mathf.Abs((d.x0 + d.x1 + 1) * 16 - b.cx); if (D < bd) { bd = D; hit = d; } } if (hit != null) got.Add(hit.id); break;
+                    string e = b.cx < 0 ? "left" : b.cx > room.PxW ? "right" : b.cy > room.PxH ? "bottom" : "top"; bool side = e is "left" or "right"; Door hit = null; float bd = 1e9f; foreach (var d in doors) if (d.edge == e) { float D = side ? Mathf.Abs((d.y0 + d.y1 + 1) * 16 - b.cy) : Mathf.Abs((d.x0 + d.x1 + 1) * 16 - b.cx); if (D < bd) { bd = D; hit = d; } } if (hit != null && got.Add(hit.id)) how = $"{room.id}:{hit.id} from ({s.m.b.x:0},{s.m.b.y:0}) {s.m.mode} v{s.m.vx:0},{s.m.vy:0} to ({b.x:0},{b.y:0}) {m.mode} v{m.vx:0},{m.vy:0} dyn {room.dyn.Count}"; break;
                 }
                 foreach (var k in ml) if (Mathf.Abs(k.tx * 32 + 16 - b.cx) < 40 && Mathf.Abs(k.ty * 32 + 16 - b.cy) < 44) touched.Add(k);
                 char c = room.AtPx(b.cx, b.cy + b.h / 2 - 4); bool acid = c == '!' && !can.shell; if (c == '^' || acid) { if (m.small) break; if (m.vy >= 0 || m.grounded) { m.Release(); m.vy = -BeadMotor.PogoVel; m.airDashes = 1; m.airJumps = can.dbljump ? 1 : 0; m.jumping = false; m.grounded = false; } if (acid && room.AtPx(b.cx, b.cy) == '!') break; }
@@ -70,10 +81,11 @@ public static class Reach
                 leg.tried = now; moved = true; rooms.Add(leg.room); var plan = new Room(src[leg.room]); var can = new Powers { sap = have.Contains("sap"), dash = have.Contains("dash"), glide = have.Contains("glide"), magnet = have.Contains("magnet"), shell = have.Contains("shell"), dbljump = have.Contains("dbljump"), shrink = have.Contains("shrink"), hook = have.Contains("hook") };
                 for (int y = 0; y < plan.h; y++) for (int x = 0; x < plan.w; x++) if (plan.g[x, y] == 'B' || plan.g[x, y] == 'G' && have.Contains("pound") || plan.g[x, y] == 'C' && have.Contains("comet")) plan.g[x, y] = ' ';
                 foreach (var m in plan.markers) if (m.kind == "gate" && m.args.Length == 0 && !m.j.B("arena")) { var j = m.j; bool open = j.Has("flag") && flags.Contains(j.S("flag")) || j.Has("item") && have.Contains(j.S("item")) || j.Has("beads") && beads >= j.I("beads") || j.Has("ability") && have.Contains(j.S("ability")); if (!open) plan.dyn.Add(new DynSolid { box = new Box(m.tx * 32, m.ty * 32, j.F("w", 1) * 32, j.F("h", 3) * 32) }); }
-                var doors = plan.doors.Values.Where(d => d.room != null && d.edge != null).ToList(); var want = plan.markers.Where(m => m.kind is "item" or "boss" or "gnarlknot" or "dash" or "lever" or "npc" or "beadling" or "spindle" or "lore" or "ferry").ToList(); var hadM = new HashSet<string>(leg.touched.Select(m => m.Key(""))); var touched = new HashSet<Marker>(want.Where(m => hadM.Contains(m.Key("")))); doors.TryFindOut(leg.door, out var from);
+                foreach (var m in plan.markers) if (m.kind == "lock" && !have.Contains(m.j.S("by"))) plan.dyn.Add(new DynSolid { box = new Box(m.tx * 32, m.ty * 32, m.j.F("w", 1) * 32, m.j.F("h", 3) * 32) });
+                var doors = plan.doors.Values.Where(d => d.room != null && d.edge != null).ToList(); var want = plan.markers.Where(m => m.kind is "item" or "boss" or "gnarlknot" or "dash" or "finish" or "lever" or "npc" or "beadling" or "spindle" or "lore" or "ferry").ToList(); var hadM = new HashSet<string>(leg.touched.Select(m => m.Key(""))); var touched = new HashSet<Marker>(want.Where(m => hadM.Contains(m.Key("")))); doors.TryFindOut(leg.door, out var from);
                 Explore(plan, from, doors, can, leg.got, want, touched, budget); leg.touched = touched; leg.plan = plan; leg.done = doors.All(d => leg.got.Contains(d.id) || d.id == leg.door) && touched.Count == want.Count;
                 foreach (var d in doors) if (leg.got.Contains(d.id) && src.ContainsKey(d.room)) { string k = d.room + ":" + d.to; if (!legs.ContainsKey(k)) legs[k] = new Leg { room = d.room, door = d.to }; }
-                foreach (var m in touched) if (taken.Add(m.Key(leg.room))) Gain(m, leg.room);
+                foreach (var m in touched) if (!(m.kind == "item" && m.j.Has("by") && !have.Contains(m.j.S("by"))) && taken.Add(m.Key(leg.room))) Gain(m, leg.room);
             }
         }
         var all = src.Keys.Where(k => !k.StartsWith("__") && !k.StartsWith("test_")).ToList(); var miss = all.Where(k => !rooms.Contains(k)).ToList(); var notes = new List<string>(); foreach (var g in legs.Values.GroupBy(l => l.room)) { var plan = g.First().plan; if (plan == null) continue; var gotM = new HashSet<string>(g.SelectMany(l => l.touched).Select(m => m.Key(""))); foreach (var m in plan.markers.Where(m => m.kind is "item" or "boss" or "lever" or "npc" or "beadling" or "spindle" or "lore" or "ferry")) if (!gotM.Contains(m.Key(""))) notes.Add($"{g.Key}: {m.kind} {m.j.S("id")}{m.j.S("item")} at {m.tx},{m.ty} never reached"); }
@@ -86,7 +98,7 @@ public static class Reach
         switch (m.kind)
         {
             case "item": Get(m.j); break; case "dash": have.Add("dash"); diary.Add($"  + dash ({room})"); break; case "lever": flags.Add(m.j.S("flag")); diary.Add($"  lever {m.j.S("flag")} ({room})"); break;
-            case "npc": if (m.j.S("id") == "bobbin" && have.Add("lantern")) diary.Add($"  + lantern ({room})"); break;
+            case "finish": have.Add("stitch"); diary.Add($"  + stitch ({room})"); break; case "npc": if (m.j.S("id") == "bobbin" && have.Add("lantern")) diary.Add($"  + lantern ({room})"); break;
             case "gnarlknot": case "boss": { string id = m.kind == "boss" ? m.j.S("id") : "gnarlknot"; flags.Add("boss_" + id); if (id == "firstbead") break; diary.Add($"  beat {id} ({room})"); var rw = DB.Bosses.TryGetValue(id, out var i) ? i["reward"] : null; if (rw != null) foreach (var r in rw.List ?? new List<J> { rw }) Get(r); break; }
         }
     }

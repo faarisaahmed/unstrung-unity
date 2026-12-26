@@ -282,7 +282,7 @@ key g gate {"h":3,"flag":"frost_niche_gate"}
 key v lever {"flag":"frost_niche_gate"}
 key L lore {"id":"frost_2"}
 key c deco {"kind":"candle"}
-key k item {"item":"ring"}
+key k item {"item":"ring","by":"howl"}
 key p enemy {"id":"frost_pilgrim","facing":-1}
 key n enemy {"id":"frost_snail"}
 key m enemy {"id":"frost_moth"}

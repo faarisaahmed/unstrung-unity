@@ -461,9 +461,10 @@ zoom 1
 door 3 fray_hall:3
 door 8 dunes_entry:9
 key k item {"item":"knot","id":"wanderer"}
+key U lock {"by":"glide","w":3,"h":1,"back":"up"}
 tiles
 ###############888################
-#                                #
+#              U                 #
 #                                #
 #                                #
 #                                #

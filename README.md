@@ -39,14 +39,16 @@ To add it to Apple Music on a Mac, open the zip, then in Music choose **File > I
 | Move | Arrows / WASD | Stick / D-pad |
 | Jump | Z / Space | South |
 | Swing thread | X / J | West |
-| Dash | C / K / Shift | Right shoulder |
-| Heal | F / L | North |
+| Unroll | C / K / Shift | Right shoulder |
+| Buff a Coat (hold, rolling) or cast (tap) | F / L | North |
 | Ability | V / I | Left shoulder / East |
 | Backstitch | Q / U | Right trigger |
 | Map | Tab / M | Select |
 | Bag | E | Left trigger |
 
-Dash, Backstitch and the other abilities have to be earned first.
+Unroll, Backstitch and the other powers have to be earned first, and later bosses leave a second, stronger winding of the ones you have.
+
+Bead is a ball of yarn, and every trick uses some of it. The red strand under your Coats shows how much is left. It winds back in when you touch the ground, faster when you roll. Run right out and Bead comes undone.
 
 ## Build it yourself
 

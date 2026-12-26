@@ -221,7 +221,7 @@ room gardens_gauntlet Briar Gauntlet
 look gardens
 music gardens
 door 1 gardens_canopy:3
-key k item {"item":"knot","id":"sharpedge"}
+key k item {"item":"knot","id":"sharpedge","by":"stitch"}
 key a enemy {"id":"gardens_aphid"}
 tiles
 ################################################################
@@ -577,9 +577,10 @@ key w enemy {"id":"gardens_panesnail"}
 key d enemy {"id":"gardens_dartwing"}
 key a enemy {"id":"gardens_aphid"}
 key l deco {"kind":"lamp","hang":true}
+key X lock {"by":"howl","w":3,"h":1,"back":"up"}
 tiles
 ##############################333###########
-##############################   ###########
+##############################X  ###########
 #############################     ##########
 #############################     ##########
 #############################     ##########
