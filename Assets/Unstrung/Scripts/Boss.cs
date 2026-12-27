@@ -138,7 +138,7 @@ namespace Unstrung
         public override void Hurt(float dmg, int dir, string src)
         {
             if (!hittable || mode != "fight") return; if (g.stats["desperate"] && save.hp == 1 && src != "bonk") dmg *= 1.75f; hp -= dmg; flashT = .09f; Sfx("bossHit"); vsx += 2.2f; vsy -= 2.6f; g.fx.Fluff(Clamp(bead.cx, x, x + w), Clamp(bead.cy, y, y + h), 3, Palette.Cotton, 220); OnHurt(dmg, src);
-            if (cfg.stagger > 0 && !stunned && hp > 0 && !noStagger) { if (age < poised) staggerDmg = 0; else { staggerDmg += dmg; staggerT = cfg.staggerWindow; if (staggerDmg >= Poise) { staggerDmg = 0; reels++; Interrupt(Staggered()); } } }
+            if (cfg.stagger > 0 && !stunned && hp > 0 && !noStagger) { if (age < poised) staggerDmg = 0; else { staggerDmg += dmg; staggerT = cfg.staggerWindow; if (staggerDmg >= Poise) { staggerDmg = 0; reels++; poised = age + 15; Interrupt(Staggered()); } } }
             while (phase - 1 < cfg.phases.Length && hp / maxHp <= cfg.phases[phase - 1]) { phase++; OnPhase(phase); } if (hp <= 0) BeginDeath();
         }
         public void BeginDeath()
@@ -199,7 +199,7 @@ namespace Unstrung
         /// Hit hard enough in a short time, a boss reels and is open for a moment.
         protected virtual IEnumerator Staggered()
         {
-            stunned = true; Sfx("bossHit"); Shake(6); g.fx.Spark(cx, y + h * .3f, 14, Palette.Candle, 360); Squash(1.25f, .75f); if (cfg.air) { float y0 = y, y1 = groundY - h; for (float t = 0; t < .4f; t += 1 / 60f) { y = y0 + (y1 - y0) * (t / .4f) * (t / .4f); yield return null; } } yield return Max(.85f, cfg.staggerTime * .7f); stunned = false; poised = age + 9; OnRecover(); yield return .25f;
+            stunned = true; Sfx("bossHit"); Shake(6); g.fx.Spark(cx, y + h * .3f, 14, Palette.Candle, 360); Squash(1.25f, .75f); if (cfg.air) { float y0 = y, y1 = groundY - h; for (float t = 0; t < .4f; t += 1 / 60f) { y = y0 + (y1 - y0) * (t / .4f) * (t / .4f); yield return null; } } yield return Max(.85f, cfg.staggerTime * .7f); stunned = false; OnRecover(); yield return .25f;
         }
 
         // ================================================================= the puppet

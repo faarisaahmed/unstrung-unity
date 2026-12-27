@@ -24,9 +24,9 @@ namespace Unstrung
         class Pool { public float x, w, t, max; public SpriteRenderer sr; } class Mark { public bool pin; public float x, y, t, max; public SpriteRenderer sr; }
         class Veil { public LineRenderer l; public float a, len, ph; }
         readonly Hand[] hands; readonly List<Gem> beads = new List<Gem>(); readonly List<Pool> pools = new List<Pool>(); readonly List<Mark> marks = new List<Mark>(); readonly List<Veil> veil = new List<Veil>(); readonly List<Strand> lines = new List<Strand>();
-        float floorRef, eyeOpen, eyeC, third, thirdC, shadow = .86f, shadowTo = .86f, dim, dimTo, weep, weepC, open, pull, mouth, mouthC, frown, frownC, unravel, tilt, blinkT = 3, tfT, svx, shownX, endK, rate = 1; int crack, count; bool hold, harmless, pulling, lifted; Vector2? clasp; class Reel { public float t; public Hand h; } Reel reel;
+        float floorRef, eyeOpen, eyeC, third, thirdC, shadow = .86f, shadowTo = .86f, dim, dimTo, weep, weepC, open, pull, mouth, mouthC, frown, frownC, unravel, tilt, blinkT = 3, tfT, svx, shownX, endK, rate = 1; int crack, count; bool again; bool hold, harmless, pulling, lifted; Vector2? clasp; class Reel { public float t; public Hand h; } Reel reel;
 
-        public Selene(Game g, Marker m) : base(g, m, new BossCfg { id = "selene", music = "boss_selene", w = 240, h = 240, air = true, glints = 300, staged = true, meet = 7.6f, introTime = 1.9f, stagger = 115, staggerWindow = 3, staggerTime = 1.8f, warn = Palette.Css("#d3c6ff"), scale = S_ })
+        public Selene(Game g, Marker m) : base(g, m, new BossCfg { id = "selene", music = "boss_selene", w = 240, h = 240, air = true, glints = 300, staged = true, meet = 7.6f, introTime = 1.9f, stagger = 240, staggerWindow = 2.4f, staggerTime = .95f, warn = Palette.Css("#d3c6ff"), scale = S_ })
         {
             if (dead) return; noPhysics = true; faceTurns = false; floorRef = groundY; SetC(Clamp(cx, arena.x + 200, arena.x + arena.w - 200), RestY()); Jumped(); G0 = groundY; tideY = tideTo = G0 + 110; trigger = new Box(cx - 390, arena.y, 780, arena.h);
             hands = new[] { MakeHand(-1), MakeHand(1) }; if (rig != null) Collect(); Dress(); Shapes(); dark = Art.Put(g.actors, "fx/white", Art.Actor - 2, default, 1, 0, false); dark.transform.localScale = new Vector3(60, 40, 1); dark.color = Color.clear; claspPic = Art.Put(g.actors, "boss/selene.clasp", Art.Actor + 13); claspPic.enabled = false; yarn = Art.Thread(g.actors, .1f, Art.Actor + 14); yarn.sharedMaterial = Thread; yarn.positionCount = 2; yarn.enabled = false;
@@ -124,10 +124,10 @@ namespace Unstrung
             shadowRate = 16; shadowTo = 1; Sfx("rustle", .6f, 1.4f); yield return Frames(T * .5f, null); visTo = 0; visRate = 2.2f / T; fx.Ring(cx, cy, R + 24, 12, .28f, Silver.A(.7f)); fx.Ring(X, Y, 14, R + 10, T + .12f, Silver.A(.8f)); yield return Frames(T, null);
             vis = 0; form = to; wA = to == 0 ? 1 : 0; wB = to == 1 ? 1 : 0; wC = to == 2 ? 1 : 0; Put(X, Y); shadow = 1; shadowTo = Wane; shadowRate = 9; visTo = 1; visRate = 1.3f / T; yield return Frames(T * .8f, null); shadowRate = 2.2f; eyeOpen = Max(eyeOpen, .6f);
         }
-        /// Tired: she comes down onto the floor, hands open, and can be reached.
-        IEnumerator Spent(float T)
+        /// The end of a phrase: she hangs low with her eyes half shut for as long as it takes to breathe in. She does not lie down, and she does not let go.
+        IEnumerator Breath(float T)
         {
-            eyeOpen = .15f; shadowTo = 0; yield return Glide(cx, LowY, .3f, true); Shake(3, .15f); foreach (int s in new[] { -1, 1 }) fx.Dust(cx + s * 60, GY, 5, look.dust, 140); eyeOpen = 0; T += .2f; open = T; Lay(); for (float t = 0; t < T; t += .3f) { weep = 1; yield return .3f; } foreach (var h in hands) Rest(h); eyeOpen = .6f; shadowTo = Wane;
+            count = 0; foreach (var h in hands) Rest(h); eyeOpen = .4f; weep = 1; yield return Glide(cx, GY - R - 40, .3f); yield return T; eyeOpen = .7f; hold = false;
         }
         void Shaped(float dt)
         {
@@ -175,7 +175,7 @@ namespace Unstrung
         protected override IEnumerator Staggered()
         {
             stunned = true; hold = true; Sfx("bossHit", 1.4f); Sfx("bell", 1.2f, 1.3f); Shake(8, .4f); g.SlowMo(.35f, .3f); fx.Fluff(cx, cy, 24, Palette.Cotton, 420); fx.Spark(cx, cy, 20, Silver, 520); weep = 1; foreach (var h in hands) h.rate = 3;
-            shadowTo = 0; yield return Glide(cx, LowY, .45f, true); Shake(5, .2f); fx.Dust(cx - 70, GY, 8, look.dust, 200); fx.Dust(cx + 70, GY, 8, look.dust, 200); Lay(); yield return cfg.staggerTime; stunned = false; foreach (var h in hands) Rest(h); eyeOpen = .6f; shadowTo = Wane; yield return Glide(cx, RestY(), .5f); hold = false;
+            shadowTo = 0; yield return Glide(cx, LowY, .35f, true); Shake(5, .2f); fx.Dust(cx - 70, GY, 8, look.dust, 200); fx.Dust(cx + 70, GY, 8, look.dust, 200); Lay(); yield return cfg.staggerTime; stunned = false; foreach (var h in hands) Rest(h); eyeOpen = .6f; shadowTo = Wane; fx.Ring(cx, cy, R, R + 220, .5f, Silver); yield return Glide(cx, RestY(), .35f); hold = false; count = 0; Chain("cuts");
         }
         /// Her hands lie open on the floor either side of her, spent: they can be struck.
         void Lay() { foreach (var h in hands) { h.Aim(Clamp(cx + h.s * (R + 84), L0 + 50, L1 - 50), GY - 32, 4); h.rot = PI / 2; h.rest = h.press = true; h.open = .8f; } }
@@ -196,9 +196,10 @@ namespace Unstrung
         Attack A(string n, Func<IEnumerator> f, float w, Func<bool> c = null) => new Attack(n, () => { count++; hold = false; return f(); }, w, c); float Wane => phase >= 3 ? .42f : 0;
         protected override IEnumerable<Attack> Attacks()
         {
-            bool high = bead.cy < GY - 110, due = count >= (phase >= 3 ? 3 : 2); float k = due ? 0 : 1; yield return new Attack("fall", () => { count = 0; hold = false; return Fall(phase >= 3 ? 1.5f : 1.9f); }, due ? 1 : 0);
-            yield return A("rise", Moonrise, k * 2.4f); yield return A("sickle", Sickle, k * 2.8f); yield return A("beam", Moonbeam, k * 2); yield return A("grasp", Grasp, k * 2.2f); yield return A("clap", Clap, k * (high ? .7f : 1.6f)); yield return A("crescents", Crescents, k * 2); yield return A("stars", () => Starfall(), k * 1.2f); yield return A("restring", Restring, k * (high ? 2 : 1.4f));
-            yield return A("rosary", Rosary, k * 2, () => phase >= 2); yield return A("tide", Tide, k * 1.3f, () => phase >= 2); yield return A("eclipse", Eclipse, k * 1.4f, () => phase >= 2); yield return A("spill", Spill, k * 1.6f, () => phase >= 3); yield return A("month", Month, k * 3, () => phase >= 3);
+            // four, five or six in one breath, then the whole of her comes down
+            bool high = bead.cy < GY - 110, due = count >= 3 + phase; float k = due ? 0 : 1; yield return new Attack("fall", () => { hold = false; return Fall(phase >= 3 ? 2 : 1, phase >= 3 ? .5f : phase == 2 ? .65f : .85f); }, due ? 1 : 0);
+            yield return A("rise", Moonrise, k * 2); yield return A("sickle", Sickle, k * 2.4f); yield return A("beam", Moonbeam, k * 2); yield return A("grasp", Grasp, k * 2); yield return A("clap", Clap, k * (high ? .7f : 1.4f)); yield return A("crescents", Crescents, k * 1.8f); yield return A("stars", () => Starfall(), k * 1.2f); yield return A("restring", Restring, k * (high ? 1.8f : 1.2f)); yield return A("waltz", Waltz, k * 2.6f); yield return A("cuts", Cuts, k * 2.6f);
+            yield return A("rosary", Rosary, k * 2, () => phase >= 2); yield return A("tide", Tide, k * 1.3f, () => phase >= 2); yield return A("eclipse", Eclipse, k * 1.2f, () => phase >= 2); yield return A("spill", Spill, k * 1.6f, () => phase >= 3); yield return A("month", Month, k * 3, () => phase >= 3);
         }
         IEnumerator Glide(float X, float Y, float T, bool fall = false, Action each = null) { hold = true; float x0 = cx, y0 = cy; X = Clamp(X, L0 + R + 20, L1 - R - 20); int n = Mathf.Max(1, Mathf.RoundToInt(T / speedMul * 60)); for (int i = 1; i <= n; i++) { float u = i / (float)n, k = Ease(u); SetC(Lerp(x0, X, k), Lerp(y0, Y, fall ? u * u : k)); each?.Invoke(); yield return null; } }
         IEnumerator Frames(float T, Action<float> f) { int n = Mathf.Max(1, Mathf.RoundToInt(T / speedMul * 60)); for (int i = 1; i <= n; i++) { f?.Invoke(i / (float)n); yield return null; } }
@@ -316,9 +317,9 @@ namespace Unstrung
                 {
                     float gx = Clamp(cx + h.s * 60, L0 + 60, L1 - 60); if (Abs(gx - X) > 120) { h.open = .1f; h.press = h.harm = false; Sfx("rustle"); Warn(Min(X, gx) - 40, GY - 64, Abs(gx - X) + 80, 64, .42f); tele = .42f; yield return .42f; h.harm = true; Sfx("whip"); yield return Frames(Abs(gx - X) / 900, k => { h.x = Lerp(X, gx, k); h.y = GY - 34; if (Rnd() < .6f) fx.Dust(h.x, GY, 2, look.dust, 160); }); }
                 }
-                h.harm = false; h.rest = true; h.press = true; h.open = .75f; eyeOpen = .5f; if (last) { yield return Spent(.9f); break; } yield return phase >= 3 ? .18f : .26f; Rest(h); if (i == n - 2) { yield return Slip(bead.cx + (cx > bead.cx ? -1 : 1) * 190, RestY() + 10); hold = false; } yield return .12f;
+                h.harm = false; h.rest = true; h.press = true; h.open = .75f; eyeOpen = .5f; if (last) { yield return .22f; Rest(h); break; } yield return phase >= 3 ? .18f : .26f; Rest(h); if (i == n - 2) { yield return Slip(bead.cx + (cx > bead.cx ? -1 : 1) * 190, RestY() + 10); hold = false; } yield return .12f;
             }
-            eyeOpen = .6f; yield return .35f;
+            eyeOpen = .6f; yield return .1f;
         }
 
         // ---------------------------------------------------------------- CLAP
@@ -332,7 +333,7 @@ namespace Unstrung
             {   // and out again, higher
                 float hy = GY - 152; foreach (var h in hands) h.Aim(h.x + h.s * 20, hy, 11); yield return Frames(.2f, k => { foreach (var h in hands) h.rot = h.s > 0 ? PI * (1 - k) : PI * k; }); float w0 = Max(L0, mx - 600), w1 = Min(L1, mx + 600); Warn(w0, hy - 34, w1 - w0, 68, .45f); foreach (var h in hands) h.glow = 1; tele = .45f; yield return .45f; foreach (var h in hands) { h.rate = 0; h.harm = true; } Sfx("whip", 1.2f, 1.1f); yield return Frames(.7f, k => { foreach (var h in hands) { h.x = Clamp(h.x + h.s * sp, L0 + 40, L1 - 40); h.y = hy; } }); foreach (var h in hands) h.harm = false;
             }
-            foreach (var h in hands) { h.Aim(h.x, GY - 32, 7); h.open = .75f; h.rest = h.press = true; h.rot = PI / 2; } yield return .3f; foreach (var h in hands) Rest(h); yield return Throw(hands, .42f); yield return Spent(1);
+            foreach (var h in hands) { h.Aim(h.x, GY - 32, 7); h.open = .75f; h.rest = h.press = true; h.rot = PI / 2; } yield return .3f; foreach (var h in hands) Rest(h); yield return Throw(hands, .42f); yield return .15f;
         }
 
         // ---------------------------------------------------------------- CRESCENTS: thrown, and they come back. Bonk one home.
@@ -349,7 +350,7 @@ namespace Unstrung
         }
         IEnumerator Crescents()
         {
-            var volleys = phase >= 3 ? new[] { 2, 2, 1, 2 } : phase >= 2 ? new[] { 1, 2, 2 } : new[] { 1, 1, 2 }; for (int v = 0; v < volleys.Length; v++) { var hs = volleys[v] == 2 ? hands : new[] { hands[(v + (bead.cx > cx ? 1 : 0)) % 2] }; yield return Throw(hs, phase >= 3 ? .45f : .55f); yield return v % 2 == 0 ? .12f : .4f; if (v < volleys.Length - 1) yield return Slip(bead.cx + (v % 2 == 0 ? 1 : -1) * (cx > bead.cx ? -1 : 1) * 340, v % 2 == 0 ? RestY() - 40 : GY - 150); hold = false; } yield return .5f; yield return Spent(.8f);
+            var volleys = phase >= 3 ? new[] { 2, 2, 1, 2 } : phase >= 2 ? new[] { 1, 2, 2 } : new[] { 1, 1, 2 }; for (int v = 0; v < volleys.Length; v++) { var hs = volleys[v] == 2 ? hands : new[] { hands[(v + (bead.cx > cx ? 1 : 0)) % 2] }; yield return Throw(hs, phase >= 3 ? .45f : .55f); yield return v % 2 == 0 ? .12f : .4f; if (v < volleys.Length - 1) yield return Slip(bead.cx + (v % 2 == 0 ? 1 : -1) * (cx > bead.cx ? -1 : 1) * 340, v % 2 == 0 ? RestY() - 40 : GY - 150); hold = false; } yield return .3f;
         }
         IEnumerator Throw(Hand[] hs, float wind)
         {
@@ -399,7 +400,7 @@ namespace Unstrung
                 Sfx("rustle"); yield return warn; Sfx("charge"); foreach (var h in hands) { h.open = 0; h.rot = h.s > 0 ? PI * .8f : PI * .2f; } yield return Frames(tight, k => { float s = 1 - .8f * Ease(k); foreach (var q in beads) if (q.slot >= 0) { var p = Node(q.slot, s); q.x = q.tx = p.x; q.y = q.ty = p.y; } clasp = Node(gap, s); });
                 Shake(6, .25f); Sfx("clink", 1.3f); fx.Ring(c.x, c.y - 30, 60, 10, .3f, Silver); fx.Spark(c.x, c.y - 30, 16, Warm, 360); clasp = null; yield return .15f; foreach (var q in beads) { q.free = false; q.slot = -1; } if (r < reps - 1) { yield return Slip(Clamp(bead.cx, L0 + 260, L1 - 260) + (cx > bead.cx ? -1 : 1) * 150, GY - 352); hold = false; }
             }
-            foreach (var h in hands) Rest(h); lifted = false; yield return Spent(1.1f);
+            foreach (var h in hands) Rest(h); lifted = false; yield return .2f;
         }
 
         // ---------------------------------------------------------------- TIDE: breathes Bead up toward her face, then breathes out a ring of stars
@@ -407,7 +408,7 @@ namespace Unstrung
         {
             yield return Slip(bead.cx + Pick(-1, 1) * 160, RestY() - 30); hold = true; eyeOpen = 1; mouth = .3f; for (int i = 0; i < 3; i++) fx.Ring(cx, cy, 420 - i * 60, R, .6f, Silver.A(.6f)); foreach (var h in hands) { h.Aim(cx + h.s * (R + 104), cy - 50, 6); h.rot = -PI / 2 - h.s * .5f; h.open = 1.1f; } tele = .6f; Sfx("phase"); yield return .6f; pull = 1.4f / speedMul; pulling = true; yield return Drift(bead.cx < cx ? -60 : 60, -46, 1.35f); pulling = false;
             tele = .5f; mouth = .1f; frown = 1; WarnCircle(cx, cy, R + 40, .5f); Sfx("warn"); foreach (var h in hands) { h.Aim(cx + h.s * 70, cy + 10, 9); h.rot = -PI / 2 + h.s * .6f; } yield return .5f; mouth = 1; int n = 12 + phase * 2; float a0 = Rand(0, TAU); foreach (var h in hands) { h.Aim(cx + h.s * (R + 160), cy, 14); h.rot = h.s > 0 ? 0 : PI; } void Ring(float a) { Shot rim = null; for (int i = 0; i < n; i++) rim = Star(cx + Cos(a + i * TAU / n) * 40, cy + Sin(a + i * TAU / n) * 40, Cos(a + i * TAU / n) * 250, Sin(a + i * TAU / n) * 250, 9, true); g.Add(new Lace(this, cx, cy, 40, 240, 1.9f, .75f, rim)); Shake(6, .4f); Sfx("burst"); }
-            Ring(a0); if (phase >= 3) { yield return .45f; Ring(a0 + PI / n); } yield return .3f; mouth = frown = 0; eyeOpen = .6f; foreach (var h in hands) Rest(h); yield return .3f; yield return Fall(1.4f);
+            Ring(a0); if (phase >= 3) { yield return .45f; Ring(a0 + PI / n); } yield return .3f; mouth = frown = 0; eyeOpen = .6f; foreach (var h in hands) Rest(h); yield return .3f; yield return Fall(1, .5f);
         }
 
         // ---------------------------------------------------------------- SPILL: light runs from the crack, pools and burns; then she sweeps the floor
@@ -421,7 +422,7 @@ namespace Unstrung
         // ---------------------------------------------------------------- MOONRISE: up at one edge of the sky and down at the other, letting stars go as she passes over. Two, a wait, two.
         IEnumerator Moonrise()
         {
-            int n = phase >= 3 ? 2 : 1, d = bead.cx > (L0 + L1) / 2 ? 1 : -1; if (Rnd() < .3f) d = -d; for (int r = 0; r < n; r++) { yield return Cross(d, phase >= 3 ? 1.9f : phase == 2 ? 2.1f : 2.4f); d = -d; if (r < n - 1) yield return .1f; } yield return Throw(phase >= 2 ? hands : new[] { hands[bead.cx > cx ? 1 : 0] }, .45f); yield return Slip(bead.cx + (cx > bead.cx ? -1 : 1) * 130, RestY()); yield return Spent(.9f);
+            int n = phase >= 3 ? 2 : 1, d = bead.cx > (L0 + L1) / 2 ? 1 : -1; if (Rnd() < .3f) d = -d; for (int r = 0; r < n; r++) { yield return Cross(d, phase >= 3 ? 1.9f : phase == 2 ? 2.1f : 2.4f); d = -d; if (r < n - 1) yield return .1f; } yield return Throw(phase >= 2 ? hands : new[] { hands[bead.cx > cx ? 1 : 0] }, .45f); yield return Slip(bead.cx + (cx > bead.cx ? -1 : 1) * 130, RestY()); hold = false; yield return .15f;
         }
         IEnumerator Cross(int d, float T)
         {
@@ -436,7 +437,7 @@ namespace Unstrung
         }
 
         // ---------------------------------------------------------------- SICKLE: a crescent on a thread, swinging. Over, back, she hangs at the top ... and down.
-        IEnumerator Sickle() { yield return Swings(phase >= 3 ? 4 : 3); yield return Land_(); yield return Spent(1.2f); }
+        IEnumerator Sickle() { yield return Swings(phase >= 3 ? 4 : 3); yield return Land_(); hold = false; yield return .15f; }
         IEnumerator Land_() { hang = null; form = 0; swing = 0; worn = false; Put(cx, cy); yield return null; }
         IEnumerator Swings(int n)
         {
@@ -450,18 +451,55 @@ namespace Unstrung
             hang = null;
         }
 
-        // ---------------------------------------------------------------- FALL: tired of holding herself up, the whole moon comes down on Bead, and lies there
-        IEnumerator Fall(float T)
+        // ---------------------------------------------------------------- FALL: the whole moon comes down on Bead. She is up again before the dust is, and near the end she comes down twice, or three times
+        IEnumerator Fall(int times, float breath)
         {
-            yield return Slip(bead.cx, GY - 420); hold = true; eyeOpen = .15f; tele = .72f; Sfx("charge", 1, .7f); foreach (var h in hands) { h.Aim(cx + h.s * (R + 60), cy - 90, 7); h.rot = -PI / 2 + h.s * .5f; h.open = 1.1f; } float X = Clamp(bead.cx, L0 + 110, L1 - 110); var w_ = Warn(X - 92, GY - 176, 184, 176, .72f); yield return Frames(.72f, k => { if (k < .5f) X = Clamp(bead.cx, L0 + 110, L1 - 110); w_.box.x = X - 92; SetC(Lerp(cx, X, .14f), GY - 420 + Clamp(0, arena.y + R + 4 - GY + 420, 400) - Sin(k * PI / 2) * 14); foreach (var h in hands) h.Aim(cx + h.s * (R + 60), cy - 90, 9); });
+            for (int i = 0; i < times; i++) yield return Drop(i == 0 ? .72f : .5f, i == 0); yield return Breath(breath);
+        }
+        IEnumerator Drop(float wind, bool first)
+        {
+            if (first) yield return Slip(bead.cx, GY - 420); else { eyeOpen = .8f; yield return Glide(bead.cx, GY - 400, .34f); } hold = true; eyeOpen = .15f; tele = wind; Sfx("charge", 1, .7f); foreach (var h in hands) { h.Aim(cx + h.s * (R + 60), cy - 90, 7); h.rot = -PI / 2 + h.s * .5f; h.open = 1.1f; } float X = Clamp(bead.cx, L0 + 110, L1 - 110); var w_ = Warn(X - 92, GY - 176, 184, 176, wind); yield return Frames(wind, k => { if (k < .5f) X = Clamp(bead.cx, L0 + 110, L1 - 110); w_.box.x = X - 92; SetC(Lerp(cx, X, .14f), GY - 420 + Clamp(0, arena.y + R + 4 - GY + 420, 400) - Sin(k * PI / 2) * 14); foreach (var h in hands) h.Aim(cx + h.s * (R + 60), cy - 90, 9); });
             falling = true; float y0 = cy, x0 = cx; yield return Frames(.2f, k => { SetC(Lerp(x0, X, k), Lerp(y0, LowY, k * k)); foreach (var h in hands) h.Aim(cx + h.s * (R + 70), cy - 70, 16); }); falling = false; Zone(X - 92, GY - 176, 184, 176, .1f); Shake(12, .5f); g.HitStop(.06f); g.cam.Kick(0, 6); Sfx("slam", 1.4f, .7f); fx.Ring(X, GY - 40, 40, 260, .5f, Silver); g.Add(new Lace(this, X, GY - 60, 60, 380, .8f, .7f)); foreach (int s in new[] { -3, -2, 2, 3 }) g.Add(new Bloom(this, X + s * 46, GY, .56f - Abs(s) * .07f)); foreach (int s in new[] { -1, 1 }) fx.Dust(X + s * 70, GY, 12, look.dust, 340); fx.Fluff(X, GY - 60, 14, Palette.Cotton, 380); Squash(1.12f, .86f);
-            if (phase >= 2) foreach (int s in new[] { -1, 1 }) Shockwave(X + s * 90, s, 430, 32, new Opt { life = 1.6f, tint = Silver }); yield return Spent(T); hold = false;
+            if (phase >= 2) foreach (int s in new[] { -1, 1 }) Shockwave(X + s * 90, s, 430, 32, new Opt { life = 1.6f, tint = Silver }); yield return .3f;
+        }
+
+        // ---------------------------------------------------------------- CUTS: a crescent again, thrown by nobody. Through Bead, and through, and through; each cut leaves a silver thread hanging where it went, and the thread pulls tight
+        IEnumerator Cuts()
+        {
+            int n = phase + 2, s = bead.cx < cx ? 1 : -1; hang = null; for (int i = 0; i < n; i++)
+            {
+                float X = Clamp(bead.cx, L0 + 90, L1 - 90); bool low = i == n - 1; var p = new Vector2(Clamp(X + s * (low ? 470 : 340), L0 + R + 24, L1 - R - 24), low ? GY - 62 : Max(arena.y + R + 8, GY - 400)); if (low && Abs(p.x - X) < 260) { s = -s; p.x = Clamp(X + s * 470, L0 + R + 24, L1 - R - 24); }
+                yield return Slip(p.x, p.y, 1, .15f); hold = true; SetC(p.x, p.y); float lead = i == 0 ? .6f : phase >= 3 ? .4f : .46f; tele = lead; Sfx("charge", .7f, 1.3f); Vector2 aim = default, q = default; float D() { aim = new Vector2(bead.cx, low ? GY - 62 : Min(bead.cy, GY - 40)) - p; if (aim.magnitude < 40) aim = new Vector2(-s, .8f); aim.Normalize(); return Atan2(aim.y, aim.x); } float a = D();
+                Vector2 End() { float t = low ? 860 : 1100; if (aim.y > .01f) t = Min(t, (GY - 58 - p.y) / aim.y); if (aim.x > .01f) t = Min(t, (L1 - 62 - p.x) / aim.x); else if (aim.x < -.01f) t = Min(t, (L0 + 62 - p.x) / aim.x); return p + aim * Max(60, t); }
+                q = End(); var l = WarnLine(p.x, p.y, q.x + aim.x * 44, q.y + aim.y * 44, 104, lead); yield return Frames(lead, k => { if (k < .55f) { a = D(); q = End(); l.b = q + aim * 44; } swing = a + PI / 2 - Ease(k) * 1.1f; SetC(p.x - aim.x * 34 * Ease(k), p.y - aim.y * 34 * Ease(k)); });
+                blade = true; Sfx("whip", 1.2f, .8f + i * .08f); float T = (q - p).magnitude / 1650, w0 = swing; yield return Frames(T, k => { SetC(Lerp(p.x, q.x, k), Lerp(p.y, q.y, k)); swing = w0 + k * 7; if (Rnd() < .7f) fx.Spark(cx, cy, 1, Silver, 120, a + PI, 1, .13f, .5f); }); blade = false; Shake(4, .15f); if (q.y > GY - 70) { fx.Dust(q.x, GY, 7, look.dust, 260); g.Add(new Bloom(this, q.x, GY, .4f)); }
+                Line(p, q, .5f, .26f, 12, false, "clink"); s = -s; yield return low ? .3f : .06f;
+            }
+            yield return Land_(); hold = false; yield return .1f;
+        }
+
+        // ---------------------------------------------------------------- WALTZ: one hand along the floor, the other from above, and she turns. One, two, three
+        IEnumerator Waltz()
+        {
+            int turns = phase >= 2 ? 3 : 2, s = bead.cx < cx ? 1 : -1; float beat = phase >= 3 ? .4f : phase == 2 ? .44f : .5f; eyeOpen = 1; for (int i = 0; i < turns; i++)
+            {
+                yield return Slip(bead.cx + s * 210, RestY() + 24, 0, .16f); hold = false; var a = hands[s > 0 ? 1 : 0]; var b = hands[s > 0 ? 0 : 1];
+                // one: jump
+                float x0 = Clamp(bead.cx + s * 300, L0 + 50, L1 - 50), x1 = Clamp(bead.cx - s * 300, L0 + 50, L1 - 50), ly = GY - 32; a.Aim(x0, ly, 12); a.rot = s > 0 ? PI : 0; a.open = 1.1f; a.glow = 1; Warn(Min(x0, x1) - 40, GY - 58, Abs(x1 - x0) + 80, 58, beat); tele = beat; Sfx("rustle"); b.Aim(cx - s * (R + 90), cy - 60, 8); b.rot = -PI / 2; b.open = 1; yield return Frames(beat, k => a.rot = s > 0 ? PI : 0);
+                a.rate = 0; a.harm = a.press = true; a.y = ly; Sfx("whip", 1.1f, .9f); yield return Frames(Abs(x1 - x0) / 1500, k => { a.x = Lerp(x0, x1, k); a.y = ly; if (Rnd() < .6f) fx.Dust(a.x, GY, 1, look.dust, 150); }); a.harm = a.press = false; a.Aim(a.x - s * 40, GY - 190, 6);
+                // two: away
+                float X = Clamp(bead.cx, L0 + 80, L1 - 80); b.Aim(X, GY - 240, 16); b.glow = 1; b.open = 1.1f; var q = Warn(X - 75, GY - 50, 150, 50, beat); tele = beat; yield return Frames(beat, k => { if (k < .5f) X = Clamp(bead.cx, L0 + 80, L1 - 80); b.tx = X; q.box.x = X - 75; b.rot = Mathf.Lerp(b.rot, PI / 2, .25f); b.slam = k; });
+                b.slam = 0; b.rate = 0; b.harm = b.press = true; float bx = b.x, by = b.y; yield return Frames(.1f, k => { b.x = Lerp(bx, X, k); b.y = Lerp(by, GY - 34, k * k); }); Shake(7, .25f); Sfx("slam", 1.1f, 1.1f); Zone(X - 75, GY - 50, 150, 50, .1f); fx.Spark(X, GY - 6, 14, Silver, 460, -1.57f, 2.6f); g.Add(new Bloom(this, X, GY, .5f)); yield return .08f; b.harm = false; b.rest = true;
+                // three: she turns, and her hem throws petals of light
+                Squash(.84f, 1.12f); Sfx("glint", .8f); int m = phase >= 3 ? 9 : 7; for (int j = 0; j < m; j++) { float u = (j / (m - 1f) - .5f) * 2.3f + PI / 2; Star(cx + Cos(u) * 70, cy + Sin(u) * 70, Cos(u) * 260, Sin(u) * 260, 9); } g.Add(new Lace(this, cx, cy, 60, 200, .9f, .7f)); yield return beat * .8f; foreach (var h in hands) Rest(h); s = -s;
+            }
+            hold = false; eyeOpen = .6f; yield return .12f;
         }
 
         // ---------------------------------------------------------------- MONTH: every shape she has, one after the other
         IEnumerator Month()
         {
-            yield return Swings(2); hang = null; form = 0; swing = 0; yield return Cross(bead.cx > cx ? 1 : -1, 1.6f); yield return Slip(bead.cx + Pick(-1, 1) * 240, RestY() - 20); yield return Throw(hands, .42f); yield return Fall(1.9f);
+            yield return Swings(2); hang = null; form = 0; swing = 0; yield return Cross(bead.cx > cx ? 1 : -1, 1.6f); yield return Slip(bead.cx + Pick(-1, 1) * 240, RestY() - 20); yield return Throw(hands, .42f); yield return Fall(3, .7f);
         }
 
         // ---------------------------------------------------------------- ECLIPSE: the new moon. All that is left of her is a ring of light, and it wanders. Stay in it: the dark has hands.
@@ -475,7 +513,7 @@ namespace Unstrung
                 if ((starT -= speedMul / 60) < 0) { starT = phase >= 3 ? .8f : 1.05f; float sx = Clamp(bead.cx, L0 + 20, L1 - 20), y0 = Max(TopY, GY - 420); Warn(sx - 12, y0, 24, GY - y0, .55f); marks.Add(new Mark { x = sx, y = y0, t = .55f, max = .55f, sr = Art.Put(g.actors, "shot/selene_star", Art.Actor + 15, U.W(sx, y0), .5f, 0, false) }); g.After(.55f / speedMul / Game.Pace, () => { if (!dead && mode == "fight" && form == 2) Star(sx, y0, 0, 800, 11); }); }
                 yield return null;
             }
-            Sfx("bell", .8f, 1.2f); float r0 = ringR; yield return Frames(.4f, q => ringR = Lerp(r0, R, q)); foreach (var h in hands) Rest(h); handsOut = false; form = 0; Put(Clamp(cx, L0 + 200, L1 - 200), Min(cy, LowY)); shadow = 1; shadowRate = 5; shadowTo = 0; dimTo = 0; Day(); fx.Ring(cx, cy, R, R + 260, .6f, Silver); noStagger = false; yield return Spent(2.2f); shadowRate = 2.2f; hold = false;
+            Sfx("bell", .8f, 1.2f); float r0 = ringR; yield return Frames(.4f, q => ringR = Lerp(r0, R, q)); foreach (var h in hands) Rest(h); handsOut = false; form = 0; Put(Clamp(cx, L0 + 200, L1 - 200), Min(cy, LowY)); shadow = 1; shadowRate = 5; shadowTo = 0; dimTo = 0; Day(); fx.Ring(cx, cy, R, R + 260, .6f, Silver); noStagger = false; hold = true; Sfx("burst"); { int n = 14; float a0 = Rand(0, TAU); Shot rim = null; for (int i = 0; i < n; i++) { float a = a0 + i * TAU / n; rim = Star(cx + Cos(a) * 60, cy + Sin(a) * 60, Cos(a) * 230, Sin(a) * 230, 9, true); } g.Add(new Lace(this, cx, cy, 60, 230, 1.7f, .75f, rim)); } shadowRate = 2.2f; shadowTo = Wane; yield return Breath(.8f);
         }
         /// A hand of hers out of the dark, closing where Bead was.
         class Snatch : Ent
