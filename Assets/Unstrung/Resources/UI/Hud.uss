@@ -173,26 +173,34 @@
 .script { font-size: 28px; white-space: normal; margin-bottom: 14px; }
 
 .map-panel { width: 1840px; height: 1030px; padding: 0; }
-.map-view { position: absolute; left: 60px; top: 45px; width: 1720px; height: 940px; overflow: hidden; border-radius: 30px; background-color: #150F2A; }
+.map-view { position: absolute; left: 60px; top: 150px; width: 1720px; height: 744px; overflow: hidden; border-radius: 16px; background-size: 512px 512px; background-repeat: repeat repeat; border-width: 3px; border-color: #0D0B1C; }
 .map-sheet { position: absolute; width: 8000px; height: 8000px; transform-origin: 0 0; }
+.map-layer { position: absolute; left: 0; top: 0; width: 8000px; height: 8000px; }
 .map-room { position: absolute; }
-.map-pin { position: absolute; width: 50px; height: 50px; translate: -50% -50%; }
-.map-me { width: 64px; height: 64px; }
-.map-tag { position: absolute; translate: -50% -100%; align-items: center; }
-.map-label { font-size: 38px; white-space: nowrap; }
-.map-count { font-size: 22px; color: #C9B6DF; margin-top: -8px; }
-.map-loose { width: 44px; height: 44px; }
-.map-goal { width: 72px; height: 72px; }
-.map-lost { width: 40px; height: 40px; opacity: 0.85; }
-.map-cross { position: absolute; left: 852px; top: 462px; width: 16px; height: 16px; border-radius: 8px; border-width: 3px; border-color: rgba(255, 246, 228, 0.55); }
-.map-head { position: absolute; left: 60px; right: 60px; top: 45px; padding: 8px 40px 14px 40px; align-items: center; background-color: rgba(20, 15, 38, 0.86); border-top-left-radius: 30px; border-top-right-radius: 30px; }
-.map-title { font-size: 48px; }
-.map-aim { font-size: 26px; color: #FFD9A0; margin-top: -4px; }
-.map-key { position: absolute; left: 84px; bottom: 104px; padding: 12px 22px 14px 14px; border-radius: 18px; background-color: rgba(20, 15, 38, 0.86); }
-.map-row { flex-direction: row; align-items: center; height: 38px; }
-.map-row-pic { width: 34px; height: 34px; margin-right: 10px; }
+.map-pin { position: absolute; translate: -50% -50%; }
+.map-knob { position: absolute; width: 26px; height: 26px; translate: -50% -50%; }
+.map-name { position: absolute; translate: -50% -50%; flex-direction: row; align-items: center; }
+.map-name-sign { width: 92px; height: 92px; margin-right: 10px; }
+.map-name-text { font-size: 72px; color: #35193C; white-space: nowrap; margin: 0; padding: 0; }
+.map-name-count { font-size: 28px; color: #6B4A55; white-space: nowrap; margin: -14px 0 0 4px; padding: 0; }
+.map-far { position: absolute; translate: -50% -50%; flex-direction: row; align-items: center; padding: 0 11px 0 3px; background-color: rgba(43, 22, 56, 0.88); border-radius: 17px; border-width: 2px; border-color: #1A0A22; }
+.map-far-sign { width: 38px; height: 38px; margin: -5px 4px -5px 0; }
+.map-far-text { font-size: 22px; color: #FFF6E4; white-space: nowrap; margin: 0; padding: 0 0 2px 0; }
+.map-vig { -unity-background-scale-mode: stretch-to-fill; }
+.map-cross { position: absolute; left: 851px; top: 363px; width: 18px; height: 18px; border-radius: 9px; border-width: 3px; border-color: rgba(53, 25, 60, 0.7); }
+.map-head { position: absolute; left: 76px; right: 84px; top: 44px; height: 104px; flex-direction: row; align-items: center; }
+.map-head-sign { width: 88px; height: 88px; margin-right: 14px; }
+.map-head-left { flex-grow: 1; justify-content: center; }
+.map-title { font-size: 50px; margin: 0; padding: 0; }
+.map-room-name { font-size: 25px; color: #C9B6DF; margin: -6px 0 0 3px; padding: 0; height: 32px; }
+.map-head-right { width: 860px; align-items: flex-end; justify-content: center; }
+.map-aim { font-size: 31px; color: #FFD9A0; margin: 0; padding: 0; }
+.map-aim-line { font-size: 24px; color: #E6D8F0; white-space: normal; -unity-text-align: upper-right; margin: -2px 0 0 0; padding: 0; }
+.map-key { position: absolute; left: 70px; right: 70px; top: 899px; height: 44px; flex-direction: row; justify-content: space-between; align-items: center; }
+.map-row { flex-direction: row; align-items: center; }
+.map-row-pic { width: 36px; height: 36px; margin-right: 6px; }
 .map-row-text { font-size: 23px; color: #E6D8F0; }
-.map-foot { position: absolute; left: 3.6%; right: 3.6%; bottom: 44px; padding: 8px 0 12px 0; background-color: rgba(20, 15, 38, 0.92); font-size: 25px; color: #C9B6DF; -unity-text-align: middle-center; }
+.map-foot { position: absolute; left: 0; right: 0; top: 942px; font-size: 23px; color: #B09CCB; -unity-text-align: middle-center; }
 
 .story { background-color: #0D0B1C; align-items: center; justify-content: center; }
 .leaf { overflow: hidden; }

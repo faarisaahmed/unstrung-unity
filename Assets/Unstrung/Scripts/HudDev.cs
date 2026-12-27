@@ -40,17 +40,13 @@ namespace Unstrung
         }
 
         // ---------------------------------------------------------------- the map as a way to travel
-        string mapHelp; Vector2 mapDown; bool mapHeld, mapMoved;
-        Vector2 TileAt(Vector2 p) => mapAt + (p - new Vector2(860, 470)) / mapZ;
+        string mapHelp;
         /// The room under a point of the map, in map tiles.
         static DB.Spot SpotAt(Game g, Vector2 t) { foreach (var m in DB.Map.Values) if (m.box.Contains(t) && g.HasRoom(m.id)) return m; return null; }
         void DevMap()
         {
-            mapHeld = false; mapHelp = Keys("Click a room to go there, or bring it to the middle and press {focus}.     Drag or {move} to look around     Wheel or {jump} / {hit} to zoom     {map} close"); mapNote.text = mapHelp; mapView.pickingMode = PickingMode.Position; var v = mapView;
-            v.RegisterCallback<PointerDownEvent>(e => { mapHeld = true; mapMoved = false; mapDown = e.localPosition; v.CapturePointer(e.pointerId); });
-            v.RegisterCallback<PointerMoveEvent>(e => { Vector2 p = e.localPosition; if (mapHeld) { if ((p - mapDown).magnitude > 8) mapMoved = true; if (mapMoved) { mapAt -= (p - mapDown) / mapZ; mapDown = p; LayMap(); } } var s = SpotAt(g, TileAt(p)); mapNote.text = s != null ? $"{g.Plan(s.id).name}  ({DB.AreaName(s.area)})     Click to go there" : mapHelp; });
-            v.RegisterCallback<PointerUpEvent>(e => { if (v.HasPointerCapture(e.pointerId)) v.ReleasePointer(e.pointerId); bool click = mapHeld && !mapMoved; mapHeld = false; if (click) DevGo(TileAt(e.localPosition)); });
-            v.RegisterCallback<WheelEvent>(e => { var under = TileAt(e.localMousePosition); mapZ = Mathf.Clamp(mapZ * (e.delta.y > 0 ? .88f : 1.14f), 1.6f, 20); mapAt += under - TileAt(e.localMousePosition); LayMap(); });
+            mapHelp = Keys("Click a room to go there, or bring it to the middle and press {focus}.     Drag or {move} to look around     Wheel or {jump} / {hit} to zoom     {map} close"); mapNote.text = mapHelp; var v = mapView;
+            v.RegisterCallback<PointerMoveEvent>(e => { var s = SpotAt(g, TileAt(e.localPosition)); mapNote.text = s != null ? $"{g.Plan(s.id).name}  ({DB.AreaName(s.area)})     Click to go there" : mapHelp; });
         }
         public void DevGo(Vector2 t) { var s = SpotAt(g, t); if (s == null) { g.snd.Play("deny"); return; } g.snd.Play("confirm"); Close(); Dev.Go(g, s.id, new Vector2Int(Mathf.FloorToInt(t.x - s.box.x), Mathf.FloorToInt(t.y - s.box.y))); }
     }

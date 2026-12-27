@@ -10,6 +10,7 @@ If the game is quit before the relic is taken, it is there again next time (`Rel
 - `Quest.cs`: the main road. The map's goal ring, the Tale tab and the corner note all read it.
 - The Shears are a red herring: everyone says the strand was cut. The Weaver tells the truth after her fight (Bead was the clasp, and let go).
 - `Resources/Data/map.txt` places rooms on the map. Fray, Dunes, Gardens and Frost sit 216 tiles further west than before.
+- The map screen (`HudMap.cs`) is linen with the kingdoms sewn on in felt; walked rooms are cut into the felt, bought but unwalked ones are dashed. Its pictures are drawn from the rooms: after changing a room or `map.txt` run `python3 ArtSource/devtools/tools/mapdata.py`, then `node render.mjs map/r map/f map/p` in `ArtSource`.
 
 ## Yarn, second windings and locks (2026-12-26)
 
