@@ -191,7 +191,7 @@ key x enemy {"id":"kilns_glassfin"}
 key w enemy {"id":"kilns_emberwisp"}
 key b enemy {"id":"kilns_cinderbat"}
 key k enemy {"id":"kilns_kilntaper"}
-key S deco {"kind":"sign","text":"Those who would be glass must first be fire."}
+key S deco {"kind":"sign","text":"CHAPEL OF THE BLOWN FLAME. Mind the step. The step is hot."}
 tiles
 ################################################################
 ################################################################

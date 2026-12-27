@@ -24,7 +24,7 @@ namespace Unstrung
         class Pool { public float x, w, t, max; public SpriteRenderer sr; } class Mark { public bool pin; public float x, y, t, max; public SpriteRenderer sr; }
         class Veil { public LineRenderer l; public float a, len, ph; }
         readonly Hand[] hands; readonly List<Gem> beads = new List<Gem>(); readonly List<Pool> pools = new List<Pool>(); readonly List<Mark> marks = new List<Mark>(); readonly List<Veil> veil = new List<Veil>(); readonly List<Strand> lines = new List<Strand>();
-        float floorRef, eyeOpen, eyeC, third, thirdC, shadow = .86f, shadowTo = .86f, dim, dimTo, weep, weepC, open, pull, mouth, mouthC, frown, frownC, unravel, tilt, blinkT = 3, tfT, svx, shownX, endK, rate = 1; int crack, count; bool again; bool hold, harmless, pulling, lifted; Vector2? clasp; class Reel { public float t; public Hand h; } Reel reel;
+        float floorRef, eyeOpen, eyeC, third, thirdC, shadow = .86f, shadowTo = .86f, dim, dimTo, weep, weepC, open, pull, mouth, mouthC, frown, frownC, unravel, tilt, blinkT = 3, tfT, svx, shownX, endK, rate = 1; int crack, count; bool hold, harmless, pulling, lifted; Vector2? clasp; class Reel { public float t; public Hand h; } Reel reel;
 
         public Selene(Game g, Marker m) : base(g, m, new BossCfg { id = "selene", music = "boss_selene", w = 240, h = 240, air = true, glints = 300, staged = true, meet = 7.6f, introTime = 1.9f, stagger = 240, staggerWindow = 2.4f, staggerTime = .95f, warn = Palette.Css("#d3c6ff"), scale = S_ })
         {

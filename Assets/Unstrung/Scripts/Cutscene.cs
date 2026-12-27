@@ -62,6 +62,7 @@ namespace Unstrung
     {
         public readonly Rig rig; public float face = -1, rot, scale; public Action<float> also; float last;
         public Puppet(Game g, string id, float x, float feet, int order, float scale = 1, Color? tint = null) : base(g, x - 10, feet - 20, 20, 20, id) { rig = new Rig(tr, id, order, scale); this.scale = scale; if (tint != null) rig.Tint(tint.Value); last = x; }
+        public void Glow(float r) => Lit(r, null, .9f, Vector2.zero);
         public override void Render(float a, float dt) { base.Render(a, dt); rig.walk += Mathf.Abs(cx - last) * .05f; rig.going = Mathf.Abs(cx - last) > .05f ? 1 : 0; last = cx; tr.localScale = new Vector3(-face, 1, 1); tr.localRotation = Quaternion.Euler(0, 0, rot); rig.Pose(dt); also?.Invoke(dt); }
     }
 }

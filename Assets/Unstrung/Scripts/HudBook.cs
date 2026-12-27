@@ -50,7 +50,7 @@ namespace Unstrung
         }
         void ScriptPage(VisualElement body)
         {
-            var s = g.save; var all = DB.Lore.Values.ToList(); Pages(body, $"Read {all.Count(l => s.lore.Has(l.S("id")))} of {all.Count}", 4, all.Select(l => (l.S("title"), s.lore.Has(l.S("id")))).ToList(), (i, p) => { var l = all[i]; if (!s.lore.Has(l.S("id"))) { L(p, "info-empty", "Find Threadscript tablets to read the history of the Strand."); return; } L(p, "info-name sc", l.S("title")); Pic(p, "flourish", "ui/flourish"); foreach (var t in l.Strings("pages")) L(p, "script", t); });
+            var s = g.save; var all = DB.Lore.Values.ToList(); Pages(body, $"Read {all.Count(l => s.lore.Has(l.S("id")))} of {all.Count}", 4, all.Select(l => (l.S("title"), s.lore.Has(l.S("id")))).ToList(), (i, p) => { var l = all[i]; if (!s.lore.Has(l.S("id"))) { L(p, "info-empty", "Read the Threadscript tablets to see what people wrote down."); return; } L(p, "info-name sc", l.S("title")); Pic(p, "flourish", "ui/flourish"); foreach (var t in l.Strings("pages")) L(p, "script", t); });
         }
     }
 }

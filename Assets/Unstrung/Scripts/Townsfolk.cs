@@ -22,32 +22,60 @@ namespace Unstrung
         static partial void Townsfolk()
         {
             // the Fray and Spindletown
-            Def("threadwisp", "Threadwisp", "Listen", 5, 24, 34, 120, Threadwisp); Def("bobbin", "Mother Bobbin", "Talk", 2, 40, 60, 60, MotherBobbin); Def("tinsmith", "Tinsmith Ferrule", "Talk", 0, 48, 46, 0, Tinsmith); Def("beadmother", "The Beadmother", "Talk", 1, 46, 54, 70, Beadmother); Def("gossamer", "Gossamer", "Talk", 3, 40, 58, 110, Gossamer); Def("elder", "Elder Loam", "Talk", 0, 64, 44, 0, Elder);
+            Def("threadwisp", "Threadwisp", "Listen", 5, 24, 34, 120, Threadwisp, s => !Beat(s, "gnarlknot") || s.Holds("moonKey") && !s.endings.Has("B") && !s.endings.Has("C")); Def("bobbin", "Mother Bobbin", "Talk", 2, 40, 60, 60, MotherBobbin); Def("tinsmith", "Tinsmith Ferrule", "Talk", 0, 48, 46, 0, Tinsmith); Def("beadmother", "The Beadmother", "Talk", 1, 46, 54, 70, Beadmother); Def("gossamer", "Gossamer", "Talk", 3, 40, 58, 110, Gossamer); Def("elder", "Elder Loam", "Talk", 0, 64, 44, 0, Elder);
             Def("rollmaster_spin", "Master Whirl", "Talk", 1, 38, 38, 0, Whirl, s => s.Has("trio_ready") && !Beat(s, "rollmasters")); Def("rollmaster_rebound", "Master Carom", "Talk", 2, 36, 36, 0, Carom); Def("rollmaster_cyclone", "Master Vortice", "Talk", 3, 36, 36, 0, Vortice);
             // Sir Burl, on his way down
             Def("burl_hollows", "Sir Burl", "Talk", 1, 40, 32, 0, BurlHollows); Def("burl_kilns", "Sir Burl", "Talk", 1, 40, 32, 40, BurlKilns); Def("burl_loom", "Sir Burl", "Talk", 1, 40, 32, 0, BurlLoom);
             // one for every kingdom
             Def("bellkeeper", "Bellkeeper Tull", "Talk", 0, 40, 36, 0, Bellkeeper); Def("mothmaid", "Pell the Mothmaid", "Talk", 4, 36, 46, 0, Mothmaid); Def("chandler", "The Chandler", "Talk", 3, 28, 46, 140, Chandler); Def("hushling", "Hushling", "Listen", 5, 26, 30, 0, Hushling); Def("tinkerbot", "Tinkerbot Nine", "Talk", 4, 30, 36, 0, Tinkerbot); Def("diver", "Old Brine", "Talk", 0, 40, 36, 0, Diver); Def("glassmonk", "Brother Cullet", "Talk", 1, 34, 50, 60, Glassmonk);
             Def("twinseer", "The Twinseer", "Listen", 4, 38, 56, 80, Twinseer); Def("ringer", "Ringer Wren", "Talk", 4, 30, 32, 0, Ringer); Def("librarian", "The Librarian", "Talk", 3, 36, 46, 0, Librarian); Def("hivedeserter", "Vesp", "Talk", 2, 32, 36, 0, Vesp); Def("frozenpilgrim", "The Frozen Pilgrim", "Listen", 0, 32, 48, 0, Pilgrim, s => s.Has("pilgrim_gone"));
-            Def("weaverecho", "Echo of the Weaver", "Listen", 1, 56, 46, 90, WeaverEcho); Def("moonchild", "The Moonchild", "Listen", 5, 28, 52, 200, Moonchild); Def("lintjester", "Motley", "Talk", 5, 30, 30, 0, Motley); Def("echokeeper", "The Echokeeper", "Listen", 2, 36, 50, 120, Echokeeper);
+            Def("weaverecho", "Echo of the Weaver", "Listen", 1, 56, 46, 90, WeaverEcho); Def("moonchild", "Threadwisp", "Talk", 5, 28, 52, 200, Moonchild); Def("lintjester", "Motley", "Talk", 5, 30, 30, 0, Motley); Def("echokeeper", "The Echokeeper", "Listen", 2, 36, 50, 120, Echokeeper);
+        }
+
+        // ================================================================= who broke the necklace?
+        /// Everyone's theory, and what they say once Bead knows the answer and owns up to it.
+        static readonly Dictionary<string, (string[] before, string[] after)> Night = new Dictionary<string, (string[], string[])>
+        {
+            ["pip"] = (new[] { "Scissors. Everyone knows that. The Weaver's big ones. The whole world heard it go.", "Well. I didn't. I was under a hat." }, new[] { "You? You're tiny.", "...Huh. Well, I'm not giving you your Glints back." }),
+            ["tinsmith"] = (new[] { "Scissors. The Weaver's. Good steel. Shame." }, new[] { "Hm.", "Thousand years. No rivet. No solder. Just holding on.", "...Good work, that. Wouldn't have lasted ten, one of mine." }),
+            ["beadmother"] = (new[] { "I know what they say in the square, and I don't repeat it.", "I was on it, dear. Nobody cut anything." }, new[] { "I know, my love. I was three along from you. I felt you let go.", "I've been waiting for you to come and say so, so that I could tell you it's all right.", "It's all right." }),
+            ["gossamer"] = (new[] { "A comet. One of my moths saw it.", "The same moth saw a comet go into a bakery, so make of that what you will." }, new[] { "You undid it? All of it? From the back?", "I had two hundred moths with nothing to fly at. We've never slept so well." }),
+            ["elder"] = (new[] { "I saw it, you know. I was up on the Spire, looking straight at her.", "Well. I'd sneezed. I saw it from just after the sneeze." }, new[] { "That's what I missed, then. When I sneezed.", "A thousand years up there. So you're older than I am. And you've let me go on telling you how things are." }),
+            ["burl_hollows"] = (new[] { "A dragon, obviously. It's always a dragon.", "I'd have stopped it, but I was a grub at the time." }, null),
+            ["burl_kilns"] = (new[] { "I've been thinking it over, in the heat. I may have been wrong about the dragon.", "It could have been TWO dragons." }, null),
+            ["bellkeeper"] = (new[] { "THE NECKLACE? FELT IT IN MY FEET. A THOUSAND LITTLE BUMPS.", "THEN NOTHING. THEN ONE MORE. VERY SMALL. I ALWAYS WONDERED ABOUT THAT ONE." }, new[] { "YOU'VE GOT A FLEA?", "...OH. YOU LET GO. WELL. MY ARMS WOULD BE TIRED TOO." }),
+            ["mothmaid"] = (new[] { "My sisters could see her from the top panes. They said nobody was near her. They said she looked worn out.", "I thought they were making it up. They do that." }, new[] { "It was hurting her?", "Then good. I mean, it's awful. Half my greenhouse died. But good." }),
+            ["chandler"] = (new[] { "Somebody blew on it, I expect. That's how it usually happens." }, new[] { "You just put it down? You're allowed to do that?", "Don't tell me that. I've got nine thousand candles down here." }),
+            ["hushling"] = (new[] { "somebody whispered. right before. i heard it.", "i thought it was for me. i've never told anyone what it said." }, new[] { "so it was you she was whispering to.", "...did you whisper back?" }),
+            ["tinkerbot"] = (new[] { "UNIT NINE HAS A THEORY. THE THEORY IS SCISSORS.", "ALL UNITS WERE ISSUED WITH THE SAME THEORY." }, new[] { "CONFESSION LOGGED.", "THE PENALTY FOR LETTING GO OF GUILD PROPERTY IS ONE (1) FORM. UNIT NINE HAS FILLED IT IN FOR YOU." }),
+            ["diver"] = (new[] { "Fish hook. Big one.", "It's always a fish hook in the end. Glub." }, new[] { "You? Huh.", "...Want a go on the pump?" }),
+            ["glassmonk"] = (new[] { "The Weaver's scissors, everyone says so. The Master says they were on his bench that night, being sharpened.", "We pray for him. It's the heat." }, new[] { "Then the scissors WERE on his bench.", "Oh dear. We've been praying about that for a hundred years." }),
+            ["ringer"] = (new[] { "Gran was on the ropes that night. She said the Great Bell stopped halfway through ten o'clock.", "He heard something. He wouldn't say what. He's a bell, so he wouldn't." }, new[] { "So that's who said sorry!", "He heard you. All that way up. Gran said he was never the same. Not sad. Just quieter." }),
+            ["librarian"] = (new[] { "There's a page about it. The Archivist keeps it in a drawer.", "I've eaten the handle off that drawer. Walnut. I couldn't get any further." }, new[] { "I know, dear. I got the drawer open in the end. I ate the page.", "It was very well written, and it was on your side." }),
+            ["hivedeserter"] = (new[] { "The Court says a wasp did it. They're proud of it.", "It wasn't a wasp. They say that about everything." }, new[] { "You let go because it was hurting her?", "And nobody's put you on trial?", "...Sit down a minute. There's room." }),
+            ["rollmaster_spin"] = (new[] { "HAI! It was a failure of GRIP.", "I have said so in three separate pamphlets." }, new[] { "A thousand years? Without once letting go?", "...Little sphere. I must withdraw the pamphlets." }),
+            ["lintjester"] = (new[] { "Who broke it? The King had it looked into. It turns out the King did it.", "He's ever so pleased with himself." }, new[] { "YOU did?", "Don't tell him. He's had a medal made." }),
+        };
+        /// Adds the question to an ordinary conversation, until it has been asked and answered.
+        public static void Ask(Game g, Npc n, Talk t)
+        {
+            if (t == null || t.lore || t.onEnd != null || !Night.TryGetValue(n.id, out var q)) return; var s = g.save; bool known = s.Has("sc_truth"); var say = known ? q.after : q.before; string flag = (known ? "told_" : "asked_") + n.id; if (say == null || s.Has(flag)) return;
+            var c = (known ? "\u201CIt was me.\u201D" : "Who broke the necklace?", (Action)(() => { s.Set(flag); s.Write(); n.Next(say); })); if (t.choices.Count == 0) { t.choices.Add(c); t.Choice("Leave"); } else t.choices.Insert(t.choices.Count - 1, c);
         }
 
         // ================================================================= the Fray
         static Talk Threadwisp(Game g, Npc n)
         {
             var s = g.save;
-            if (First(g, "threadwisp")) return new Talk("Oh! Oh, you're awake. You fell such a long way. Everything did.",
-                "I'm only a thread. A little loose one. But I kept a little light, and you looked like you needed some.",
-                "If something tries to hurt you, Bonk it. Press {hit} and put your whole head into it. You have a very good head for it.",
-                "You've lost a Coat. Look, there, you can nearly see the glass. Somebody wound that on you by hand.",
-                "It'll go back. Roll fast, that puts the twist in, and then hold {focus} and keep rolling till it lies flat. She used to do it with her thumb. She called it buffing.",
-                "Go right. Keep rolling. The way out is up, and up is always further than it looks.");
-            if (Ended(s)) return new Talk("You came back down! Nobody comes back down.", "You look... finished. Like the end of a seam. In a good way.");
-            if (s.greatBeads >= 1) return new Talk("You're carrying something heavy and bright.", "You remind me of someone. Someone at the very end of the thread. ...No. Never mind. Keep rolling.");
-            if (Beat(s, "gnarlknot")) return new Talk("The knot came undone! I felt it all through the cloth.", "Up and right now. There's a town. It rains there, and nobody minds.");
-            return new Talk(Any("Bonk with {hit}. Roll fast to wind up Spin. Hold {focus} while rolling to Buff. That's nearly everything I know.",
-                "Thin floors let you drop through. Hold {down} and press {jump}.",
-                "Cracked walls are only pretending. Bonk them until they admit it."));
+            if (s.endings.Has("C")) return new Talk("It's very bright, morning. Nobody looks at me at all.", "It's lovely. I've had the whole day off.");
+            if (s.endings.Has("B")) return new Talk("Bobbin's given me a jar. I've told her I'm not a marble.", "She says it's got the best view in the shop. It has, actually.");
+            if (First(g, "threadwisp")) return new Talk("There you are! You can't half roll.",
+                "You've had that coat a long time, you know. Somebody wound it by hand. You can tell. It all goes a bit to the left.",
+                "When something knocks a layer off you, it'll go back. Roll fast, that puts the twist in, then hold {focus} and keep rolling till it lies flat.",
+                "If you want to know who you belong to, ask Elder Loam. Last house, past the Spire. I'd come, but I always end up lighting the place, and then nobody lets me leave.");
+            if (s.greatBeads >= 6) return new Talk("All six.", "So you'll be off to see the Weaver. Good. That's good. That's what we want.", "I might come with you for that one.");
+            if (s.greatBeads >= 3) return new Talk(Any("You look different with those on you. Sort of lit from underneath.", "Do you ever get the feeling you've left something undone? No reason.", "I counted the lights in the square last night. There's one fewer every night. I didn't tell anybody."));
+            return new Talk(Any("Thin floors let you drop through. Hold {down} and press {jump}.", "Cracked walls are only pretending. Bonk them until they admit it.", "Everyone here will tell you who broke the necklace, if you ask. They'll all tell you something different.", "I'm fine. I'm just having a rest. It's a lot of work, being a light."));
         }
 
         // ================================================================= Spindletown
@@ -69,14 +97,15 @@ namespace Unstrung
                 "Whoever wound your first one was good. I'd like to meet them." };
         static string[] Gossip(Save s)
         {
-            if (s.endings.Has("C")) return new[] { "Did you see it? The east went gold. Every candle in my stock is worthless now.", "I've never been so happy to be ruined." };
-            if (s.endings.Has("B")) return new[] { "The Moon looks different. Smaller? Brighter. Like someone took something heavy off her.", "Good for her. Nobody should wear jewellery that heavy." };
+            if (s.endings.Has("C")) return new[] { "Did you see it? The whole sky went gold. I can't sell a candle to save my life.", "I've never been so happy to be ruined." };
+            if (s.endings.Has("B")) return new[] { "She went right down to nothing, and I cried into a teapot. Then back she came, thin as a fingernail.", "Every month, the Elder says. She's going to do that every month. I'll have to buy more teapots." };
             if (s.endings.Has("A")) return new[] { "I had the strangest dream. You'd gone up, and you never came down.", "And then here you are, dripping on my floor. Sit. Dry off. I kept your shelf. I know. I know. Just in case." };
+            if (s.Has("sc_truth")) return new[] { "You've got something to tell me. You've got the look. My youngest used to get it.", "...Oh. Oh, love. It was you.", "And you've been carrying that round on your own since when? Come here. Mind the pins.", "Everyone in this town has dropped something, dear. You happened to be holding the Moon." };
             if (s.greatBeads >= 6) return new[] { "All six. The Elder's gone quiet.", "When the Elder goes quiet, dear, something is about to happen. Eat something before it does." };
-            if (s.greatBeads >= 1) return new[] { "You've a Great Bead on you. I can see it glowing through your... well, you don't have pockets. Through you, then.", "Does it hurt? Carrying it? You can say." };
+            if (s.greatBeads >= 1) return new[] { "You've a Great Bead on you. I can see it glowing through your... well, you don't have pockets. Through you, then.", "Everyone's still saying scissors. I had my windows open that night, and I hear everything, and I never heard scissors. I heard somebody cry out." };
             if (s.Can("sap") && !s.Can("lantern")) return new[] { "Going down to the Catacombs? Buy a lantern.", "Don't look at me like that. I'm not upselling. I'm mothering." };
             if (s.Can("sap")) return new[] { "You went down the well and came back up a wall. The whole square's talking.", "Well. I'm talking. The square is listening." };
-            return new[] { "Down the well is the Hollows. Moss and bells, and a great prickly Burrwarden who does not let go of visitors.", "Wipe your feet. On the way back, I mean. Mine are clean." };
+            return new[] { "Who broke the Moon's necklace? Well. I shouldn't say. It was the Weaver's scissors. They got loose, and they went up there and cut it.", "They're still about, too. You've met them? You're very lucky, dear. They don't like red.", "Down the well is the Hollows. Moss and bells, and a great prickly Burrwarden who does not let go of visitors.", "Wipe your feet. On the way back, I mean. Mine are clean." };
         }
 
         /// Glass Marbles, traded in one tier at a visit.
@@ -125,18 +154,18 @@ namespace Unstrung
             (30, Tied("thickshell"), new[] { "Thirty. And look at you, half your Coats hanging off, going where you've been.", "This will hold one on by a thread, if you keep at them. I worry, you see. It's what I'm for." }),
             (40, Purse(1000), new[] { "Forty. I've run out of clever things to give.", "Have money. Money is always clever." }),
             (49, Purse(3000), new[] {
-                "Forty-nine. That is all of them. Every little one the strand let fall. I counted them from my window every night for an age.",
+                "Forty-nine. That is all of them. Every little one that came off that necklace. I counted them from my window every night for an age.",
                 "Sit with me a moment. I'll tell you what I am. I'm a knot.",
-                "On the strand, between every bead, there was a little knot, so the beads would not grind each other away. That was all our work: to sit in between.",
+                "There's a knot between every bead on a good necklace, so they don't knock together. That was all we did. We sat in between.",
                 "When it came down, I fell with the little ones. Somebody had to keep them from rubbing.",
-                "And you. I knew you the moment you rolled in dripping on my rug. I sat three beads from the end. I could feel you back there, holding everything together.",
-                "Whatever you choose to do with that, little clasp: you were never only a thing that holds. You were a bead, too. Take this. Take all of it." }),
+                "And you. I knew you the moment you rolled in, dripping on my rug. I was three along from the end. I could feel you back there with one of us in each hand.",
+                "Nobody ever counted you. I looked it up. Six great ones, a thousand small ones, and nobody wrote you down. So I have. You're number fifty. Now take this, all of it, and don't argue." }),
         };
         static Talk Beadmother(Game g, Npc _)
         {
             var s = g.save; int n = s.beadlings;
             if (First(g, "beadmother")) return new Talk("Come in out of the rain, little one. Mind the jars.",
-                "Every little bead that fell, I count. Chips and seed-pearls, the ones too small to become kingdoms.",
+                "When the Moon's necklace came down, the big beads got fought over. Nobody fought over the little ones. So I count them.",
                 "Collectors put them in jars, because they glow. Break the jars. The little ones will find their own way to me. They always know where I am.");
             if (s.Holds("wishbone") && !s.Has("wishbone_given")) return new Talk("A wishbone! You remembered.", "The little ones have been wanting to pull one. They'll argue about who wins for a month. Here, that's for the trouble.").Gift(g, "wishbone_given", Purse(600));
             var due = Array.FindAll(beadTiers, t => n >= t.n && !s.Has("beadtier_" + t.n));
@@ -161,23 +190,24 @@ namespace Unstrung
         static Talk Elder(Game g, Npc n)
         {
             var s = g.save;
-            if ((s.endings.Has("A") || s.endings.Has("B")) && !s.Holds("echoBell")) return new Talk("You came back. ...They don't, usually. The ones who go up.",
-                "This bell hung in my hall before there was a town. It rings for the beaten. Ring it, and everything you ever bested will answer.",
-                "There is a door behind this hall that only opens to an echo. I have never gone through. I am too slow to be answered.").Gift(g, null, "{\"item\": \"key\", \"id\": \"echoBell\"}");
-            if (s.endings.Has("C")) return new Talk("Morning.", "I had the word all along. I was saving it. I am very glad I lived long enough to spend it.");
-            if (s.Holds("echoBell")) return new Talk("The Hall is through the door. Thirty answered, they say. Three did not.", "And one... no. You'll find it, or it will find you.");
-            if (First(g, "elder")) return new Talk("Mm. A bead.",
-                "I saw them fall, you know. Every one. Like slow rain that glowed. I stood on the Spire and I did not catch a single one.",
-                "I was young then. Barely four hundred.",
-                "The gate up the hill opens to the Moon's Cradle. It wants the Moon Key, and the Weaver has that, far below everything.",
-                "They say six lights must ring together before the way down to her opens. Six Great Beads. Kept by six who will not let go.");
-            if (s.Holds("voidThread")) return new Talk("That thread you carry is not there.", "Be careful whom you cut with it, little one. And be more careful whom you don't.");
-            if (s.Holds("moonKey")) return new Talk("You have the key.", "Go on, then. She is waiting. She has been waiting longer than me, and I am very, very old.");
-            if (s.greatBeads >= 6) return new Talk("All six. I can feel them humming from here, like a hive.", "The way down opens under the Heart of the Hollows. The Weaver is waiting at the bottom. She always is.");
-            if (s.greatBeads > 0) return new Talk($"{s.greatBeads} of six.", "Each Keeper loved their bead. Remember that, when you take it. Love that has nowhere to go turns into holding on.");
-            return new Talk(Any("Patience. A snail learns it. A bead may have to.",
-                "Look up when you can. She is smaller than she was. It is polite to look.",
-                "The town was built so that someone would be here when they came back. The beads, I mean. Maybe you."));
+            if ((s.endings.Has("A") || s.endings.Has("B")) && !s.Holds("echoBell")) return new Talk("You came back. They don't, usually, the ones who go up.",
+                "Here. This bell was in my hall before there was a town round it. Ring it, and everything you ever beat will turn up and want another go.",
+                "There's a door at the back that only opens for the bell. I told the Librarian there wasn't. There is. Something's been calling from behind it since before I hatched.").Gift(g, null, "{\"item\": \"key\", \"id\": \"echoBell\"}");
+            if (s.endings.Has("C")) return new Talk("Morning.", "That's what it's called. My grandmother told me the word. She'd never seen one either. I've been keeping it for best.");
+            if (s.Holds("echoBell")) return new Talk("The Hall's through the door at the back.", "Whatever's calling, I don't think it's angry. I think it's been in there on its own a very long time.");
+            if (First(g, "elder")) return new Talk("Mm. A bead. I've never seen one come in by itself.",
+                "I'll tell you how things are, because nobody else here will do it in order.",
+                "The Moon had a necklace. It kept her light in. It broke, and she's been going out ever since. I give her one more winter.",
+                "You'll have come off it, I should think, and now you want to know who you belong to. The Weaver would know. She made it. She's got the only key to the Moon, too.",
+                "She's at the bottom of everything, and her door won't open for less than six Great Beads. There are only six. They've all got somebody sitting on them. Somebody big.",
+                "So. Learn to climb first. The well's outside. Mind your head.");
+            if (s.Holds("voidThread")) return new Talk("Is that it? I can't see it. Good.", "If you cut that string she might go out, there and then. I'd rather you heard that from me before than after.", "I've had a think about it, though. If it was round my neck, I'd want somebody to.");
+            if (s.Holds("moonKey")) return new Talk("So it was you. Sit down. I'm not cross. I was, for about a minute.",
+                "You can go up and do that necklace up again. She'd be safe. She'd be bent double, and you'd be stuck behind her, and that would be that for ever.",
+                "Or there's whatever the Weaver keeps under the Loom. I don't know what the Moon would do without a string on her. Nobody does. She'd only just got here when they put it on.");
+            if (s.greatBeads >= 6) return new Talk("That's six. Good heavens.", "Go down to the Heart of the Hollows and the floor will open. Be polite to the Weaver. She won't be polite to you.");
+            if (s.greatBeads > 0) return new Talk($"{s.greatBeads} of six.", "They were all there that night, the ones who've got them. Have you asked what they saw? I've only ever asked people in the square, and nobody in the square was looking up.");
+            return new Talk(Any("The well's outside. You can't miss it. Several people haven't.", "Look up when you can. She's smaller than she was. It's only polite.", "I saw all of it, you know. From the Spire. We had the nets out in no time. About a day."));
         }
 
         // ================================================================= the Rollmasters
@@ -284,10 +314,10 @@ namespace Unstrung
             var s = g.save;
             if (First(g, "chandler")) return new Talk("Shh. Wax hears everything. Welcome to the Catacombs. I keep the candles.",
                 "All of them. Every one. It's a lot of candles. I'm a candle myself, so it's also a bit like being asked to keep a lot of relatives.",
-                s.Can("lantern") ? "You have a Glowwick. Good. It won't go out. Not quite. That's the best any light can promise."
+                s.Can("lantern") ? "You've got a Glowwick. Good. It won't go out. It'll think about it, but it won't."
                     : "Below here it's unlit. Not a wick. Mother Bobbin in town sells a Glowwick Lantern. Buy it before you go down. Please. I hate lighting candles for the lost.");
             if (s.Holds("cryptKey") && !Beat(s, "ossuaryknight")) return new Talk("That's the Wax Key. The Sealed Ossuary...", "The Knight is still in there, standing guard. Over nothing. Go gently. Or go hard. He won't mind either way.");
-            if (Beat(s, "wickwidow")) return new Talk("The Widow's still.", "She loved them, you know. She just didn't know you're allowed to let things go cold.");
+            if (Beat(s, "wickwidow")) return new Talk("The Widow's still.", "She asked me every day, had any of them lived. I kept saying I'd find out. I never went and looked. I'm a candle. I'd have been out before the stairs.");
             if (!s.Can("lantern")) return new Talk("No lantern yet? Bobbin. Town. 180 Glints. I'll light a candle for you in the meantime. Not that kind. A regular one.");
             return new Talk(Any("Drip, drip. That's me. Don't mind me.", "The deeper candles were lit for someone who never came back. I keep relighting them anyway."));
         }
@@ -328,11 +358,11 @@ namespace Unstrung
         {
             var s = g.save;
             if (First(g, "cullet")) return new Talk("Peace, small one. You stand in the Chapel of the Blown Flame.",
-                "We teach that glass is light that agreed to stay. Master Vitrius taught it best of all.",
-                "He made a thousand beads, and not one of them shone. So he opened his own chest and set the true one inside. He has not been gentle since.");
+                "We make glass. We're not very good at it. Master Vitrius is very good at it, and it's made him miserable.",
+                "He made a thousand beads to match the one that fell, and not one of them shone. So he opened up his own chest and put the real one in there. He hasn't been easy to talk to since.");
             if (Beat(s, "cindertwins")) return new Talk("The twin furnaces are cold. Ash and Ember.", "They were his first apprentices. He let them burn too hot, and never told them to stop. Perhaps now they can rest.");
-            if (Beat(s, "vitrius")) return new Talk("Then he has let it go.", "I will keep the kilns lit. Not for light. For warmth, which is a humbler thing, and enough.");
-            return new Talk(Any("Cool slowly. Glass cooled in haste shatters years later, for no reason anyone can see.", "The Master is in the Great Kiln. Do not touch him with bare shell."));
+            if (Beat(s, "vitrius")) return new Talk("Then he has let it go.", "I'll keep the kilns lit. People will want bowls. Nobody's ever been upset by a bowl.");
+            return new Talk(Any("Let it cool slowly. I had a jug go off like a bell once, nine years after I made it. In the night. I've never been the same.", "The Master is in the Great Kiln. Do not touch him with bare shell."));
         }
 
         // ================================================================= Mirrored Deep, Bellfry Heights, Silken Archive
@@ -381,8 +411,8 @@ namespace Unstrung
                 "I'm Vesp. I was a blade of the Stinger Court. They told me to sting, and I wouldn't. So now I'm a deserter, and the Court judges deserters.",
                 "The Broodmother swallowed a Great Bead so no one could steal it. She glows. The whole hive sleeps curled around her, warm and starving.");
             if (Beat(s, "stingercourt")) return new Talk("The Court is gone?", "I don't have to hide.", "...I don't know how not to hide. I'll learn. Will you visit? No. You're busy. I'll learn anyway.");
-            if (Beat(s, "gnash")) return new Talk("The light's out of her. The brood is waking up hungry and confused.", "But their own. Hungry and their own. That's something.", "The Court is still behind its seal, though. It would take something that bursts every way at once.");
-            return new Talk(Any("Shh. Wings. ...No. Just the wind. There isn't any wind. Shh.", "I'd rather be judged than be a blade. I wrote that on the Court's door. It seemed braver at the time."));
+            if (Beat(s, "gnash")) return new Talk("The light's out of her. The brood is waking up hungry and confused.", "Nobody's told them what to do yet. I give it an hour.", "The Court is still behind its seal, though. It would take something that bursts every way at once.");
+            return new Talk(Any("Shh. Wings. ...No. Just the wind. There isn't any wind. Shh.", "I wrote something rude on the Court's door. It seemed braver at the time."));
         }
         static Talk Pilgrim(Game g, Npc n)
         {
@@ -398,29 +428,28 @@ namespace Unstrung
         static Talk WeaverEcho(Game g, Npc n)
         {
             var s = g.save;
-            if (Beat(s, "weaver")) return new Talk(Plus(s.Holds("voidThread"), new[] { "She is resting. Her hands do not know how to rest. They are learning.", "She said to you: finish it. She meant: I am sorry. She also meant: finish it." },
-                "And you carry the thread that is not there. ...She would never have thought of that. I am glad someone did."));
-            if (First(g, "weaverecho")) return new Talk("Little one. You came all the way down.",
-                "I am not her. I am a thread that broke off her a long time ago, and kept working.",
-                "She will not give you the key gently. She cannot. She has been holding on for so long that her hands have forgotten every other shape.",
-                "You are the last one she made. She loved you most. That will not make her kinder. It may make her harder.");
-            return new Talk(Any("Every thread in every kingdom runs back to this loom. She has been weaving a new strand. Longer. Stronger. No clasp.", "A hollow can learn to want. She did not know that. Now she does."));
+            if (Beat(s, "weaver")) return new Talk(Plus(s.Holds("voidThread"), new[] { "She's having a sit down. It's her first.", "She keeps picking up the shuttle and putting it back. She'll get the hang of it." },
+                "You found that, then. The thread that isn't there. She hid it under the floor herself. She said if she kept it in the house she'd only end up using it."));
+            if (First(g, "weaverecho")) return new Talk("Oh. It's you. No, I'm not her. I'm a bit of thread that came off her years ago and kept going.",
+                "Is that her winding? It is. Look at that. She always went a bit to the left.",
+                "She's through there, making another necklace. It's longer, and it's stronger, and it hasn't got a clasp.",
+                "She'll want your six beads for it, and she'll try to take them. She isn't angry with you. She's frightened, and she's got a lot on.");
+            return new Talk(Any("You can hear the shuttle from anywhere down here. I don't think she's stopped since that night.", "She told that string to hold on, and it's held on. It's very good string. That's the trouble with it."));
         }
 
         // ================================================================= the Moon's Cradle, Dustmote Dunes, the Hall of Echoes
         static Talk Moonchild(Game g, Npc n)
         {
             var s = g.save;
-            if (s.endings.Has("B")) return new Talk("She's rising on her own now. No string. No clasp.", "She's smaller. She's brighter. She keeps looking down at all of you and laughing.");
-            if (s.endings.Has("A")) return new Talk("You came back. Or something that remembers being you came back.", "She's whole. She says thank you. She says she can feel you, at the back of her neck, where she can't see.");
-            if (First(g, "moonchild")) return new Talk(Plus(!s.Holds("voidThread"), new[] { "You came.",
-                "I'm what she kept. The last little light that she wouldn't let run off.",
-                "I know what you are. You sat at the back of her neck where she could never see you. The clasp. The only bead that touched both ends.",
-                "Everyone says the strand snapped. It didn't. You opened.",
-                "If you close again, she'll be whole. And you'll be the thing that holds. Forever." },
-                "Unless... below the Loom there's a place where things come undone. Something there keeps a thread that isn't there."));
-            if (s.Holds("voidThread")) return new Talk("That thread. It isn't there.", "With that, you could cut what holds her. Not her. What holds her.");
-            return new Talk("She's just through there. She's cold. She won't mean to hurt you.", "She will, though.");
+            if (s.endings.Has("B")) return new Talk("She's in there filling herself back up. She's got no idea what she's doing. She's having a lovely time.", "I only popped up to check on her. I'll be home for tea.");
+            if (s.endings.Has("A")) return new Talk("I'm in there with her now, mostly. This is just the bit of me that came to the door.", "She keeps trying to turn round and see you. I've told her it doesn't work like that. She says it's worth a go.");
+            if (First(g, "moonchild")) return s.Holds("voidThread") ? new Talk("It's me. I'm bigger up here.", "And you've got it. The thread that isn't there. I can feel it not being there.", "She's just through that door. The string's got hold of her arms now. She's going to hurt you, and it won't be her doing it.", "Cut the string, not her. I don't know what happens to me after that. Do it anyway.")
+                : new Talk("It's me. I'm bigger up here.", "I'm sorry I never said. I was meant to fetch you straight back. And you'd only just woken up, and you looked so pleased with that bit of string.",
+                "She's just through that door. The string's got hold of her arms now. She's going to hurt you, and it won't be her doing it.",
+                "If you close the loops again, it'll stop. She'll be safe. You'd have to stay, though. At the back, where nobody can see you.",
+                "Or you could cut it. You'd need the thread from under the Loom. That door wants a key made of loose ends, and the key's in the Warrens, behind something that needs unpicking.");
+            if (s.Holds("voidThread")) return new Talk("The string. Not her.", "You'll be able to tell which is which. She's the one who'll say sorry.");
+            return new Talk("You don't have to do it today.", "Well. You do a bit.");
         }
         static Talk Motley(Game g, Npc n)
         {
@@ -437,13 +466,13 @@ namespace Unstrung
         static Talk Echokeeper(Game g, Npc n)
         {
             var s = g.save; int done = s.flags.CountOf("pantheon_");
-            if (s.endings.Has("C")) return new Talk("The First has been answered.", "The Hall is quiet. For the first time since before the Moon, it is not waiting for anything.");
+            if (s.endings.Has("C")) return new Talk("Somebody answered it, then.", "I've never heard the Hall quiet before. I've swept it twice. I don't know what to do with myself.");
             if (First(g, "echokeeper")) return new Talk("You rang the bell. ...They answered.",
                 "This is the Hall of Echoes. Everything you have beaten is kept here, in gold. Touch a statue, and it will answer you again. Harder.",
                 "Beyond the colonnade are four Pantheons. Four rites. Each asks you to answer many echoes, one after another, without rest.",
-                "And there is one who was never asked. Answer all four rites, and the First will ask to be answered.");
-            if (done >= 4) return new Talk("All four rites. The Sanctum is open.", "Go gently. It has been alone longer than anything.");
-            return new Talk($"{done} of four rites answered.", Any("Echoes hit harder than memories. That is the point of them.", "Speak softly. Everything you ever beat is listening."));
+                "And there's one at the very back. The Weaver made it before all the others, and she shut it in here because it was too bright. Finish all four rites and it'll want to meet you.");
+            if (done >= 4) return new Talk("All four rites. The Sanctum is open.", "Be nice to it. It's never met anybody. It won't know how hard to bump.");
+            return new Talk($"{done} of four rites answered.", Any("They've had time to think about what went wrong. So they hit harder.", "Speak softly. Everything you ever beat is listening."));
         }
     }
 }

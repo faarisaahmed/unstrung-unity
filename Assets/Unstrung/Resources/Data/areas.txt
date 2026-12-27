@@ -1,4 +1,4 @@
-{"id":"fray","name":"The Fray","sub":"Where the strand snapped","music":"fray"}
+{"id":"fray","name":"The Fray","sub":"Where the last bead landed","music":"fray"}
 {"id":"hollows","name":"Mossbell Hollows","sub":"Caverns of the old bells","music":"hollows"}
 {"id":"town","name":"Spindletown","sub":"Last lamps above the dark","music":"town"}
 {"id":"gardens","name":"Glasswing Gardens","sub":"The greenhouse of the moths","music":"gardens"}

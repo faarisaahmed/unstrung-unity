@@ -239,6 +239,8 @@
 .page-tale { width: 940px; margin-right: 70px; }
 .page-aim { flex-grow: 1; flex-shrink: 1; padding-top: 20px; }
 .tale-line { font-size: 29px; margin-bottom: 16px; }
+.clue-head { margin-top: 14px; }
+.clue-line { font-size: 26px; margin-bottom: 7px; padding-left: 18px; border-left-width: 3px; border-left-color: #C8324A; }
 
 /* ---- dev mode */
 .dev-panel { width: 1720px; height: 1000px; padding: 34px 80px 54px 80px; }

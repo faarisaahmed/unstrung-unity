@@ -7,7 +7,7 @@ door 1 fray_loose:1
 thread 3,6 12,8 22,8 32,7 42,11
 key a hint 6|move|{move} to roll
 key b hint 3|jump|{jump} to jump. Hold it to jump higher.
-key c wisp Threadwisp|See the red line? That's the end of the world's thread. You came down still tied to it.|Something further in has it wound round its fist. Follow the red. Bonk what bites.|I'd come along, but I'm mostly light.
+key c wisp Threadwisp|That red string's yours. Something further in has got the other end wound round its fist. Follow the red, and Bonk what bites.|I'd come along, but I'm mostly light. I'll catch you up.
 key d lantern
 key e pot 4
 tiles

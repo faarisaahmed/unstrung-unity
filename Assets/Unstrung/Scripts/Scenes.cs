@@ -29,6 +29,7 @@ namespace Unstrung
         {
             if (Off || g.InEcho || g.Locked || g.arenaLock || g.hud.Busy || g.hud.Blocking || !g.bead.m.grounded || g.bead.dead) { idle = 0; return; } if ((idle += dt) < 1.4f) return; foreach (var e in g.ents) if (e is Shears q && q.Mode == "run") return; var s = g.save;
             foreach (var (n, lines) in Calls) if (s.greatBeads >= n && !s.Has("sc_call" + n)) { if (g.FoeNear(g.bead.cx, g.bead.cy, 260)) return; s.Set("sc_call" + n); g.scene.Play(Faint(g), () => g.Tale("call", lines, () => { })); return; }
+            if (!s.Holds("moonKey") && !g.ents.Exists(e => e is Npc n && !n.dead && (n.id == "threadwisp" || n.id == "wisp"))) for (int v = Visits.Length - 1; v >= 0; v--) if (Visits[v].Item2(s)) { if (s.Has(Visits[v].Item1)) break; if (g.FoeNear(g.bead.cx, g.bead.cy, 260)) return; for (int k = 0; k <= v; k++) s.Set(Visits[k].Item1); g.scene.Play(Visit(g, Visits[v].Item3)); return; }
             if (s.Has("boss_weaver") && !s.Has("sc_truth")) { s.Set("sc_truth"); g.scene.Play(Truth(g), () => g.Tale("truth", TruthPages, () => { })); return; }
             int at = Quest.At(s); if (s.flags["aim"] != at + 1) { s.Set("aim", at + 1); g.hud.Aim(Quest.Now(s), 8); if (at > 0) g.snd.Play("secret", .5f, .8f); }
         }
@@ -39,8 +40,8 @@ namespace Unstrung
             var c = g.scene; var b = g.bead; var room = g.room; Npc wisp = null; foreach (var e in g.ents) if (e is Npc n && n.id == "wisp") wisp = n; var stay = wisp != null ? new Vector2(wisp.cx, wisp.cy) : default; if (wisp != null) { wisp.b.x += 520; wisp.b.y -= 250; wisp.Jumped(); }
             b.asleep = true; float fx = b.m.b.x; b.Place(fx, 100); b.m.grounded = false; g.snd.Music(null); g.cam.Snap(new Vector2(b.cx, room.PxH - 200), room); g.cam.focus = new Vector2(b.cx + 40, room.PxH - 190); g.cam.focusZoom = .82f; yield return .1f; for (float t = 0; t < 3 && !b.m.grounded && !c.Skipping; t += c.dt) yield return null; if (c.Skipping) { b.Place(fx, 13 * 32 + 8); b.m.grounded = true; }
             g.cam.AddTrauma(.4f); g.snd.Play("land", 1.6f, .8f); g.fx.Dust(b.cx, b.m.b.y + 24, 14, g.look.dust, 190); g.fx.Bits(b.cx, b.cy, 10, Palette.Red, 240); b.asleep = true; yield return 2f; g.snd.Music(room.music);
-            if (wisp != null) { yield return c.Move(wisp, b.cx + 96, b.cy - 74, 2.6f); wisp.Jumped(); } yield return .4f; yield return c.Say(Wisp, "Another one. Tiny."); yield return c.Say(Wisp, "Hang on. You're warm."); b.asleep = false; b.Impulse(1.25f, .8f); g.snd.Play("beadling", .8f); yield return .9f;
-            yield return c.Say(Wisp, "You're awake! They're never awake."); yield return c.Say(Wisp, "That red string's yours, look. It goes all the way down there."); yield return c.Say(Wisp, "I'd follow it. Well, I wouldn't. But you should."); if (wisp != null) yield return c.Move(wisp, stay.x, stay.y, 1.5f); yield return c.Home(.7f);
+            if (wisp != null) { yield return c.Move(wisp, b.cx + 96, b.cy - 74, 2.6f); wisp.Jumped(); } yield return .4f; yield return c.Say(Wisp, "Red coat. Very small. Oh, please be the right one."); yield return c.Say(Wisp, "Hello? Are you in there?"); b.asleep = false; b.Impulse(1.25f, .8f); g.snd.Play("beadling", .8f); yield return .9f;
+            yield return c.Say(Wisp, "You are! Do you remember anything? The Moon? The necklace?"); yield return c.Say(Wisp, "No. All right. That's... no, that's fine. I'll think of something."); yield return c.Say(Wisp, "That's your string, look. It goes all the way down there. Start with that."); if (wisp != null) yield return c.Move(wisp, stay.x, stay.y, 1.5f); yield return c.Home(.7f);
         }
         static IEnumerator Warden(Game g)
         {
@@ -69,18 +70,48 @@ namespace Unstrung
         }
         static IEnumerator Threshold(Game g)
         {
-            var c = g.scene; var b = g.bead; yield return .4f; g.snd.Play("lever", .8f, .6f); yield return c.Look(b.cx + 160, b.cy - 90, 1.1f, 1.6f); yield return c.Say(null, "The shuttle's still running, with nobody at it."); yield return c.Say(null, "Two nails in the wall. A pair of scissors used to hang there."); yield return c.Home(.9f);
+            var c = g.scene; var b = g.bead; yield return .4f; g.snd.Play("lever", .8f, .6f); yield return c.Look(b.cx + 160, b.cy - 90, 1.1f, 1.6f); yield return c.Say(null, "Somebody's weaving, on the other side of that door."); Puppet w = null; yield return Come(g, q => w = q); yield return c.Say(Wisp, "Wait. Before you go in. I've got to tell you something."); yield return c.Say(Wisp, "I'm not a thread. I'm the last bit of light the Moon had to spare. She sent me down to find you."); yield return c.Say(Wisp, "I was meant to bring you straight back up. But you didn't remember anything, and I didn't want to be the one to say."); yield return c.Say(Wisp, "She'll say. She was always going to. I'll see you at the top, all right?"); yield return Leave(g, w); yield return c.Home(.9f);
         }
         static IEnumerator Truth(Game g) { var c = g.scene; var b = g.bead; g.snd.Music(null); yield return .5f; yield return c.Look(b.cx, b.cy - 30, .78f, 1.6f); yield return c.Say(null, "The Weaver puts her shuttle down. She's holding two ends of red string."); yield return .3f; }
-        static readonly string[] TruthPages = { "\u201CEveryone thinks it was my scissors. I let them think so.\u201D", "\u201CBut look at it. Does that look cut to you? They're still in the loops I tied.\u201D", "\u201CThey hooked onto a clasp, at the back. That was you. You held both ends, and she never knew you were there.\u201D", "\u201CShe'd started to stoop, by then, with all that glass round her neck. You had a better view of it than anybody.\u201D", "\u201CNobody cut it, love. You let go.\u201D", "\u201CI knew you'd turn up in the end. Why do you think I chalk everything? So whoever was coming could get out of the way.\u201D", "\u201CShe's still up there. Go and see her. After that it's your string.\u201D" };
+        static readonly string[] TruthPages =
+        {
+            "\u201CI told everyone it was my scissors. It was easier.\u201D",
+            "\u201CThe necklace did up at the back. It needed something to hold the two ends together, so I made one more bead, and I wound it a coat.\u201D",
+            "\u201CThat's you, love. You're the clasp. She never even knew you were there.\u201D",
+            "\u201CIt was too heavy for her. All that glass. She couldn't lift her head. And she never complained, except once, in the middle of the night, when she thought nobody was listening.\u201D",
+            "\u201CBut you were right there at the back of her neck. You heard her.\u201D",
+            "\u201CSo you let go.\u201D",
+            "\u201CThe beads came off, but the string didn't. I sent the scissors up to cut it, and they couldn't. They've gone for anything red ever since. I'm sorry about that.\u201D",
+            "\u201CIt's still round her neck. It's got a taste for light. That's what's putting her out, you know. The string. It was never the leaking.\u201D",
+            "\u201CI thought I'd make a new one, with no clasp in it. Then nobody could let go.\u201D",
+            "\u201CYou can go up there and close it again. She'd be safe. She'd never lift her head, and you'd never come down.\u201D",
+            "\u201COr there's a door under this room, and a thing behind it that cuts string. I don't know what she'd be without it. I've always been too frightened to find out.\u201D",
+            "\u201CTake the key. You choose. You made a better job of it than I did, last time.\u201D",
+        };
+
+        // ---- the friend who keeps turning up
+        static IEnumerator Come(Game g, Action<Puppet> got)
+        {
+            var c = g.scene; var b = g.bead; int d = b.m.facing >= 0 ? 1 : -1; var p = (Puppet)g.Add(new Puppet(g, "npc/wisp", b.cx + d * 560, b.cy - 260, Art.Actor + 4)); p.Glow(150); p.face = -d; p.also = dt => p.rig.root.localPosition = new Vector3(Mathf.Sin(p.age * .8f) * .12f, Mathf.Sin(p.age * 1.7f) * .12f, 0); got(p);
+            yield return c.Look(b.cx + d * 40, b.cy - 40, .84f, .9f); g.snd.Play("beadling", .6f, 1.2f); yield return c.Move(p, b.cx + d * 100, b.cy - 40, 1.5f); yield return .2f;
+        }
+        static IEnumerator Leave(Game g, Puppet p) { var c = g.scene; if (p == null) yield break; float d = p.face; p.face = -p.face; yield return c.Move(p, p.cx - d * 620, p.cy - 330, 1.2f, k => k * k); p.dead = true; }
+        static IEnumerator Visit(Game g, string[] lines) { var c = g.scene; Puppet p = null; yield return Come(g, q => p = q); foreach (var l in lines) yield return c.Say(Wisp, l); yield return Leave(g, p); yield return c.Home(.6f); }
+        static readonly (string, Func<Save, bool>, string[])[] Visits =
+        {
+            ("sc_v1", s => s.Has("boss_mossmother"), new[] { "Told you I'd catch you up.", "That poor thing. It got hold of something warm once, and it couldn't put it down again.", "There's a lot of that about. You'll see." }),
+            ("sc_v2", s => s.Has("boss_sporecap"), new[] { "Straight down, it said. Like somebody opened a hand.", "So it wasn't scissors, then.", "...I've just remembered I've got to be somewhere." }),
+            ("sc_v3", s => s.greatBeads >= 2, new[] { "Can I ask you something?", "If somebody had done it by accident. Broken it, I mean. Would you want them to know?", "It's all right. You haven't really got the face for it. Forget I asked." }),
+            ("sc_v4", s => s.greatBeads >= 5, new[] { "Five! She'll be so... I mean, somebody will be. Pleased.", "She sleeps nearly all the time now. The Moon. I expect. I'm guessing.", "You've got time. But don't stop for a sandwich." }),
+        };
 
         // ---- the Moon, calling
         static IEnumerator Faint(Game g) { var c = g.scene; var b = g.bead; g.snd.Play("bell", .6f, .7f); g.fx.Ring(b.cx, b.cy, 20, 260, 1.6f, Palette.Moon); yield return c.Look(b.cx, b.cy - 40, .8f, 1.5f); b.asleep = true; yield return .8f; }
         static readonly (int, string[])[] Calls =
         {
-            (1, new[] { "A voice, from a long way up.", "\u201COne of them's gone warm. I can feel it from here.\u201D", "\u201CIs that you? I'm sorry, I never learned the names. There were so many of you.\u201D" }),
-            (3, new[] { "\u201CThat's three. I can lift my head.\u201D", "\u201CI keep going over that night. I think I must have done something.\u201D", "\u201CIt didn't hurt, if you were wondering. It went light, and then it got cold.\u201D" }),
-            (6, new[] { "\u201CSix. That's all the big ones.\u201D", "\u201CThere's still a gap at the back, though. I can't see it. I never could.\u201D", "\u201CCome up here, would you? I'd like to see who it is.\u201D" }),
+            (1, new[] { "A voice, from a long way up.", "\u201COne of them's gone warm again. I can feel it from here.\u201D", "\u201CThank you, whoever you are. I'd come down and say it properly, but there's something tight round my neck, and I can't see what.\u201D" }),
+            (3, new[] { "\u201CThat's three. I'd forgotten what warm was like.\u201D", "\u201CThey all say somebody did this to me. I don't remember anybody. I remember saying something out loud, in the night, and then everything went light.\u201D", "\u201CI wish I knew what I'd said.\u201D" }),
+            (6, new[] { "\u201CThat's all six. You must be worn out.\u201D", "\u201CThere was one more, you know. At the back. I never saw it. I used to feel it holding on.\u201D", "\u201CI think I remember what I said, now. I said, I wish I could put this down.\u201D" }),
         };
 
         // ================================================================= taking what a keeper leaves
@@ -91,35 +122,35 @@ namespace Unstrung
         /// What each of them remembers of the night the beads came down.
         public static readonly Dictionary<string, string[]> Memories = new Dictionary<string, string[]>
         {
-            ["gnarlknot"] = new[] { "Something came down past it, and it caught the end.", "It was only meant to hold on until somebody came for it. Nobody came." },
-            ["mossmother"] = new[] { "A silver hem went by, just above the trees. That's the last nice thing it saw.", "After that it was dark, and something warm fell on it. So it shut, and it stayed shut." },
-            ["petalmaw"] = new[] { "The greenhouse used to fill up with moonlight, right to the roof.", "When that started to go, it ate what was left. It thought that was how you save things." },
-            ["wickwidow"] = new[] { "She lit one candle for every bead that fell.", "She asked everyone who came through which ones had lived. They all said they'd find out." },
-            ["sporecap"] = new[] { "The Elder doesn't sleep, so the Elder saw it.", "\u201CA dropped thing tumbles,\u201D it told the moss. \u201CThese came straight down, as if somebody had opened a hand.\u201D" },
-            ["gearwright"] = new[] { "It remembers the Weaver's hands, fitting the needle.", "She built it to sew the strand back together. Then she went away, and never brought the thread." },
-            ["gullet"] = new[] { "A light went down past it, into the deep water.", "Someone up above was shouting. It thought she was angry, so it drank the sea and hid." },
-            ["vitrius"] = new[] { "He found one in the ash once. It burned his hands, and he held it anyway.", "He's blown a thousand to match. They all come out cold." },
-            ["prismwarden"] = new[] { "It was the only one who bothered to look at the ends.", "\u201CThat isn't a cut,\u201D it said. There was nobody there to tell." },
-            ["carillon"] = new[] { "At night he could hear her breathing, all that way up. It sounded like hard work.", "So he rang, to let her know somebody else was awake." },
-            ["quill"] = new[] { "The Archivist wrote down what happened, and locked it in a drawer.", "\u201CIt was the clasp. The little one, at the back. It won't remember, but it'll turn up here sooner or later, wanting to know.\u201D" },
-            ["gnash"] = new[] { "She saw the last one come down. It didn't shine like the rest.", "It was small, and slow, and it had an awful lot of red string." },
+            ["gnarlknot"] = new[] { "It used to be one of the knots in the Moon's necklace. Holding on was all it was for.", "When everything came down, it grabbed the first bit of red string it could see. That was yours." },
+            ["mossmother"] = new[] { "A silver hem went by above the trees, and then it was dark, and something warm fell on it.", "So it shut. It was only a seed. Nobody ever told it." },
+            ["petalmaw"] = new[] { "The greenhouse used to fill up with moonlight, right to the roof.", "When it started to run low, the big flower ate what was left, so that there'd still be some." },
+            ["wickwidow"] = new[] { "She lit one candle for every bead that fell.", "She asked everyone who came through if any of them had lived. They all said they'd find out. You're the first one to come back." },
+            ["sporecap"] = new[] { "The Elder was awake that night, so the Elder saw it.", "\u201CWhen a thing breaks, it goes everywhere,\u201D it told the moss. \u201CThese came straight down. It was more like somebody had opened a hand.\u201D" },
+            ["gearwright"] = new[] { "The Weaver built it to sew the necklace back together. That's the needle she gave it.", "She stood and looked at it for an hour. Then she took the thread home with her, and it's been sewing nothing ever since." },
+            ["gullet"] = new[] { "A light went past it, into the deep water, and somebody up above cried out.", "It thought it was in trouble. So it took the light, and drank the sea, and hid." },
+            ["vitrius"] = new[] { "He's blown a thousand beads to match the one he found. They all come out cold.", "And he keeps telling people about the scissors. The Weaver had sent them to him to be sharpened. They were on his bench the whole of that night, right next to him.", "Nobody believes him." },
+            ["prismwarden"] = new[] { "It was the only one who bothered to go and look at the string.", "It isn't cut. It isn't torn, either. There's a little gold loop on each end, and both the loops are open." },
+            ["carillon"] = new[] { "On quiet nights he could hear the Moon breathing, all that way up. It sounded like hard work.", "He was listening the night it happened, and nothing snapped. She said something under her breath. Then a very small voice, right behind her, said \u201Csorry.\u201D" },
+            ["quill"] = new[] { "The Archivist wrote down exactly what happened, and then locked it in a drawer.", "\u201CIt did up at the back. There was a clasp. It was very small, and it was red, and I expect it will come in here one day and ask me who did it.\u201D" },
+            ["gnash"] = new[] { "She counted the beads down, the way she counts her own. The last one was late.", "It was small, and slow, and it didn't shine at all, and it was trailing an awful lot of red string." },
             ["brinematron"] = new[] { "Things came down on the water and she gathered them up. Ribbon, feathers, a glove.", "Nobody asked for any of it back. She kept it soft for them anyway." },
             ["reflection"] = new[] { "It went everywhere Bead went, a little behind.", "Then one day it got there first, and waited, and thought about that." },
             ["galeharrow"] = new[] { "It hit every wall in the Heights, trying to follow her down.", "After a while it stopped minding the walls. It only minded stopping." },
             ["sentinel"] = new[] { "It was told to stand until the next one came.", "One loop through another, and another through that. It counted them. It never got to the end." },
             ["hoarder"] = new[] { "There was a purse, and somebody pulled the string.", "It has been trying to do that to the whole world ever since." },
-            ["rimehorn"] = new[] { "The stag froze itself solid to keep one thing from spoiling.", "It isn't a light. It's a clasp, sitting open in the ice. It's your size." },
+            ["rimehorn"] = new[] { "The stag never wanted the bead. It lay down on the two ends of the string, so that nobody could pull them any further apart.", "There's a gap between the loops. It's about as wide as you are." },
         };
         /// A few words as each one rises. Name first, or nothing for the tale's own voice.
         public static readonly Dictionary<string, (string, string)> Words = new Dictionary<string, (string, string)>
         {
             ["gnarlknot"] = (null, "It's got your string. Asking won't help."), ["mossmother"] = (null, "It keeps whatever falls on it."), ["brassbeetle"] = (null, "Somebody wound it up once, to see what would happen."), ["petalmaw"] = (null, "It's eaten all the light in here, and it's still hungry."), ["glassmoths"] = ("Lumen & Lacuna", "We take turns. You won't know whose."),
-            ["wickwidow"] = ("Wickwidow", "Another one. Hold still, dear. I'll light you a candle."), ["ossuaryknight"] = ("Ossuary Knight", "I've counted the dead twice. You're not on the list."), ["sporecap"] = ("Sporecap Elder", "Shhh. I could hear you rolling from the gate."), ["hush"] = (null, "You won't hear it."), ["gearwright"] = (null, "A hundred years on the same seam, and nobody ever threaded it."),
+            ["wickwidow"] = ("Wickwidow", "Another one. Hold still, dear. I'll light you a candle."), ["ossuaryknight"] = ("Ossuary Knight", "I've counted the dead twice. You're not on the list."), ["sporecap"] = ("Sporecap Elder", "Shhh. I could hear you rolling from the gate."), ["hush"] = (null, "You won't hear it."), ["gearwright"] = (null, "A hundred years on the same seam, and nobody ever gave it any thread."),
             ["choir"] = ("The Tin Choir", "From the top, everyone. You at the back, come in when you're hit."), ["gullet"] = (null, "The water stops. Then it starts coming toward you."), ["brinematron"] = ("Brine Matron", "The tide brings me all sorts. I keep the ones that wriggle."), ["vitrius"] = ("Vitrius", "Wrong, wrong, cold, wrong... and you. You're red. Get in the fire."), ["cindertwins"] = ("Ash & Ember", "She's fire. He's ash. He goes second."),
             ["prismwarden"] = ("Prism Warden", "Stand in the light, please. I'd like to see what you're made of."), ["reflection"] = (null, "Bead rolls left. So does Bead."), ["carillon"] = (null, "Nobody's rung him in years."), ["galeharrow"] = (null, "That isn't wind."), ["quill"] = ("Archivist Quill", "Ah. Page nine hundred and four. You're early."),
             ["inkwraith"] = (null, "Someone crossed out a name so hard that it got up."), ["gnash"] = ("Broodmother Gnash", "Mine. Mine. All of it. What are you? Also mine."), ["stingercourt"] = ("The Stinger Court", "Kneel, or be stood on."), ["rimehorn"] = (null, "The ice creaks. It was only asleep."), ["sentinel"] = ("Frostbound Sentinel", "One ember left, and you've let the draught in."),
-            ["weaver"] = ("The Weaver", "Mind the threads. I'd know that roll anywhere."), ["selene"] = ("Selene", "There you are. Oh, you're so small."), ["hollowthread"] = (null, "That isn't her. That's what was wrapped round her."), ["unraveller"] = (null, "Everything comes undone. I just help it along."), ["lintking"] = ("The Lint King", "Who dares track a floor into my dust?"),
-            ["hoarder"] = ("Glint Hoarder", "I've counted it all, and I'm one short. Is it you?"), ["rollmasters"] = ("The Rollmasters", "Lesson's over. Show us."), ["firstbead"] = (null, "Before the strand, there was a single bead."),
+            ["weaver"] = ("The Weaver", "I'll have those six, please. Oh. Oh, I know that coat."), ["selene"] = ("Selene", "There you are. Oh, you're so small."), ["hollowthread"] = (null, "That isn't her. That's what was wrapped round her."), ["unraveller"] = (null, "Everything comes undone. I just help it along."), ["lintking"] = ("The Lint King", "Who dares track a floor into my dust?"),
+            ["hoarder"] = ("Glint Hoarder", "I've counted it all, and I'm one short. Is it you?"), ["rollmasters"] = ("The Rollmasters", "Lesson's over. Show us."), ["firstbead"] = (null, "This is the one she made first."),
         };
     }
 }

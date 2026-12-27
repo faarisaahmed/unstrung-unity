@@ -37,7 +37,9 @@ namespace Unstrung
         /// The Tale: what has happened, and what to do about it.
         void TalePage(VisualElement body)
         {
-            var left = E(body, "page-tale"); L(left, "page-head sc", "The tale so far"); int n = 0; var told = new List<string>(Quest.Told(g.save)); int from = Mathf.Max(0, told.Count - 6); for (int i = from; i < told.Count; i++) { L(left, "script tale-line", told[i]); n++; } if (n == 0) L(left, "script tale-line", "A small bead woke at the bottom of the world, and began to roll.");
+            var left = E(body, "page-tale"); L(left, "page-head sc", "The tale so far"); var told = new List<string>(Quest.Told(g.save)); var clues = new List<string>(Quest.Clues(g.save)); bool known = g.save.Has("sc_truth"); if (known) clues.Clear();
+            for (int i = Mathf.Max(0, told.Count - (clues.Count > 4 ? 2 : clues.Count > 0 ? 3 : 6)); i < told.Count; i++) L(left, "script tale-line", told[i]); if (told.Count == 0) L(left, "script tale-line", "A small bead woke up at the bottom of everything, and began to roll.");
+            if (clues.Count > 0) { L(left, "page-head sc clue-head", "Who broke the necklace?"); foreach (var c in clues) L(left, "script clue-line", c); }
             var right = E(body, "page-aim"); var a = Quest.Now(g.save); L(right, "page-head sc", "Now"); Pic(right, "aim-mark", "map/goal"); L(right, "info-name sc", a.title); Pic(right, "flourish", "ui/flourish"); L(right, "info-desc", a.line); L(right, "info-gold", Keys("\n{map} shows the way.")); Wire(Close, new List<Item>());
         }
     }
