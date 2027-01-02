@@ -23,7 +23,7 @@ namespace Unstrung
             grade = p.Add<ColorAdjustments>(true); grade.saturation.value = 6; grade.contrast.value = 8; grade.postExposure.value = .08f; grade.colorFilter.value = Color.white; grade.hueShift.value = 0;
             chroma = p.Add<ChromaticAberration>(true); chroma.intensity.value = 0; var fg = p.Add<FilmGrain>(true); fg.type.value = FilmGrainLookup.Thin1; fg.intensity.value = .18f;
         }
-        public void AddTrauma(float t) => trauma = Mathf.Min(1, trauma + t);
+        public void AddTrauma(float t) { trauma = Mathf.Min(1, trauma + t); GameInput.Knock(t); }
         public void Kick(float x, float y) { kickV += new Vector2(x, -y); }
         public void Punch(float a) => punch = Mathf.Max(punch, a);
         public void SetZoom(float z, bool now) { zoomTo = z; if (now) zoom = z; }

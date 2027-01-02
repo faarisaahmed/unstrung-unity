@@ -24,13 +24,13 @@ namespace Unstrung
         /// The whole page given over to something Bead has just earned.
         public void Power(string id, Action done)
         {
-            power = E(root, "fill scrim center power"); power.PlaceBehind(black); L(power, "power-over sc", "Something remembered"); var ring = Pic(power, "power-ring", "ui/slotfull"); Pic(ring, "power-pic", Items.Icon(J.Parse("{\"item\":\"ability\",\"id\":\"" + id + "\"}"))); L(power, "power-name sc shadow", Items.AbilityName(id)); Pic(power, "flourish", "ui/flourish"); L(power, "power-text shadow", Items.AbilityDesc(id)); if (How.TryGetValue(id, out var h)) { var row = E(power, "tag power-how"); Rich(row, h[0].Replace("} {", "}+{") + " " + h[1]); } var go = L(power, "power-go", Keys("{jump}")); go.style.opacity = 0; powerT = 0; powerDone = done; GameInput.Eat(); g.snd.Play("abilityGet");
+            power = E(root, "fill scrim center power"); power.PlaceBehind(black); L(power, "power-over sc", "Something remembered"); var ring = Pic(power, "power-ring", "ui/slotfull"); Pic(ring, "power-pic", Items.Icon(J.Parse("{\"item\":\"ability\",\"id\":\"" + id + "\"}"))); L(power, "power-name sc shadow", Items.AbilityName(id)); Pic(power, "flourish", "ui/flourish"); L(power, "power-text shadow", Items.AbilityDesc(id)); if (How.TryGetValue(id, out var h)) { var row = E(power, "tag power-how"); Rich(row, h[0].Replace("} {", "}+{") + " " + h[1]); } var go = L(power, "power-go", Keys("{ok}")); go.style.opacity = 0; powerT = 0; powerDone = done; GameInput.Eat(); g.snd.Play("abilityGet");
         }
         void Acts(float dt)
         {
             if (cap == null) return; if (lineT > 0 && (lineT -= dt) <= 0) capTo = 0; capA = Mathf.MoveTowards(capA, capTo, dt * 4); cap.style.opacity = capA; Show(cap, capA > .01f); if (menu == null && !Speaking) aimA -= dt; aim.style.opacity = Mathf.Clamp01(Mathf.Min(aimA, 1)) * (1 - bars) * (Speaking ? 0 : 1);
             if (power == null) return; powerT += dt; power.style.opacity = Mathf.Clamp01(powerT * 2); float k = 1 + .5f * Mathf.Exp(-powerT * 5) * Mathf.Cos(powerT * 9); var ring = power[1]; ring.style.scale = new Scale(Vector3.one * k); ring.style.rotate = new Rotate(Angle.Degrees(Mathf.Sin(powerT * 1.3f) * 4)); power[power.childCount - 1].style.opacity = Mathf.Clamp01(powerT - 1.1f);
-            if (powerT > 1 && (GameInput.Take(GameInput.B.Confirm) | GameInput.Take(GameInput.B.Attack))) { power.RemoveFromHierarchy(); power = null; GameInput.Eat(); g.snd.Play("confirm"); var d = powerDone; powerDone = null; d?.Invoke(); } else GameInput.Take(GameInput.B.Pause);
+            if (powerT > 1 && (GameInput.Take(GameInput.B.Confirm) | GameInput.Take(GameInput.B.Next))) { power.RemoveFromHierarchy(); power = null; GameInput.Eat(); g.snd.Play("confirm"); var d = powerDone; powerDone = null; d?.Invoke(); } else GameInput.Take(GameInput.B.Pause);
         }
         void Strike() { power?.RemoveFromHierarchy(); power = null; powerDone = null; aimA = 0; capTo = capA = 0; }
 

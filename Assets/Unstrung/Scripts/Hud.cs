@@ -34,16 +34,19 @@ namespace Unstrung
         public void Flash(Color c, float t) { white.style.backgroundColor = c.A(1); flashA = c.a; flashRate = c.a / Mathf.Max(.05f, t); }
 
         // ================================================================= heads-up
-        public void Playing() { Strike(); card = ""; menu = null; story = null; Show(title, false); Show(over, false); over.Clear(); Show(play, true); Show(boss, false); Hush(); bossE = null; areaA = bannerA = hintA = 0; hold = false; glintShown = glintWas = g.save.glints; spinShown = g.save.spin; Vitals(0); }
+        public void Playing() { Strike(); stale = null; card = ""; menu = null; story = null; Show(title, false); Show(over, false); over.Clear(); Show(play, true); Show(boss, false); Hush(); bossE = null; areaA = bannerA = hintA = 0; hold = false; glintShown = glintWas = g.save.glints; spinShown = g.save.spin; Vitals(0); }
         public void Coats(int d) { coatPulse = 1; coatDir = d; }
         public void Area(string n, string sub, bool first) { areaT.text = n; areaS.text = sub; areaA = areaLen = first ? 5 : 3; Show(areaS, first); area.EnableInClassList("area-small", !first); }
         public void Banner(string t, string s, float dur = 4.6f) { Show(bannerPic, false); Write(t, s, dur); hold = false; }
         /// Found something: its picture, its name, and what it does. `hold` stops the world to look at it.
         public void Got(string icon, string t, string s, float dur, bool hold) { Show(bannerPic, true); bannerPic.style.backgroundImage = Art.Tex(icon); Write(t, s, dur); this.hold = hold; }
-        void Write(string t, string s, float dur) { bannerT.text = t; bannerS.text = Keys(s ?? ""); bannerA = dur; areaA = 0; } public bool Holding => hold && bannerA > .3f || Card; public bool Busy => bannerA > 0 || areaA > 0;
-        public void Toast(string s) { toast.text = s; toastA = 2 + s.Length * .035f; } public void Hint(string s) { Rich(hintRow, s); hintA = 6.5f; }
-        static readonly (string, string, string)[] keys = { ("{move}", "Arrows", "Stick"), ("{jump}", "Z", "A"), ("{hit}", "X", "X"), ("{dash}", "C", "RB"), ("{focus}", "F", "Y"), ("{down}", "Down", "Down"), ("{up}", "Up", "Up"), ("{map}", "Tab", "Select"), ("{power}", "V", "LB"), ("{bag}", "E", "LT"), ("{stitch}", "Q", "RT") };
-        public static string Keys(string s) { if (s.IndexOf('{') < 0) return s; bool p = GameInput.Pad; foreach (var (k, a, b) in keys) s = s.Replace(k, p ? b : a); return s; }
+        void Write(string t, string s, float dur) { bannerT.text = t; bannerS.text = Keys(bannerSaid = s ?? ""); bannerA = dur; areaA = 0; } public bool Holding => hold && bannerA > .3f || Card; public bool Busy => bannerA > 0 || areaA > 0;
+        public void Toast(string s) { toast.text = s; toastA = 2 + s.Length * .035f; } string hintSaid = "", bannerSaid = ""; public void Hint(string s) { Rich(hintRow, hintSaid = s); hintA = 6.5f; }
+        /// Puts the real key or button wherever a text says {jump}, {hit} and so on.
+        public static string Keys(string s) { int a; for (int i = 0; (a = s.IndexOf('{', i)) >= 0;) { int b = s.IndexOf('}', a); if (b < 0) break; var w = GameInput.Label(s.Substring(a + 1, b - a - 1)); s = s.Substring(0, a) + w + s.Substring(b + 1); i = a + w.Length; } return s; }
+        int lookWas; Action stale;
+        /// The player picked up a controller, put it down, or moved a key: say everything on screen again in the right words.
+        void Relabel() { lookWas = GameInput.Look; promptWord = null; if (hintA > 0) Rich(hintRow, hintSaid); if (bannerA > 0) bannerS.text = Keys(bannerSaid); if (menu != null && asking == null) stale?.Invoke(); }
         public void Prompt(Ent e) { if (e != null && (e != promptE || e.Prompt != promptWord)) { promptWord = e.Prompt; Rich(prompt, promptWord.StartsWith("{") ? promptWord : "{up} " + promptWord); } promptE = e; }
         /// A few words hung in the air above something. Call it every frame they should show.
         public void Sign(string s, float x, float y) { signT.text = s; signA = .15f; Place(sign, x, y); }
@@ -62,15 +65,15 @@ namespace Unstrung
         {
             sayAge += dt; var full = Keys(pages[page]); int before = (int)chars; chars = Mathf.Min(full.Length, chars + dt * (talk.lore ? 70 : 52)); if (!talk.lore && (int)chars / 3 != before / 3) g.snd.Play("talk", 1, .78f + talk.voice * .11f, .15f); sayT.text = full.Substring(0, (int)chars) + "<color=#00000000>" + full.Substring((int)chars) + "</color>";
             bool end = chars >= full.Length, last = page == pages.Length - 1, ask = end && last && talk.choices.Count > 0; sayM.text = !end || ask ? "" : last ? "Close" : "Next"; if (ask && picks.Count == 0) foreach (var c in talk.choices) picks.Add(L(sayChoices, "choice", c.label));
-            if (ask) { int d = (GameInput.Take(GameInput.B.Down) | GameInput.Take(GameInput.B.Right) ? 1 : 0) - (GameInput.Take(GameInput.B.Up) | GameInput.Take(GameInput.B.Left) ? 1 : 0); if (d != 0) { pick = (pick + d + picks.Count) % picks.Count; g.snd.Play("tick"); } for (int i = 0; i < picks.Count; i++) picks[i].EnableInClassList("choice-on", i == pick); }
-            bool go = GameInput.Take(GameInput.B.Confirm) | GameInput.Take(GameInput.B.Attack), esc = GameInput.Take(GameInput.B.Pause); if (!ask) go |= GameInput.Take(GameInput.B.Up); if (sayAge < .12f || !go && !(esc && ask)) return; GameInput.Eat(); if (!end) { chars = full.Length; return; }
+            if (ask) { int d = (GameInput.Take(GameInput.B.MDown) | GameInput.Take(GameInput.B.MRight) ? 1 : 0) - (GameInput.Take(GameInput.B.MUp) | GameInput.Take(GameInput.B.MLeft) ? 1 : 0); if (d != 0) { pick = (pick + d + picks.Count) % picks.Count; g.snd.Play("tick"); } for (int i = 0; i < picks.Count; i++) picks[i].EnableInClassList("choice-on", i == pick); }
+            bool go = GameInput.Take(GameInput.B.Confirm) | GameInput.Take(GameInput.B.Next), esc = GameInput.Take(GameInput.B.Pause) | GameInput.Take(GameInput.B.Back); if (!ask) go |= GameInput.Take(GameInput.B.Up); if (sayAge < .12f || !go && !(esc && ask)) return; GameInput.Eat(); if (!end) { chars = full.Length; return; }
             if (!last) { page++; chars = 0; g.snd.Play("blip"); return; } var t = talk; int at = esc && !go ? t.choices.Count - 1 : pick; Hush(); g.snd.Play(t.choices.Count > 0 ? "confirm" : "blip"); t.onEnd?.Invoke(); if (t.choices.Count > 0) t.choices[at].fn?.Invoke();
         }
 
         // ================================================================= per frame
         public void Update(float dt)
         {
-            if (front != null && title.style.display != DisplayStyle.None) Drift(front, dt); if (story != null) { Tell(dt); return; } if (menu != null) Menus(dt); else if (pages != null) Dialogue(dt); bool live = menu == null; Acts(dt);
+            if (front != null && title.style.display != DisplayStyle.None) Drift(front, dt); if (story != null) { Tell(dt); return; } if (menu != null) Menus(dt); else if (pages != null) Dialogue(dt); if (GameInput.Look != lookWas) Relabel(); bool live = menu == null; Acts(dt);
             if (live) { areaA -= dt; bannerA -= dt; toastA -= dt; hintA -= dt; } area.style.opacity = Mathf.Clamp01(Mathf.Min(areaA, areaLen - areaA) * 1.6f); banner.style.opacity = Mathf.Clamp01(bannerA * 1.5f); toast.style.opacity = Mathf.Clamp01(toastA * 2); hint.style.opacity = Mathf.Clamp01(hintA * 2); if (hold && bannerA > .3f && GameInput.Peek(GameInput.B.Confirm) && bannerA < 2.5f) { GameInput.Eat(); bannerA = .3f; }
             bool pr = promptE != null && live && pages == null && bannerA <= .3f; Show(prompt, pr); if (pr) Place(prompt, promptE.cx, promptE.b.y - 44); signA -= dt; Show(sign, signA > 0 && live && pages == null && !pr); flashA = Mathf.MoveTowards(flashA, 0, dt * flashRate); white.style.opacity = flashA; Show(white, flashA > .01f);
             var s = g.save; spinShown = Mathf.Lerp(spinShown, s.spin, U.Damp(9, dt)); Vitals(dt); coatPulse = Mathf.MoveTowards(coatPulse, 0, dt * 2.4f); string tip = g.mode == Game.Mode.Play && s.hp < s.maxHp && s.flags["buffs"] < 4 && s.Has("tut_hurt") ? g.bead.buffing ? "Buffing. Keep rolling!" : s.spin >= g.stats.mendCost ? "Roll and hold {focus} to Buff a Coat back" : "Roll fast or Bonk foes to wind Spin" : null; if (tip != null) coachT.text = Keys(tip); coach.style.opacity = Mathf.MoveTowards(coach.resolvedStyle.opacity, tip != null ? .92f : 0, dt * 3);

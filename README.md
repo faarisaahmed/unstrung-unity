@@ -34,17 +34,20 @@ To add it to Apple Music on a Mac, open the zip, then in Music choose **File > I
 
 ## Controls
 
-| Action | Keyboard | Gamepad |
-|---|---|---|
-| Move | Arrows / WASD | Stick / D-pad |
-| Jump | Z / Space | South |
-| Swing thread | X / J | West |
-| Unroll | C / K / Shift | Right shoulder |
-| Buff a Coat (hold, rolling) or cast (tap) | F / L | North |
-| Ability | V / I | Left shoulder / East |
-| Backstitch | Q / U | Right trigger |
-| Map | Tab / M | Select |
-| Bag | E | Left trigger |
+| Action | Keyboard | Xbox | PlayStation | Switch |
+| --- | --- | --- | --- | --- |
+| Roll | Arrows / WASD | Stick / D-pad | Stick / D-pad | Stick / D-pad |
+| Jump | Z / Space | A | Cross | B |
+| Swing thread | X / J | X | Square | Y |
+| Unroll | C / K / Shift | RB | R1 | R |
+| Buff a Coat (hold, rolling) or cast (tap) | F / L | Y | Triangle | X |
+| Ability | V / I | LB / B | L1 / Circle | L / A |
+| Backstitch | Q / U | RT | R2 | ZR |
+| Map | Tab / M | View | Share / Create | Minus |
+| Bag | E | LT | L2 | ZL |
+| Pause | Esc | Menu | Options | Plus |
+
+Everything except Pause can be moved to another key, mouse button or controller button under **Settings > Controls**. In menus, the bottom button picks and the right one goes back, whatever you change.
 
 Unroll, Backstitch and the other powers have to be earned first, and later bosses leave a second, stronger winding of the ones you have.
 

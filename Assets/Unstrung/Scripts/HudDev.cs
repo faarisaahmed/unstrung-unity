@@ -40,12 +40,12 @@ namespace Unstrung
         }
 
         // ---------------------------------------------------------------- the map as a way to travel
-        string mapHelp;
+        string mapHelp; const string DevHelp = "Click a room to go there, or bring it to the middle and press {pin}.     Drag or {look} to look around     Wheel or {near} / {far} to zoom     {shut} close";
         /// The room under a point of the map, in map tiles.
         static DB.Spot SpotAt(Game g, Vector2 t) { foreach (var m in DB.Map.Values) if (m.box.Contains(t) && g.HasRoom(m.id)) return m; return null; }
         void DevMap()
         {
-            mapHelp = Keys("Click a room to go there, or bring it to the middle and press {focus}.     Drag or {move} to look around     Wheel or {jump} / {hit} to zoom     {map} close"); mapNote.text = mapHelp; var v = mapView;
+            mapHelp = Keys(DevHelp); mapNote.text = mapHelp; var v = mapView;
             v.RegisterCallback<PointerMoveEvent>(e => { var s = SpotAt(g, TileAt(e.localPosition)); mapNote.text = s != null ? $"{g.Plan(s.id).name}  ({DB.AreaName(s.area)})     Click to go there" : mapHelp; });
         }
         public void DevGo(Vector2 t) { var s = SpotAt(g, t); if (s == null) { g.snd.Play("deny"); return; } g.snd.Play("confirm"); Close(); Dev.Go(g, s.id, new Vector2Int(Mathf.FloorToInt(t.x - s.box.x), Mathf.FloorToInt(t.y - s.box.y))); }

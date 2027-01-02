@@ -35,7 +35,7 @@ namespace Unstrung
         public IEnumerator Say(string who, string words, float extra = 0)
         {
             if (Skipping) yield break; g.hud.Caption(who, words); if (!string.IsNullOrEmpty(who)) g.snd.Play("talk", 1, .9f + who.Length % 5 * .09f); GameInput.Take(GameInput.B.Confirm); float len = 1.5f + words.Length * .052f + extra, t = 0;
-            while (t < len) { t += dt; if (t > .35f && (GameInput.Take(GameInput.B.Confirm) | GameInput.Take(GameInput.B.Attack))) break; yield return null; } g.hud.Caption(null, null); yield return .28f;
+            while (t < len) { t += dt; if (t > .35f && (GameInput.Take(GameInput.B.Confirm) | GameInput.Take(GameInput.B.Next))) break; yield return null; } g.hud.Caption(null, null); yield return .28f;
         }
         /// Look over at a place (pixels), taking `time` about it.
         public IEnumerator Look(float x, float y, float zoom = 1, float time = 1.2f)

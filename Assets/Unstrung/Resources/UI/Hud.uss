@@ -42,9 +42,18 @@
 
 .item { font-size: 42px; padding: 5px 24px 9px 24px; color: #B9A4DC; }
 .item-on { color: #F6E7C8; background-image: resource("Art/ui/pick"); background-size: 240px 24px; background-repeat: no-repeat; background-position-x: center; background-position-y: bottom; }
-.controls { flex-direction: row; flex-wrap: wrap; width: 1120px; margin-bottom: 20px; }
-.control { width: 560px; flex-direction: row; align-items: center; font-size: 30px; padding: 4px 0; }
-.control-key { width: 220px; color: #FFC878; -unity-text-align: middle-right; margin-right: 20px; }
+.bind-panel { min-width: 1420px; padding: 30px 90px 40px 90px; }
+.bind-panel .panel-title { font-size: 66px; margin-bottom: 0; }
+.bind-row { flex-direction: row; align-items: center; height: 54px; }
+.bind-name { width: 430px; font-size: 32px; color: #F0D3CB; }
+.bind-col { width: 400px; font-size: 32px; color: #FFC878; -unity-text-align: middle-center; }
+.bind-cell { width: 396px; height: 52px; margin: 0 2px; flex-direction: row; align-items: center; justify-content: center; border-width: 2px; border-color: rgba(0,0,0,0); border-radius: 18px; }
+.bind-cell.cell-on { border-color: #E5383B; background-color: rgba(102,83,144,0.3); }
+.bind-cell .key { height: 44px; padding: 0 12px 7px 12px; margin: 0 4px; min-width: 44px; }
+.bind-cell .key-text { font-size: 24px; }
+.bind-ask { font-size: 28px; color: #FFC878; }
+.bind-note { margin-top: 10px; }
+.bind-feet { flex-direction: row; justify-content: center; }
 .foot { font-size: 26px; color: #B9A4DC; margin-top: 16px; }
 .black { background-color: #0D0B1C; }
 

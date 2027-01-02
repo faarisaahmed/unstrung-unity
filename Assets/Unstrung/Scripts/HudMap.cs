@@ -58,7 +58,7 @@ namespace Unstrung
             Pic(mapView, "fill map-vig", "map/vig"); E(mapView, "map-cross");
             var head = E(p, "map-head"); mapSign = Pic(head, "map-head-sign", null); var left = E(head, "map-head-left"); mapTitle = L(left, "map-title sc shadow"); mapRoom = L(left, "map-room-name"); var right = E(head, "map-head-right"); var aimed = Quest.Now(s); L(right, "map-aim sc", aimed.title); L(right, "map-aim-line", aimed.line);
             var key = E(p, "map-key"); foreach (var (i, t) in new[] { ("map/bead", "You"), ("map/goal", "Where next"), ("map/loose", "Untried way"), ("map/spindle", "Spindle"), ("map/ferry", "Moth ferry"), ("map/shop", "Shop"), ("map/boss", Dev.On ? "Boss" : "Keeper beaten"), ("map/tangle", "Your tangle"), ("map/note", "Your pin") }) { var r = E(key, "map-row"); Pic(r, "map-row-pic", i); L(r, "map-row-text", t); }
-            mapNote = L(p, "map-foot", Keys("{move} or drag to look around      {jump} / {hit} nearer, further      {focus} pin      {dash} next goal      {map} close")); Wire(Close, new List<Item>()); LayMap(); Fetch(1); MapMouse(); if (Dev.On) DevMap();
+            mapNote = L(p, "map-foot", Keys(MapHelp)); stale = () => mapNote.text = mapHelp = Keys(Dev.On ? DevHelp : MapHelp); Wire(Close, new List<Item>()); LayMap(); Fetch(1); MapMouse(); if (Dev.On) DevMap();
         }
         /// Open on the whole of this kingdom if it can be read that way, and otherwise as much of it round Bead as can.
         void Fit(Rect b, Vector2 at)
@@ -67,11 +67,11 @@ namespace Unstrung
         }
         /// What the Homesick Thread can feel: small lost things in rooms already walked.
         IEnumerable<Vector2> Lost(string id) { foreach (var k in g.Plan(id).markers) if (k.kind == "beadling" && !g.save.Has("beadling_" + k.Key(id)) || k.kind == "item" && !g.save.Has("got_" + k.Key(id))) yield return new Vector2(k.tx + .5f, k.ty); }
-        int goalAt; void MapKeys(int tab)
+        const string MapHelp = "{look} or drag to look around      {near} / {far} nearer, further      {pin} pin      {tabr} next goal      {shut} close"; int goalAt = -1; void MapKeys(int tab)
         {
-            if (card != "map" || openT < .15f) return; if (tab > 0) { var r = Quest.Rooms(g); if (r.Count > 0 && DB.Map.TryGetValue(r[goalAt++ % r.Count], out var m)) { mapAt = m.box.center; mapZ = Mathf.Max(mapZ, 3); g.snd.Play("tick"); } }
-            if (Dev.On) { if (GameInput.Take(GameInput.B.Focus)) DevGo(mapAt); return; }
-            if (GameInput.Take(GameInput.B.Focus)) { var near = g.save.pins.FindIndex(v => Vector2.Distance(v, mapAt) * mapZ < 34); if (near >= 0) { var v = g.save.pins[near]; g.save.pins.RemoveAt(near); int i = mapPins.FindIndex(q => q.at == v && q.rank == 2); if (i >= 0) { mapPins[i].e.RemoveFromHierarchy(); mapPins.RemoveAt(i); } g.snd.Play("menuClose"); } else if (g.save.pins.Count < 40) { g.save.pins.Add(mapAt); Pin("map/note", mapAt, 46, 2); pushedAt = 0; g.snd.Play("clink"); } g.save.Write(); }
+            if (card != "map" || openT < .15f) return; if (tab != 0) { var r = Quest.Rooms(g); if (r.Count > 0) goalAt = goalAt < 0 ? 0 : (goalAt + tab + r.Count) % r.Count; if (r.Count > 0 && DB.Map.TryGetValue(r[goalAt], out var m)) { mapAt = m.box.center; mapZ = Mathf.Max(mapZ, 3); g.snd.Play("tick"); } }
+            if (Dev.On) { if (GameInput.Take(GameInput.B.Pin)) DevGo(mapAt); return; }
+            if (GameInput.Take(GameInput.B.Pin)) { var near = g.save.pins.FindIndex(v => Vector2.Distance(v, mapAt) * mapZ < 34); if (near >= 0) { var v = g.save.pins[near]; g.save.pins.RemoveAt(near); int i = mapPins.FindIndex(q => q.at == v && q.rank == 2); if (i >= 0) { mapPins[i].e.RemoveFromHierarchy(); mapPins.RemoveAt(i); } g.snd.Play("menuClose"); } else if (g.save.pins.Count < 40) { g.save.pins.Add(mapAt); Pin("map/note", mapAt, 46, 2); pushedAt = 0; g.snd.Play("clink"); } g.save.Write(); }
         }
         void Pin(string icon, Vector2 at, float size, int rank, bool near = false) { var e = Pic(mapFar, "map-pin", icon); mapPins.Add(new MapPin { e = e, at = at, size = size, rank = rank, near = near }); }
         /// A way that goes right across the cloth is not drawn there: each end is tied off with a button in the colour of where it leads.
@@ -92,7 +92,7 @@ namespace Unstrung
         }
         void Pan(float dt)
         {
-            float sp = 1000 / mapZ * dt; mapPulse += dt; mapAt += new Vector2(GameInput.X, GameInput.Y) * sp; if (openT > .2f) { if (GameInput.Held(GameInput.B.Jump)) mapZ *= 1 + dt * 1.8f; if (GameInput.Held(GameInput.B.Attack)) { mapZ /= 1 + dt * 1.8f; Settle(dt * 3); } }
+            float sp = 1000 / mapZ * dt; mapPulse += dt; mapAt += GameInput.Roam * sp; if (openT > .2f) { if (GameInput.Held(GameInput.B.Near)) mapZ *= 1 + dt * 1.8f; if (GameInput.Held(GameInput.B.Far)) { mapZ /= 1 + dt * 1.8f; Settle(dt * 3); } }
             for (int i = 0; i < mapNew.Count; i++) { var (e, at) = mapNew[i]; float k = Mathf.Clamp01((mapPulse - at) / .35f); if (k > 0 && mapPulse - dt <= at && i % 3 == 0) g.snd.Play("tick", .7f, 1.1f); e.style.opacity = k; e.style.scale = new Scale(Vector3.one * (1 + (1 - k) * .1f)); } LayMap(); Fetch(.004f);
         }
         /// Going far enough out brings the whole cloth into the middle.

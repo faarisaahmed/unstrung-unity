@@ -21,7 +21,7 @@ namespace Unstrung
         void Awake()
         {
             I = this; Application.targetFrameRate = 120; QualitySettings.vSyncCount = 1; Save.NoDisk |= Application.isBatchMode; world = Kit.Node("world", transform); actors = Kit.Node("actors", world);
-            Sound.MusicVol = PlayerPrefs.GetFloat("music", .7f); Sound.SfxVol = PlayerPrefs.GetFloat("sfx", .85f); CameraRig.Shake = PlayerPrefs.GetInt("shake", 1) == 1;
+            Sound.MusicVol = PlayerPrefs.GetFloat("music", .7f); Sound.SfxVol = PlayerPrefs.GetFloat("sfx", .85f); CameraRig.Shake = PlayerPrefs.GetInt("shake", 1) == 1; GameInput.Rumble = PlayerPrefs.GetInt("rumble", 1) == 1;
             foreach (var a in Resources.LoadAll<TextAsset>("Rooms")) foreach (var kv in Room.LoadSources(a.text)) src[kv.Key] = kv.Value;
             DB.Minion("{\"id\":\"fray_pincushion\",\"name\":\"Pincushion\",\"area\":\"fray\",\"behavior\":\"shooter\",\"hp\":16,\"dmg\":1,\"glints\":5,\"size\":[48,36],\"weight\":60,\"kills\":6,\"journal\":\"Once held every pin in the workbox. Now it gives them back, one at a time, point first.\",\"params\":{\"arc\":true,\"count\":3,\"spread\":0.45,\"interval\":2.1,\"tele\":0.5,\"gravity\":1100,\"speed\":330,\"projArt\":\"needle\",\"projR\":6,\"sight\":420}}");
             save = new Save(); stats = new Stats(save); fx = new Fx(transform); snd = new Sound(transform); cam = new CameraRig(transform); hud = new Hud(this, gameObject); scene = new Cutscene(this); sun = Art.Lamp(transform, Color.white, 1, 0, default, true); bead = new Bead(this, transform); bead.m.Broke = Crumble; Refresh(); ToTitle(true);
@@ -191,7 +191,7 @@ namespace Unstrung
         {
             GameInput.Sample(); if (Dev.On && mode == Mode.Play && !busy && Dev.Tapped) hud.DevKey(); Dev.Tick(this); bool menu = hud.Blocking;
             if (mode == Mode.Play && !menu && !busy) scene.Update(ud); fade = Mathf.MoveTowards(fade, fadeTo, ud * fadeRate); if (busy && fade >= 1) { var a = onBlack; onBlack = null; busy = false; fadeTo = 0; acc = 0; a?.Invoke(); } hud.Fade(fade);
-            if (!menu && mode == Mode.Play && !busy) { if (GameInput.Take(GameInput.B.Pause)) hud.Pause(); else if (!hud.Speaking && !hud.Holding && cutscene == null) { if (GameInput.Take(GameInput.B.Map)) hud.Map(); else if (GameInput.Take(GameInput.B.Bag)) { var s = Resting; hud.Bag(s != null ? 1 : 0, s != null); } } menu = hud.Blocking; }
+            if (!menu && mode == Mode.Play && !busy) { if (GameInput.Take(GameInput.B.Pause) || GameInput.Lost && !hud.Speaking && !hud.Holding && cutscene == null) hud.Pause(); else if (!hud.Speaking && !hud.Holding && cutscene == null) { if (GameInput.Take(GameInput.B.Map)) hud.Map(); else if (GameInput.Take(GameInput.B.Bag)) { var s = Resting; hud.Bag(s != null ? 1 : 0, s != null); } } menu = hud.Blocking; }
             hud.Update(ud); snd.Update(ud, menu && mode == Mode.Play || mode == Mode.Dead); snd.Roll(Floor, mode == Mode.Play && !menu && !Hold && !bead.dead && bead.m.grounded && !bead.m.inWater ? Mathf.Clamp01(Mathf.Abs(bead.m.vx) / BeadMotor.RunSpeed) : 0, ud); if (mode == Mode.Story) { fx.Update(0); return; }
             if (stop > 0) stop -= ud; if (slowT > 0) slowT -= ud; float scale = menu && mode != Mode.Title ? 0 : stop > 0 ? .02f : slowT > 0 ? slowK : 1; Time.timeScale = scale; float dt = scale == 0 ? 0 : ud * scale;
             if (!(busy && fade > .5f)) { acc += dt; int n = 0; while (acc >= U.DT && n++ < 10) { acc -= U.DT; Step(U.DT); } if (n >= 10) acc = 0; }
