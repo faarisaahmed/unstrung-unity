@@ -254,7 +254,7 @@ namespace Unstrung
         public static readonly bool Mute = Array.IndexOf(Environment.GetCommandLineArgs(), "-mute") >= 0;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hush() { if (Mute) { AudioListener.volume = 0; AudioListener.pause = true; } }
         /// `-shot file.png` on the command line: draw for a few seconds, save a picture, quit. For checking builds.
-        System.Collections.IEnumerator Start() { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-shot"); if (i < 0 || i + 1 >= a.Length) yield break; AudioListener.volume = 0; yield return new WaitForSecondsRealtime(5); ScreenCapture.CaptureScreenshot(a[i + 1]); yield return new WaitForSecondsRealtime(1); Application.Quit(); }
+        System.Collections.IEnumerator Start() { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-shot"); if (i < 0 || i + 1 >= a.Length) yield break; AudioListener.volume = 0; yield return new WaitForSecondsRealtime(5); for (float w = 0; fade > 0 && w < 60; w += Time.unscaledDeltaTime) yield return null; ScreenCapture.CaptureScreenshot(a[i + 1]); yield return new WaitForSecondsRealtime(1); Application.Quit(); }
         void OnApplicationQuit() { Settle(); Time.timeScale = 1; }
 
         readonly Dictionary<string, Room> plans = new Dictionary<string, Room>(); public Room Plan(string id) => plans.TryGetValue(id, out var r) ? r : plans[id] = new Room(src[id]); public IEnumerable<string> RoomIds => src.Keys; public bool HasRoom(string id) => src.ContainsKey(id);
